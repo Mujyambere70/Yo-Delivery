@@ -1,5 +1,5 @@
 """
-demo_v7.py - the demo content of version 7, added once to a new database or to a database of an earlier version
+demo_v7.py - the demo content of version 1.7, added once to a new database or to a database of an earlier version
 (the same "claim a settings key" rule as demo_v3.py ... demo_v6.py). All people, firms and numbers are fictional.
 
     * contracts of the demo workers (pay in rupees, Rwandan francs and roubles - example amounts), holiday days,

@@ -1,5 +1,5 @@
 """
-customs.py - version 6 (mixin class used by Store): the customs declaration of parcels that go to another country.
+customs.py - version 1.6 (mixin class used by Store): the customs declaration of parcels that go to another country.
 
     * the sender says why he sends the parcel (gift, sale, documents...) and lists what is inside: description,
       number of pieces and value of each line; documents need no value
@@ -121,7 +121,7 @@ class CustomsMixin:
         descs = f.get("customs_desc") or []
         qtys = f.get("customs_qty") or []
         vals = f.get("customs_value") or []
-        hss = f.get("customs_hs") or []                  # version 7: HS codes (6 digits, optional)
+        hss = f.get("customs_hs") or []                  # version 1.7: HS codes (6 digits, optional)
         if isinstance(descs, str):
             descs, qtys, vals = [descs], [qtys], [vals]
         if isinstance(hss, str):

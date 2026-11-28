@@ -24,6 +24,14 @@
         <div class="full actions"><label class="check"><input type="checkbox" name="by_moon" value="1"> The date can move by a day (moon)</label> <button class="btn btn-orange btn-sm">Save the day</button></div>
     </form>
     <p class="small muted">The calendar is used when holiday days are counted, on "My work", in payroll (work on a public holiday) and in the hub forecast.</p>
+    <h3>Read the holidays from an official calendar</h3>
+    <form method="post" action="{{ url_for('admin_holidays_import') }}" class="form-grid" style="align-items:end">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div><label for="ic">Country (2 letters)</label><input id="ic" type="text" name="country" value="{{ country }}" maxlength="2" required></div>
+        <div><label for="iy">Year</label><input id="iy" type="number" name="year" value="{{ year }}" min="2000" max="2100" required></div>
+        <div><button class="btn btn-orange btn-sm">&#8681; Add the public holidays of the year</button></div>
+    </form>
+    <p class="small muted">From the free calendar service Nager.Date (date.nager.at), about 120 countries. Only holidays of the whole country are added; days already in the list are kept as they are.</p>
 </section>
 <section class="panel" id="rules">
     <h2>Leave rules of the countries <span class="status-pill warn">examples</span></h2>

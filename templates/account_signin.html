@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Sign-in methods{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap acc">
+    {% include "_account_nav.html" %}
+    <div>
+        <h1>Sign-in methods</h1>
+        <section class="panel">
+            <h2>Password</h2>
+            {% if m.password %}
+            <p><span class="pill">On</span> You can sign in with your e-mail or mobile number and your password. <a href="{{ url_for('account') }}#password">Change password</a></p>
+            {% else %}
+            <p><span class="pill grey">Not chosen yet</span> Your account was made with another account. Choose a password if you also want to sign in without it.</p>
+            <form method="post" class="form-grid" style="align-items:end">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+                <div><label for="np">New password</label><input id="np" type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+                <div><label for="np2">Again</label><input id="np2" type="password" name="password2" minlength="8" required autocomplete="new-password"></div>
+                <div><button class="btn btn-orange">Save password</button></div>
+            </form>
+            {% endif %}
+        </section>
+        <section class="panel" id="accounts">
+            <h2>Other accounts</h2>
+            <table class="methods">
+                {% for i in m.identities %}
+                <tr><td><b translate="no">{{ i.name }}</b><br><small class="muted" translate="no">{{ i.email }}</small></td>
+                    <td class="small muted">Added <span translate="no">{{ i.created_at[:10] }}</span>{% if i.last_used %} &middot; last used <span translate="no">{{ i.last_used[:10] }}</span>{% endif %}</td>
+                    <td class="act"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="unlink"><input type="hidden" name="id" value="{{ i.id }}"><button class="btn btn-outline btn-sm">Remove</button></form></td></tr>
+                {% endfor %}
+                {% for p in providers if p.id not in linked %}
+                <tr><td><b translate="no">{{ p.name }}</b></td><td class="small muted">Not linked</td>
+                    <td class="act"><a class="btn btn-outline btn-sm" href="{{ url_for('auth_start', provider=p.id, link=1) }}">Link</a></td></tr>
+                {% endfor %}
+                {% if not m.identities and not providers %}<tr><td class="muted">Sign-in with Google, Microsoft and others is not switched on in this shop yet.</td></tr>{% endif %}
+            </table>
+        </section>
+        <section class="panel" id="passkeys">
+            <h2>Passkeys</h2>
+            <p class="small">A passkey uses the fingerprint, face or PIN of your phone or computer. Nothing biometric leaves your device, and a passkey cannot be used on a fake website.</p>
+            <table class="methods">
+                {% for k in m.passkeys %}
+                <tr><td><b>&#128273; {{ k.name }}</b></td>
+                    <td class="small muted">Added <span translate="no">{{ k.created_at[:10] }}</span>{% if k.last_used %} &middot; last used <span translate="no">{{ k.last_used[:10] }}</span>{% endif %}</td>
+                    <td class="act"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="remove_passkey"><input type="hidden" name="id" value="{{ k.id }}"><button class="btn btn-outline btn-sm">Remove</button></form></td></tr>
+                {% else %}
+                <tr><td class="muted">No passkey yet.</td></tr>
+                {% endfor %}
+            </table>
+            <div class="form-grid" style="align-items:end;margin-top:12px" data-passkey hidden>
+                <div><label for="passkeyName">Name of this device</label><input id="passkeyName" maxlength="40" placeholder="My phone"></div>
+                <div><button type="button" class="btn btn-orange" data-passkey-add data-options="{{ url_for('passkey_register_options') }}" data-url="{{ url_for('passkey_register') }}" data-cancel="The passkey was not saved (cancelled or not possible on this device).">&#128273; Add a passkey</button></div>
+            </div>
+            <div id="passkeyNote" class="flash error" role="alert" hidden></div>
+        </section>
+        <p class="small"><a href="{{ url_for('account_devices') }}">&#128187; Signed-in devices</a> &middot; <a href="{{ url_for('account') }}#two-factor">Two-factor login</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Finish your account{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="auth">
+    <div class="auth-side">
+        <h2>Almost done</h2>
+        <p><span translate="no">{{ provider }}</span> confirmed who you are. We only need your country and mobile number, so couriers can call you about deliveries.</p>
+    </div>
+    <form method="post" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h1>Create account with <span translate="no">{{ provider }}</span></h1>
+        <p class="small muted">E-mail: <b translate="no">{{ who.email or '—' }}</b>{% if who.verified %} <span class="pill">confirmed by <span translate="no">{{ provider }}</span></span>{% endif %}</p>
+        <label for="name">Your name</label><input type="text" id="name" name="name" value="{{ form.get('name', '') }}" required>
+        <label for="country">Country</label>
+        <select id="country" name="country" required data-dial='{{ dial|tojson }}'>{% for code, name in countries %}<option value="{{ code }}" {% if form.get('country', 'IN') == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+        <label for="mobile">Mobile number</label><div class="prefix"><span id="dialCode" translate="no">+{{ dial.get(form.get('country', 'IN'), '') }}</span><input type="tel" id="mobile" name="mobile" value="{{ form.get('mobile', '') }}" maxlength="18" required></div>
+        <label class="check"><input type="checkbox" name="agree" value="1" required> I agree to the Conditions of Use and the Privacy Notice</label>
+        <button type="submit" class="btn btn-orange btn-block btn-lg">Create my account</button>
+        <p class="small muted">You sign in with <span translate="no">{{ provider }}</span>. You can also choose a password later under My Account &rarr; Sign-in methods.</p>
+        <p class="small"><a href="{{ url_for('login') }}">Cancel</a></p>
+    </form>
+</div>
+{% endblock %}

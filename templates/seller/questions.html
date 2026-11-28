@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Questions of customers{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap">
+    <h1>Questions of customers</h1>
+    <p class="small"><a href="{{ url_for('seller_dashboard') if my_shop else url_for('admin_products') }}">&#8592; Back</a></p>
+    <section class="panel">
+        {% for q in rows %}
+        <div class="qa"><p class="q"><a href="{{ url_for('product', slug=q.slug) }}#questions" translate="no">{{ q.name }}</a></p>
+            <p>{{ q.question }}</p><p class="who"><span translate="no">{{ q.created_at[:16] }}</span></p>
+            <form method="post" class="form-grid" style="align-items:end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ q.id }}">
+                <div style="grid-column: span 2"><label for="a{{ q.id }}">Answer</label><textarea id="a{{ q.id }}" name="answer" rows="2" maxlength="1000"></textarea></div>
+                <div class="actions"><button class="btn btn-orange btn-sm" name="action" value="answer">Answer</button>
+                    <button class="btn btn-outline btn-sm" name="action" value="hide" formnovalidate>Hide (spam)</button></div>
+            </form></div>
+        {% else %}<p class="muted">No question waits for an answer.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

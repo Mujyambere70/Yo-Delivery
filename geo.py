@@ -1,5 +1,5 @@
 """
-geo.py - the places of the world for Yo Delivery (version 5).
+geo.py - the places of the world for Yo Delivery (version 1.5).
 
 485 665 places: every town and village of the world with 1 000+ people (GeoNames), more towns of every country,
 every settlement of Russia (151 212 villages, khutors and stanitsas with their own coordinates and Russian names),
@@ -9,7 +9,7 @@ The data files are in data/geo (made by tools/make_places.py and tools/add_russi
 loaded into a small read-only SQLite file (data/geo/places.db, about 100 MB) that every server process searches -
 also when the shop itself uses PostgreSQL.
 
-A place id is the name for the 45 places of versions 3 and 4 ("Ambala Cantt", "Moscow") and a short code for the
+A place id is the name for the 45 places of versions 1.3 and 1.4 ("Ambala Cantt", "Moscow") and a short code for the
 others ("g1502026" = Krasnoyarsk, "rw6833" = Mugunga sector, "in4521" = an Indian post office, "ru100" = the
 village Dobroe in Tula Oblast). In the Russian version the places of Russia are shown with their Russian names.
 Rwanda villages and Indian post offices have the position of their district centre plus a few km (approx = 1).
@@ -30,7 +30,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEO_DIR = os.path.join(HERE, "data", "geo")
-VERSION = "7"                 # version 7: + the postal-code directory
+VERSION = "7"                 # version 1.7: + the postal-code directory
 ROAD_FACTOR = 1.3
 KIND_RANK = {"hub": 16, "city": 7, "town": 5, "sector": 4, "locality": 3, "cell": 2, "village": 2}
 KIND_NAMES = {"hub": "Yo hub city", "city": "City", "town": "Town", "village": "Village", "sector": "Sector",
@@ -111,7 +111,7 @@ def ensure():
         with gzip.open(os.path.join(GEO_DIR, "airports.tsv.gz"), "rt", encoding="utf-8") as f:
             con.executemany("INSERT OR IGNORE INTO airports VALUES (?,?,?,?,?,?,?,?)",
                             [tuple(line.rstrip("\n").split("\t")) for line in f])
-        pc = os.path.join(GEO_DIR, "postcode_dir.tsv.gz")          # version 7 (GeoNames postal codes, CC BY 4.0)
+        pc = os.path.join(GEO_DIR, "postcode_dir.tsv.gz")          # version 1.7 (GeoNames postal codes, CC BY 4.0)
         if os.path.exists(pc):
             with gzip.open(pc, "rt", encoding="utf-8") as f:
                 con.executemany("INSERT OR IGNORE INTO postcodes VALUES (?,?,?,?,?,?)",
@@ -244,7 +244,7 @@ def nearby(lat, lng, km=50, limit=12, min_rank=0):
 
 
 def closest(lat, lng, km=20, min_rank=0):
-    """Version 6: the place nearest to a point, also a small village (for GTFS stops and GPS points)."""
+    """Version 1.6: the place nearest to a point, also a small village (for GTFS stops and GPS points)."""
     d = km / 111.0
     c = max(0.2, math.cos(math.radians(lat)))
     rows = _con().execute("SELECT * FROM places WHERE lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? AND rank >= ? "
@@ -293,7 +293,7 @@ _airports = None
 
 
 def postcode(cc, code):
-    """Version 7: the directory entry of a postal code (dict) or None; Great Britain is looked up by its outward part."""
+    """Version 1.7: the directory entry of a postal code (dict) or None; Great Britain is looked up by its outward part."""
     code = " ".join(str(code or "").upper().split())
     if cc == "GB" and code:
         code = code.split()[0] if " " in code else code[:-3]

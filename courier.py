@@ -47,7 +47,7 @@ from core import ShopError, now, to_dt
 BOOKED, ASSIGNED, PICKED, TRANSIT, AT_HUB, OUT, DELIVERED = (
     "Booked", "Courier assigned", "Picked up", "In transit", "At destination hub", "Out for delivery", "Delivered")
 FAILED, CANCELLED, RETURNED = "Delivery failed", "Cancelled", "Returned to sender"
-# version 7: when the receiver can take the parcel (local time of the receiver)
+# version 1.7: when the receiver can take the parcel (local time of the receiver)
 DELIVERY_WINDOWS = {"": "Any time", "09-12": "9:00 - 12:00", "12-15": "12:00 - 15:00", "15-18": "15:00 - 18:00",
                     "18-21": "18:00 - 21:00"}
 LOCAL_STEPS = [BOOKED, ASSIGNED, PICKED, OUT, DELIVERED]
@@ -275,7 +275,7 @@ def zone_label(zone, from_cc="IN", home=True):
 
 
 def zone_of(from_city, to_city, to_country):
-    """Version 3 helper (the 33 Yo cities), kept for old code: same as zone_for."""
+    """Version 1.3 helper (the 33 Yo cities), kept for old code: same as zone_for."""
     fp = resolve(from_city, "IN")
     tp = resolve(to_city, to_country) or {"id": "", "cc": str(to_country).upper(), "lat": 0, "lng": 0,
                                           "home": False, "region": "", "legacy": False}
@@ -415,7 +415,7 @@ class CourierMixin:
                   from_country=f.get("from_country") or "IN", from_place=f.get("from_place", ""),
                   to_place=f.get("to_place", ""), router=lambda a, b: self.road_route(a, b)["km"])
         q["tax_label"] = f"GST {GST_RATE}%" if q["tax"] else ""
-        if q["from_country"] != "IN" and hasattr(self, "courier_tax"):     # version 6: the VAT of each country
+        if q["from_country"] != "IN" and hasattr(self, "courier_tax"):     # version 1.6: the VAT of each country
             tax, label = self.courier_tax(q)
             q["tax"], q["tax_label"] = _rupee(tax), label
             q["price"] = q["subtotal"] + q["tax"]
@@ -448,7 +448,7 @@ class CourierMixin:
             raise ShopError("Please choose how to pay.")
         if payment == "cash" and not q["domestic"]:
             raise ShopError("Parcels abroad must be paid with Yo Pay.")
-        customs = None if q["domestic"] else self.customs_declaration(f, q)       # version 6: customs form
+        customs = None if q["domestic"] else self.customs_declaration(f, q)       # version 1.6: customs form
         # where exactly: the point chosen on the map / "use my location" when it is near the place,
         # else an approximate point near the centre of the town or village
         fc = q["from_city"]
@@ -487,7 +487,7 @@ class CourierMixin:
             sid = cur.lastrowid
             if q.get("tax_label"):
                 conn.execute("UPDATE shipments SET tax_label = ? WHERE id = ?", (q["tax_label"], sid))
-            win = str(f.get("time_window") or "")                     # version 7: when the receiver is at home
+            win = str(f.get("time_window") or "")                     # version 1.7: when the receiver is at home
             if win in DELIVERY_WINDOWS and win:
                 conn.execute("UPDATE shipments SET time_window = ? WHERE id = ?", (win, sid))
             if customs:
@@ -695,7 +695,7 @@ class CourierMixin:
         k = s[which + "_place"] if which + "_place" in s.keys() else ""
         if k:
             return k
-        if which == "from" or s["to_country"] == "IN":     # shipments of versions 3 and 4
+        if which == "from" or s["to_country"] == "IN":     # shipments of versions 1.3 and 1.4
             return s[which + "_city"] if s[which + "_city"] in places.CITIES else ""
         return ""
 
@@ -1035,7 +1035,7 @@ class CourierMixin:
 
     def _tick_one(self, conn, s, at, when, bots, demo):
         if s.get("partner_id") if isinstance(s, dict) else ("partner_id" in s.keys() and s["partner_id"]):
-            return 0                                   # version 7: a real partner sends its own events
+            return 0                                   # version 1.7: a real partner sends its own events
         since = (at - to_dt(s["moved_at"] or s["created_at"])).total_seconds()
         st = s["status"]
         if st in (BOOKED, AT_HUB) and not s["courier_id"]:

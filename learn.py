@@ -1,5 +1,5 @@
 """
-learn.py - version 5: recommendations learned from the data (mixin class used by Store).
+learn.py - version 1.5: recommendations learned from the data (mixin class used by Store).
 
 The model: matrix factorization for implicit feedback (alternating least squares, Hu, Koren & Volinsky 2008),
 written with NumPy only.
@@ -136,7 +136,7 @@ class LearnMixin:
                                  (str(p), json.dumps([round(float(x), 5) for x in V[j]])))
         self._save_rec_report(report)
         if hasattr(self, "cache_bump"):
-            self.cache_bump("model")              # version 6: every process reads the new neighbours
+            self.cache_bump("model")              # version 1.6: every process reads the new neighbours
         return report
 
     def _save_rec_report(self, report):
@@ -198,7 +198,7 @@ class LearnMixin:
             scores.sort(reverse=True)
             return [p for s, p in scores[:limit] if s > 0.2]
         ids = self.cached("model", f"sim:{product_id}:{limit}", 3600, neighbours) if hasattr(self, "cached") \
-            else neighbours()                         # version 6: kept an hour, shared by all server processes
+            else neighbours()                         # version 1.6: kept an hour, shared by all server processes
         if not ids:
             return []
         found = {p.id: p for p in self.products(ids=ids)}

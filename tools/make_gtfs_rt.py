@@ -1,6 +1,6 @@
 """
 tools/make_gtfs_rt.py - write a small GTFS-Realtime file (trip updates) for trying the "Live delays" form of
-/admin/tickets/gtfs (version 7). Nothing is sent anywhere: the file is written to the disk.
+/admin/tickets/gtfs (version 1.7). Nothing is sent anywhere: the file is written to the disk.
 
     python tools/make_gtfs_rt.py TRIP_ID YYYY-MM-DD MINUTES [TRIP_ID YYYY-MM-DD MINUTES ...] > delays.pb
     python tools/make_gtfs_rt.py T1 2026-11-10 cancel > cancel.pb      (the word "cancel" cancels the trip)

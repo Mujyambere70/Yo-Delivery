@@ -1,5 +1,5 @@
 """
-holidays.py - version 8 (mixin class used by Store): public holidays, the leave rules of a country, the year
+holidays.py - version 1.8 (mixin class used by Store): public holidays, the leave rules of a country, the year
 statement of a worker and two more ways to prove a clock-in.
 
 Public holidays
@@ -18,7 +18,7 @@ Year statement
     Every month of a year for one worker: gross pay, tax, social contributions and net pay, with the totals, the
     hours worked and the holiday days taken (/staff/statement/<year>).
 Clock-in proofs
-    Version 7 checked the position of the phone. A phone without GPS (or inside a building) can now prove the place
+    Version 1.7 checked the position of the phone. A phone without GPS (or inside a building) can now prove the place
     with the office code - six digits that change every minute on the office screen (HMAC of the office and the
     minute, as in a one-time password) - or by being on the office network (a list of IP ranges of the office).
 """
@@ -376,7 +376,7 @@ class HolidaysMixin:
 
     def clock_in_proved(self, user_id, lat=None, lng=None, accuracy=None, code="", ip=""):
         """Clock in with the best proof there is: the office code, the office network, else the position of the
-        phone (version 7). Returns (flag, proof); flag is "", "remote" or "no location"."""
+        phone (version 1.7). Returns (flag, proof); flag is "", "remote" or "no location"."""
         w = self.worker_of(user_id)
         if not w or w["status"] != "Active":
             raise ShopError("Only active workers can clock in.")

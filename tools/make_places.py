@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "data", "geo")
 sys.path.insert(0, ROOT)
-import places  # noqa: E402  (the 33 cities of the Yo network and the 12 big cities abroad of version 3)
+import places  # noqa: E402  (the 33 cities of the Yo network and the 12 big cities abroad of version 1.3)
 
 os.makedirs(OUT, exist_ok=True)
 
@@ -154,7 +154,7 @@ def region_of(cc, la, lo):
     return near[1][1] if near else ""
 
 
-# the hubs of the Yo network (their id is their name, as in versions 3 and 4)
+# the hubs of the Yo network (their id is their name, as in versions 1.3 and 1.4)
 legacy = []
 for n, c in places.CITIES.items():
     legacy.append([n, n, "", "hub", "IN", c[0], "", "", c[2], c[3], 0, "Asia/Kolkata", c[1], 0])

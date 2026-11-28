@@ -132,7 +132,7 @@ class YoPayMixin:
         return bal
 
     def open_wallet_ledgers(self):
-        """Wallets made before version 3 get one 'opening balance' line, so the statement adds up."""
+        """Wallets made before version 1.3 get one 'opening balance' line, so the statement adds up."""
         with self.db() as conn:
             conn.execute("INSERT INTO wallet_txns (user_id, amount, kind, ref, note, balance, created_at) "
                          "SELECT id, wallet, 'opening', '', 'Balance before the statement started', wallet, ? "

@@ -1,5 +1,5 @@
 """
-workforce.py - version 6 (mixin class used by Store): the work plan of the staff.
+workforce.py - version 1.6 (mixin class used by Store): the work plan of the staff.
 
 Shift plan (rota) and attendance
     A manager with the ability "shifts.manage" plans the shifts of the workers of his branch: a day, a start and an
@@ -105,7 +105,7 @@ class WorkforceMixin:
 
     def plan_shift(self, actor_id, staff_id, day, start_hm, end_hm, note="", repeat_days=1, office_id=None):
         """Plan (or change) the shift of a worker on one day or on several days in a row.
-        Version 7: office_id = another office where the worker helps on these days (staff_offices); the manager of
+        Version 1.7: office_id = another office where the worker helps on these days (staff_offices); the manager of
         that office may plan it too."""
         first, start, end = _day(day), _hm(start_hm), _hm(end_hm)
         if first < date.today() - timedelta(days=1):
@@ -156,7 +156,7 @@ class WorkforceMixin:
 
     def _branch_workers(self, user_id, office_id=None):
         own = [w for w in self.workers(user_id, office_id=office_id) if w["status"] == "Active"]
-        if hasattr(self, "helpers_in"):                     # version 7: helpers from other branches, once
+        if hasattr(self, "helpers_in"):                     # version 1.7: helpers from other branches, once
             seen = {w["id"] for w in own}
             for h in self.helpers_in(user_id, office_id):
                 if h["id"] not in seen:

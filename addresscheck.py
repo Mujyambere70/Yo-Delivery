@@ -1,12 +1,12 @@
 """
-addresscheck.py - version 6: checks of postal codes and addresses before a parcel or an order goes out.
+addresscheck.py - version 1.6: checks of postal codes and addresses before a parcel or an order goes out.
 
     * the form of the postal code of 186 countries (data/geo/postcodes.json, from the npm package
       postcode-validator, MIT licence) - 110001 in India, 660049 in Russia, SW1A 1AA in Britain, 75008 in France
     * countries without postal codes (Rwanda, Kenya, the Emirates ...): the field may stay empty
     * India: the PIN code must belong to a post office we know (154,905 post offices with their PIN), and its
       district should be the district of the place that was chosen ("PIN 133207 is in Ambala, not in Pune")
-    * version 7: 11 more countries have a directory of their postal codes (GeoNames, CC BY 4.0): Russia, Belarus,
+    * version 1.7: 11 more countries have a directory of their postal codes (GeoNames, CC BY 4.0): Russia, Belarus,
       Germany, France, Great Britain (outward part), the USA, Spain, Italy, Turkey, South Africa and Kenya. A code
       that is not in the directory gets a warning, and a code far from the chosen place gets a warning with the town
       of the code ("660049 is Krasnoyarsk")

@@ -1,5 +1,5 @@
 """
-quiz_world.py - version 5: the daily quiz in all 7 languages of the shop (English and Russian came in version 3).
+quiz_world.py - version 1.5: the daily quiz in all 7 languages of the shop (English and Russian came in version 1.3).
 12 questions per language (5 are asked every day). The same facts as the English bank, written for each language.
 Format: (topic, question, [4 options], index of the right option, explanation).
 """

@@ -1,5 +1,5 @@
 """
-jobs.py - version 6 (mixin class used by Store): a job queue in the database, request numbers, health check and
+jobs.py - version 1.6 (mixin class used by Store): a job queue in the database, request numbers, health check and
 alerts, so several server processes (Gunicorn workers or Fly machines) can share the background work.
 
 Job queue
@@ -57,13 +57,13 @@ class JobsMixin:
     _stats_lock = threading.Lock()
 
     def job_handlers(self):
-        """kind -> function(payload). Version 6 moves the daily work and the slow work here."""
+        """kind -> function(payload). Version 1.6 moves the daily work and the slow work here."""
         if self._job_handlers is None:
             self._job_handlers = {
                 "payouts": lambda p: self.auto_payouts(p.get("day")),
                 "learn": lambda p: self.learn_recommendations(force=bool(p.get("force"))),
                 "content": lambda p: self.build_content_similar(),
-                "warehouse": lambda p: self.build_warehouse(),                 # version 7
+                "warehouse": lambda p: self.build_warehouse(),                 # version 1.7
                 "warm_routes": lambda p: self._warm_job(p),
                 "fx": lambda p: self.refresh_fx_rates(),
                 "alerts": lambda p: self.check_alerts(),

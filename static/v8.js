@@ -1,4 +1,4 @@
-/* Yo Delivery 8: the three-lines menu, the category scroll row, the admin menu filter and live help-desk messages.
+/* Yo Delivery 1.8: the three-lines menu, the category scroll row, the admin menu filter and live help-desk messages.
    Every feature works without this file too: the menu is a normal page (/menu), the categories scroll by touch,
    the admin menu is a plain list and a question page can be reloaded. */
 (function () {
@@ -149,47 +149,67 @@
 
   // ---------------------------------------------------------------- help desk: new messages without reloading
   var thread = document.querySelector("[data-live-thread]");
+  var wsLive = false, ws = null;                                   // version 1.10: a WebSocket when the server has one
   if (thread && window.fetch) {
     var url = thread.getAttribute("data-live-thread"), last = parseInt(thread.getAttribute("data-last") || "0", 10);
     var state = document.getElementById("liveState"), wait = 5000, quiet = 0;
+    var show = function (data) {
+      (data.messages || []).forEach(function (m) {
+        if (m.id <= last) return;                                   // the same message from the socket and the check
+        var box = document.createElement("div"), head = document.createElement("small"), who = document.createElement("b");
+        var body = document.createElement("div"), side = thread.getAttribute("data-side");
+        box.className = "msg" + (m.staff ? " staff" : "");
+        who.textContent = (m.staff && side === "customer") ? "Yo support" : m.name;
+        head.appendChild(who); head.appendChild(document.createTextNode(" · " + m.at.slice(0, 16)));
+        body.textContent = m.body;
+        box.appendChild(head); box.appendChild(body); thread.appendChild(box);
+        last = Math.max(last, m.id);
+        box.scrollIntoView({ block: "nearest" });
+      });
+      var tn = document.getElementById("typingNow");            // version 1.9: "is typing"
+      if (tn && "typing" in data) tn.hidden = !data.typing;
+      if (state) state.hidden = false;
+      var st = document.getElementById("liveStatus");
+      if (st && data.status) st.textContent = data.status;
+    };
     var poll = function () {
-      if (document.hidden) { setTimeout(poll, wait); return; }
+      if (document.hidden || wsLive) { setTimeout(poll, wsLive ? 15000 : wait); return; }
       fetch(url + "?after=" + last, { credentials: "same-origin" })
         .then(function (r) { if (!r.ok) throw new Error("live"); return r.json(); })
         .then(function (data) {
-          (data.messages || []).forEach(function (m) {
-            var box = document.createElement("div"), head = document.createElement("small"), who = document.createElement("b");
-            var body = document.createElement("div"), side = thread.getAttribute("data-side");
-            box.className = "msg" + (m.staff ? " staff" : "");
-            who.textContent = (m.staff && side === "customer") ? "Yo support" : m.name;
-            head.appendChild(who); head.appendChild(document.createTextNode(" \u00b7 " + m.at.slice(0, 16)));
-            body.textContent = m.body;
-            box.appendChild(head); box.appendChild(body); thread.appendChild(box);
-            last = Math.max(last, m.id);
-            box.scrollIntoView({ block: "nearest" });
-          });
-          var tn = document.getElementById("typingNow");            // version 9: "is typing"
-          if (tn) tn.hidden = !data.typing;
+          show(data);
           if (data.typing) quiet = 0;
           quiet = (data.messages || []).length ? 0 : quiet + 1;
           wait = data.typing ? 2500 : quiet > 24 ? 20000 : 5000;               // after two quiet minutes ask less often
-          if (state) state.hidden = false;
-          var st = document.getElementById("liveStatus");
-          if (st && data.status) st.textContent = data.status;
           setTimeout(poll, wait);
         })
         .catch(function () { if (state) state.hidden = true; setTimeout(poll, 30000); });
     };
     setTimeout(poll, wait);
+    var wsUrl = thread.getAttribute("data-ws"), tries = 0;
+    var openSocket = function () {
+      if (!wsUrl || !window.WebSocket || tries > 5) return;
+      tries++;
+      try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + wsUrl + "?after=" + last); }
+      catch (e) { return; }
+      ws.onopen = function () { wsLive = true; tries = 0; var lv = document.getElementById("liveMode"); if (lv) lv.hidden = false; };
+      ws.onmessage = function (e) { try { show(JSON.parse(e.data)); } catch (err) {} };
+      ws.onclose = function () {                                   // back to the check every 5 seconds, try again later
+        wsLive = false; var lv = document.getElementById("liveMode"); if (lv) lv.hidden = true;
+        setTimeout(openSocket, 10000 * tries);
+      };
+    };
+    openSocket();
   }
 
-  // ---------------------------------------------------------------- version 9: tell the other side "is typing" (at most every 3 s)
+  // ---------------------------------------------------------------- version 1.9: tell the other side "is typing" (at most every 3 s)
   var typingForm = document.querySelector("form[data-typing]");
   if (typingForm && window.fetch) {
     var sentAt = 0, area = typingForm.querySelector("textarea"), tok = typingForm.querySelector("[name=csrf_token]");
     if (area && tok) area.addEventListener("input", function () {
       if (Date.now() - sentAt < 3000 || !area.value.trim()) return;
       sentAt = Date.now();
+      if (wsLive && ws) { try { ws.send('{"type":"typing"}'); return; } catch (e) {} }
       fetch(typingForm.getAttribute("data-typing"), { method: "POST", credentials: "same-origin",
             body: new URLSearchParams({ csrf_token: tok.value }) }).catch(function () {});
     });

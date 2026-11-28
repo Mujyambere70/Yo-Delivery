@@ -1,4 +1,4 @@
-"""Tests for version 2: international shop, languages and currencies, card payments, messages,
+"""Tests for version 1.2: international shop, languages and currencies, card payments, messages,
 the multi-seller marketplace, recommendations, returns, password reset, two-factor login,
 backups and data that survives a restart."""
 

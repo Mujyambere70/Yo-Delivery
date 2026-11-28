@@ -114,7 +114,7 @@
       e.preventDefault();
       if (input.value.trim()) send(input.value.trim());
     });
-    // version 5: browsers without BarcodeDetector (Firefox, Safari, desktop) read the QR code with jsQR
+    // version 1.5: browsers without BarcodeDetector (Firefox, Safari, desktop) read the QR code with jsQR
     // (a small JavaScript library hosted with the shop, Apache 2.0 licence) from the camera picture.
     var stopCam = null;
     var showNoCam = function () {

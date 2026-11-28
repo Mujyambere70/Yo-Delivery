@@ -109,7 +109,7 @@ def save_category_image(file, slug, store):
 
 
 def save_site_banner(file, store):
-    """Version 8: a banner of the first page (wide picture). Returns the picture's name."""
+    """Version 1.8: a banner of the first page (wide picture). Returns the picture's name."""
     import secrets
     img = _open(file)
     name = f"site/banner-{secrets.token_hex(6)}.jpg"
@@ -118,7 +118,7 @@ def save_site_banner(file, store):
 
 
 def save_page_picture(file, store):
-    """Version 9: a picture inside a page written by the staff (at most 1200 px wide). Returns the picture's name."""
+    """Version 1.9: a picture inside a page written by the staff (at most 1200 px wide). Returns the picture's name."""
     import secrets
     img = _open(file)
     img.thumbnail((1200, 1200), Image.LANCZOS)

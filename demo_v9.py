@@ -1,5 +1,5 @@
 """
-demo_v9.py - the demo content of version 9, added once to a new database or to a database of an earlier version
+demo_v9.py - the demo content of version 1.9, added once to a new database or to a database of an earlier version
 (the same "claim a settings key" rule as demo_v3.py ... demo_v8.py). All people, firms and numbers are fictional.
 
     * three help articles, the first banner and the contact lines also in Russian and French

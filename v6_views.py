@@ -1,5 +1,5 @@
 """
-v6_views.py - version 6 pages that are not about staff:
+v6_views.py - version 1.6 pages that are not about staff:
 
     /admin/monitor              requests of the last hour, the job queue, alerts (and "try again" for failed jobs)
     /admin/customs              customs rules per country (duty-free value, percentage, extra forbidden goods)

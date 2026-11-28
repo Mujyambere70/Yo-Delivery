@@ -16,10 +16,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='world.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='v6.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='v8.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='v10.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dark.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="light dark">
     <link rel="alternate" type="application/rss+xml" title="Yo Delivery Blog" href="{{ url_for('blog_feed') }}">
     {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}" data-theme="{{ theme() or 'auto' }}">
 <a class="skip-link" href="#main">Skip to the content</a>
 
 {% if SETTINGS.announcement %}<div class="announce">&#128227; {{ SETTINGS.announcement }}</div>{% endif %}
@@ -156,10 +160,11 @@
     <div class="ftr-bottom wrap">
         <span>&copy; {{ now_year }} Yo Delivery &middot; Designed &amp; developed by <a href="{{ url_for('about') }}#developer" translate="no">Jean Michel Mujyambere</a> &middot; <a href="{{ DEVELOPER.github }}" target="_blank" rel="noopener" translate="no">GitHub</a></span>
         <span class="disclaimer">{{ CONTACTS.footer_note }}</span>
+        <span class="theme-switch" aria-label="Look of the site">&#127763; <a href="{{ url_for('set_theme', name='light', next=request.full_path) }}" {% if theme() == 'light' %}class="on"{% endif %}>Light</a><a href="{{ url_for('set_theme', name='dark', next=request.full_path) }}" {% if theme() == 'dark' %}class="on"{% endif %}>Dark</a><a href="{{ url_for('set_theme', name='auto', next=request.full_path) }}" {% if not theme() %}class="on"{% endif %}>Like my device</a></span>
     </div>
 </footer>
 
-<script>/* the browser's time zone, so times are shown in the visitor's own time (version 5) */
+<script>/* the browser's time zone, so times are shown in the visitor's own time (version 1.5) */
 (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (z && document.cookie.indexOf("tz=" + z) < 0) document.cookie = "tz=" + z + ";path=/;max-age=31536000;samesite=lax";
 } catch (e) {} })();</script>
@@ -167,6 +172,7 @@
 <aside class="drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="Menu" hidden data-src="{{ url_for('menu_page', drawer=1) }}" data-find="{{ url_for('find_json') }}"></aside>
 <script src="{{ url_for('static', filename='places.js') }}"></script>
 <script src="{{ url_for('static', filename='v8.js') }}" defer></script>
+<script src="{{ url_for('static', filename='v10.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

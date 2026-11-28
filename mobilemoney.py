@@ -1,5 +1,5 @@
 """
-mobilemoney.py - version 6 (mixin class used by Store): local ways to pay in TEST MODE - M-Pesa (Kenya, Tanzania),
+mobilemoney.py - version 1.6 (mixin class used by Store): local ways to pay in TEST MODE - M-Pesa (Kenya, Tanzania),
 MTN MoMo (Rwanda, Uganda, Ghana and more), SBP (the Faster Payments System of Russia) and UPI (India).
 
 How it works (like the real services, but nothing leaves this server and no real money moves):

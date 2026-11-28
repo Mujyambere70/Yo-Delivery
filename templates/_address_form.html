@@ -44,7 +44,7 @@
         if (p.pin && !pin.value) pin.value = p.pin;
         checkPin();
     });
-    // version 6: check the postal code against the country (and the PIN code against the place) while typing
+    // version 1.6: check the postal code against the country (and the PIN code against the place) while typing
     var pinBox = box.querySelector('[name=pincode]'), out = box.querySelector('#a_pin_check'), timer = null;
     function checkPin() {
         clearTimeout(timer);

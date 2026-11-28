@@ -1,5 +1,5 @@
 """
-tools/security_check.py - version 7: the security checks before a release.
+tools/security_check.py - version 1.7: the security checks before a release.
 
     python tools/security_check.py
 

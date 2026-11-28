@@ -1,4 +1,4 @@
-/* Yo places (version 5): type a town or village anywhere in the world and choose it from the list.
+/* Yo places (version 1.5): type a town or village anywhere in the world and choose it from the list.
    Usage: <input name="to_city" data-place="to_place"> + <input type="hidden" name="to_place">
    Optional: data-cc="#countrySelect" (search only in that country), data-kinds="city,town" and
    data-place-note="to_city" on an element that shows the full name of the chosen place.

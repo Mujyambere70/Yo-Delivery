@@ -1,5 +1,5 @@
 """
-translate.py - version 6: drafts of product texts in other languages, for the seller to check.
+translate.py - version 1.6: drafts of product texts in other languages, for the seller to check.
 
 Two ways, the first that works is used:
     1. a translation service, when the server has one: TRANSLATE_URL (any LibreTranslate-compatible server, with

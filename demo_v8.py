@@ -1,5 +1,5 @@
 """
-demo_v8.py - the demo content of version 8, added once to a new database or to a database of an earlier version
+demo_v8.py - the demo content of version 1.8, added once to a new database or to a database of an earlier version
 (the same "claim a settings key" rule as demo_v3.py ... demo_v7.py). All people, firms and numbers are fictional.
 
     * staff news from three managers, the network of the Ambala hub (a documentation address range) and one more

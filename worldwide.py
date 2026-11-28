@@ -1,5 +1,5 @@
 """
-worldwide.py - version 5 (mixin class used by Store): road routes with a cache, product texts in several
+worldwide.py - version 1.5 (mixin class used by Store): road routes with a cache, product texts in several
 languages, "my data" (download everything about me / delete my account), a limit on wrong passwords and
 automatic payouts to sellers (to their Yo Pay wallet).
 
@@ -182,7 +182,7 @@ class WorldMixin:
                 pid = conn.execute("INSERT INTO payouts (seller_id, amount, note, paid_by, created_at) "
                                    "VALUES (?, ?, ?, 'auto', ?)", (s["id"], amount, "Automatic payout to Yo Pay",
                                                                    now())).lastrowid
-                to_bank = s["payout_to"] == "bank" and self.bank_transfer(conn, s["id"], pid, amount)   # version 6
+                to_bank = s["payout_to"] == "bank" and self.bank_transfer(conn, s["id"], pid, amount)   # version 1.6
                 if not to_bank:
                     self.wallet_move(conn, s["user_id"], amount, "payout", f"P{pid}", f"Payout for {s['shop_name']}")
                 import world

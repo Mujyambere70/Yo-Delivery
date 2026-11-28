@@ -1,5 +1,5 @@
 """
-chat.py - version 5 (mixin class used by Store): chat between customers and sellers, with moderation.
+chat.py - version 1.5 (mixin class used by Store): chat between customers and sellers, with moderation.
 
 How it works
     A customer asks a seller about a product (or an order). One conversation ("thread") per customer, seller and
@@ -67,7 +67,7 @@ def moderate(text):
     masked = PHONE.sub(MASK, masked)
     if masked != body:
         reasons.append("Contact details or links were hidden: please talk and pay only on Yo Delivery.")
-    from chatmodel import normalize             # version 6: "id1ot", "p.a.y m3 directly" are found too
+    from chatmodel import normalize             # version 1.6: "id1ot", "p.a.y m3 directly" are found too
     norm = normalize(masked)
     low = masked.lower() + " \n " + norm + " \n " + re.sub(r"([^\W\d_])\1+", r"\1", norm)
     status = VISIBLE
@@ -138,12 +138,12 @@ class ChatMixin:
         """Send a message; returns {"id", "status", "reason"}. Held messages are seen only by the sender."""
         when = when or now()
         body, status, reason = moderate(text)
-        if status == VISIBLE and hasattr(self, "chat_bad_probability"):     # version 6: the model that learns
+        if status == VISIBLE and hasattr(self, "chat_bad_probability"):     # version 1.6: the model that learns
             if self.chat_bad_probability(body) >= HOLD_P:
                 status = HELD
                 reason = (reason + " " if reason else "") + "The moderation model thinks a moderator should read " \
                                                              "this message first."
-            elif hasattr(self, "external_moderation") and self.external_moderation(body):   # version 7
+            elif hasattr(self, "external_moderation") and self.external_moderation(body):   # version 1.7
                 status = HELD
                 reason = "The moderation service thinks a moderator should read this message first."
         since = (datetime.strptime(when, "%Y-%m-%d %H:%M:%S") - timedelta(minutes=RATE[1])).strftime("%Y-%m-%d %H:%M:%S")
@@ -240,7 +240,7 @@ class ChatMixin:
             new = VISIBLE if approve else HIDDEN
             conn.execute("UPDATE chat_messages SET status = ?, decided_by = ? WHERE id = ? AND status = ?",
                          (new, admin_name, message_id, HELD))
-            if hasattr(self, "learn_chat_decision"):     # version 6: every decision teaches the model
+            if hasattr(self, "learn_chat_decision"):     # version 1.6: every decision teaches the model
                 self.learn_chat_decision(conn, message_id, m["body"], approve)
             if approve and not m["reported"]:
                 self._chat_notify(conn, self._thread_row(conn, m["thread_id"]), m["side"], m["body"])

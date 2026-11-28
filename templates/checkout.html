@@ -13,7 +13,7 @@
                 {% for a in addresses %}
                 <label class="addr">
                     <input type="radio" name="address_id" value="{{ a.id }}" {% if chosen and a.id == chosen.id %}checked{% endif %} required
-                           onchange="location.href='{{ url_for('checkout') }}?address=' + this.value">
+                           data-go="{{ url_for('checkout') }}?address=" onchange="location.href=this.dataset.go + this.value">
                     <span><b>{{ a.name }}</b> <em class="tag">{{ a.kind }}</em> <b translate="no">{{ a.mobile }}</b><br>
                     {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}, {{ a.city }}{% if a.state %}, {{ a.state }}{% endif %} &ndash; <b>{{ a.pincode }}</b>{% if a.country != 'IN' %}, {{ a.country|country }}{% endif %}<br>
                     <small class="ok">Delivery by {{ delivery_date(a.pincode, country=a.country) }}</small></span>
@@ -102,7 +102,7 @@
     box.style.display = upi.checked ? 'block' : 'none';
     document.getElementById('upi_id').required = upi.checked;
   }
-  (function () {            // version 9: the way to pay that the customer saved in the account
+  (function () {            // version 1.9: the way to pay that the customer saved in the account
     const pref = {{ (pay_pref() or '')|tojson }};
     const r = pref && document.querySelector('input[name=payment][value=' + pref + ']');
     if (r && !r.disabled) r.checked = true;

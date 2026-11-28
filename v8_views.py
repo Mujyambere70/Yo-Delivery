@@ -1,5 +1,5 @@
 """
-v8_views.py - version 8 pages:
+v8_views.py - version 1.8 pages:
 
     /menu, /find.json, /work                the "three lines" menu with the profile, its search and the worker's button
     /contact, /page/<slug>                  contacts and pages written by the staff (About, Terms, Privacy ...)
@@ -39,7 +39,7 @@ from core import ShopError
 
 def register(app, store, h):
 
-    # small pieces of version 8 data that existing pages show (invoice, ticket, partners, taxes, timetables)
+    # small pieces of version 1.8 data that existing pages show (invoice, ticket, partners, taxes, timetables)
     app.jinja_env.globals.update(einvoice=store.einvoice, booking_live=store.booking_live,
                                  webhook_deliveries=store.webhook_deliveries, rates_review=store.rates_review,
                                  gtfs_alerts=store.gtfs_alerts)
@@ -117,7 +117,7 @@ def register(app, store, h):
             return redirect(url_for("help_article", slug=slug))
         store.kb_opened(a["id"])
         lang = world.current_lang()
-        a = next((x for x in store.kb_articles(a["topic"], lang=lang) if x["id"] == a["id"]), a)   # version 9: translations
+        a = next((x for x in store.kb_articles(a["topic"], lang=lang) if x["id"] == a["id"]), a)   # version 1.9: translations
         values = store.text_values()
         return render_template("help_article.html", a=a, answer=SC.render_markdown(store.fill_text(a["answer"], values)),
                                more=[x for x in store.kb_articles(a["topic"], lang=lang) if x["id"] != a["id"]][:6])

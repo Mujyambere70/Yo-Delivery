@@ -1,9 +1,9 @@
 """
-gtfsrt.py - version 7 (mixin class used by Store): live delays from GTFS-Realtime.
+gtfsrt.py - version 1.7 (mixin class used by Store): live delays from GTFS-Realtime.
 
-A transport company that publishes its timetable in GTFS (version 6) often also publishes a GTFS-Realtime feed: a
+A transport company that publishes its timetable in GTFS (version 1.6) often also publishes a GTFS-Realtime feed: a
 small Protocol Buffers file with "trip updates" (this trip is 12 minutes late at this stop, this trip is cancelled).
-Version 7 reads such a feed (the official bindings, gtfs-realtime-bindings, Apache 2.0):
+Version 1.7 reads such a feed (the official bindings, gtfs-realtime-bindings, Apache 2.0):
 
     * the feed URL is saved on the GTFS feed (gtfs_feeds.rt_url); a job reads it every 2 minutes in production
       (in the demo and the tests the file is given directly: tools/make_gtfs_rt.py makes a sample)

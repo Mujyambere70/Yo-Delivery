@@ -1,5 +1,5 @@
 """
-einvoice.py - version 8 (mixin class used by Store): India's e-invoice for our tax invoices, and the review of the
+einvoice.py - version 1.8 (mixin class used by Store): India's e-invoice for our tax invoices, and the review of the
 tax rates by a second person.
 
 E-invoice
@@ -8,7 +8,7 @@ E-invoice
 
         GSTIN of the supplier + financial year + document type (INV, CRN, DBN) + document number
 
-    written as 64 hexadecimal characters. Version 8 computes this number for every tax invoice, builds the JSON file
+    written as 64 hexadecimal characters. Version 1.8 computes this number for every tax invoice, builds the JSON file
     of the e-invoice format (version 1.1) and prints a QR code with the same fields as the official one.
     The invoice is NOT registered: Yo Delivery is a demo with a made-up GSTIN and nothing is sent to the IRP. The
     page says so, the QR code is not signed, and einvoice_problems() lists what a real registration would still need

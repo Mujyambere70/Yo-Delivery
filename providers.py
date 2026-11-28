@@ -1,5 +1,5 @@
 """
-providers.py - version 7 (mixin class used by Store): the money side of payment providers, ready for live use.
+providers.py - version 1.7 (mixin class used by Store): the money side of payment providers, ready for live use.
 
     callbacks        a provider confirms a payment server-to-server: POST /api/payments/<provider>/callback with the JSON
                      {"event_id", "type": "payment.succeeded" | "payment.failed", "ref", "amount", "currency"} and the header

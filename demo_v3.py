@@ -1,7 +1,7 @@
 """
-demo_v3.py - demo content of the version 3 modules (Yo Courier, Yo Pay, Rewards, Blog, task boards).
+demo_v3.py - demo content of the version 1.3 modules (Yo Courier, Yo Pay, Rewards, Blog, task boards).
 
-ensure_v3(store) runs after demo_data.seed(): on a new database AND on a database made by version 2
+ensure_v3(store) runs after demo_data.seed(): on a new database AND on a database made by version 1.2
 (for example the online one), but only once - the first process writes the key 'v3_demo' into the
 settings table and only that process adds the content.
 
@@ -130,7 +130,7 @@ QUESTIONS_RU = [
 
 POSTS = [
     {"slug": "yo-delivery-3-super-app", "category": "news", "cover": "images/photos/courier.jpg", "days": 1,
-     "title": "Yo Delivery 3.0: one app for shopping, parcels, payments and rewards",
+     "title": "Yo Delivery 1.3: one app for shopping, parcels, payments and rewards",
      "summary": "Yo Courier, Yo Pay, Yo Rewards and this blog are now part of Yo Delivery. Here is what you can do.",
      "tags": "Yo Courier, Yo Pay, Yo Rewards, news",
      "body": """Yo Delivery started as a university project in the Ambala Division: an online shop with fast delivery. Today it becomes a small **super app** - one account for many everyday services.
@@ -379,7 +379,7 @@ def _uid(store, email):
 
 
 def ensure_v3(store):
-    """Add the version 3 demo content once (new database or a database of version 2)."""
+    """Add the version 1.3 demo content once (new database or a database of version 1.2)."""
     with store.db() as conn:                       # only the first process that writes the key adds the content
         claimed = conn.execute("INSERT INTO settings (key, value) VALUES ('v3_demo', ?) ON CONFLICT (key) DO NOTHING",
                                (_fmt(datetime.now()),)).rowcount

@@ -16,7 +16,7 @@ How it works
     Cancel      the refund depends on the mode and on the hours left before departure (REFUND_RULES).
                 When the operator cancels a trip, everybody gets all the money back.
     Times       saved in UTC; shown in the local time of the city (India: IST, Dubai: GST, ...).
-Version 5 (the whole world)
+Version 1.5 (the whole world)
     Any town or village of the world (geo.py) can be the start or the end: buses inside a country (and between
     some neighbours), trains in the countries that have them (not in Rwanda), flights between 3 214 airports.
     A place without a station / an airport gets the nearest one. Flights without a direct service get
@@ -55,7 +55,7 @@ OPERATORS = [
     ("GHT", "Green Hills Travels", "bus", 4.4), ("NSR", "Northern Star Rail", "train", 4.2),
     ("PRL", "Peninsula Rail", "train", 4.0), ("SMA", "SkyMango Air", "flight", 4.2),
     ("LTW", "Lotus Wings", "flight", 4.4), ("CLI", "Cloudline International", "flight", 4.5),
-    # version 5: the rest of the world (fictional too)
+    # version 1.5: the rest of the world (fictional too)
     ("CCB", "Continental Coaches", "bus", 4.1), ("INZ", "Inzira Coaches", "bus", 4.3),
     ("VCL", "Volga Coachlines", "bus", 4.0), ("MRL", "Meridian Rail", "train", 4.2),
     ("TGR", "Taiga Rail", "train", 4.1), ("NMB", "Nimbus Air", "flight", 4.3), ("SVS", "Savanna Sky", "flight", 4.2),
@@ -117,7 +117,7 @@ AIRPORTS = {
 GATEWAYS = {"New Delhi": None, "Mumbai": None, "Bengaluru": {"Dubai", "Singapore", "London"},
             "Chandigarh": {"Dubai"}}                                 # Indian airports with flights abroad (None = all)
 NO_STATION = {"Mullana", "Naraingarh", "Pehowa", "Zirakpur", "Noida"}
-# countries without passenger trains (version 5; a short list of the clear cases)
+# countries without passenger trains (version 1.5; a short list of the clear cases)
 NO_RAIL = {"RW", "BI", "IS", "CY", "MT", "BT", "NE", "TD", "LY", "YE", "KW", "QA", "BH", "OM", "SO", "CF", "GW",
            "HT", "PG", "SB", "MV", "BN", "TL", "LB", "SL", "GM", "SS", "AD", "SM", "MC", "BZ", "GY", "SR", "AG", "BS",
            "BB", "DM", "GD", "KN", "LC", "VC", "WS", "TO", "VU", "KI", "MH", "FM", "NR", "PW", "TV", "SC", "CV", "KM",
@@ -326,7 +326,7 @@ def _place(text):
 
 
 def place(name):
-    """A place of Yo Tickets: one of the 45 places of version 4 (by name), an airport ("air:KJA"), or any town or
+    """A place of Yo Tickets: one of the 45 places of version 1.4 (by name), an airport ("air:KJA"), or any town or
     village of the world (a geo id like "g1502026", or a name). Returns a new dict, or None."""
     text = " ".join(str(name or "").split())
     if not text:
@@ -491,7 +491,7 @@ def check_route(mode, from_name, to_name):
         if km > 1100:
             if km > 2600:
                 raise ShopError("No buses on this route (too far). Please try a train or a flight.")
-            e = NoDirect("No direct bus on this route (too far for one bus).")   # version 6: a bus with one change
+            e = NoDirect("No direct bus on this route (too far for one bus).")   # version 1.6: a bus with one change
             e.places, e.notes, e.mode = (a, b), notes, "bus"
             raise e
     elif mode == "train":
@@ -528,7 +528,7 @@ def check_route(mode, from_name, to_name):
 
 @lru_cache(maxsize=512)
 def country_hub(cc):
-    """The main airport of a country (version 4 places first, else the "large" airport of its biggest town)."""
+    """The main airport of a country (version 1.4 places first, else the "large" airport of its biggest town)."""
     for name, code in AIRPORTS.items():
         p = _legacy(name)
         if p and p["country"] == cc and (cc != "IN" or code in ("DEL", "BOM")):
@@ -544,7 +544,7 @@ def country_hub(cc):
 
 
 def ground_hubs(mode, a, b, limit=3):
-    """Towns where a traveller can change buses or trains between a and b (version 6): big towns near the way,
+    """Towns where a traveller can change buses or trains between a and b (version 1.6): big towns near the way,
     in the country of a or b, from where both trips are possible."""
     direct = _km(a, b)
     pad = 1.5
@@ -663,7 +663,7 @@ def timetable(mode, from_name, to_name):
 
 
 def _world_timetable(mode, a, b):
-    """Version 5: the services of a route outside India (the same idea, the companies of that part of the world)."""
+    """Version 1.5: the services of a route outside India (the same idea, the companies of that part of the world)."""
     rng = _rng("yo-tickets-world", mode, a["key"], b["key"])
     ccs = {a["country"], b["country"]}
     out = []
@@ -975,7 +975,7 @@ class TicketsMixin:
         real = conn.execute("SELECT 1 FROM ticket_services s JOIN ticket_operators o ON o.id = s.operator_id "
                             "WHERE s.mode = ? AND s.from_city = ? AND s.to_city = ? AND s.source = 'gtfs' "
                             "AND s.active = 1 AND o.active = 1 LIMIT 1", (mode, a["key"], b["key"])).fetchone()
-        if real:                                  # version 6: a real timetable (GTFS) replaces the generated one
+        if real:                                  # version 1.6: a real timetable (GTFS) replaces the generated one
             return [self._service_dict(r) for r in conn.execute(
                 "SELECT s.*, o.name AS operator, o.code AS operator_code, o.rating FROM ticket_services s "
                 "JOIN ticket_operators o ON o.id = s.operator_id WHERE s.mode = ? AND s.from_city = ? AND s.to_city = ? "
@@ -1122,7 +1122,7 @@ class TicketsMixin:
                 v["enough"] = any(c["seats"] >= passengers for c in v["classes"])
                 out.append(v)
         out.sort(key=lambda v: v["depart_utc"])
-        if not out and mode in ("bus", "train"):          # version 6: no direct trip on this day -> one change
+        if not out and mode in ("bus", "train"):          # version 1.6: no direct trip on this day -> one change
             c = self.search_connections(a, b, notes, d.isoformat(), passengers, at,
                                         f"No direct {mode} on this day.", mode=mode)
             if c["connections"]:
@@ -1149,7 +1149,7 @@ class TicketsMixin:
         return d, passengers
 
     def search_connections(self, a, b, notes, day, passengers=1, at=None, why="", mode="flight"):
-        """Trips with one change: flights (version 5), buses and trains (version 6). The first trip on the date,
+        """Trips with one change: flights (version 1.5), buses and trains (version 1.6). The first trip on the date,
         the second the same day or the next, with 1 to 12 hours to change (1.5 hours for flights between
         two countries)."""
         d, passengers = self._day_checks(a, day, passengers, at)
@@ -1204,7 +1204,7 @@ class TicketsMixin:
                                   [why] if why else []), "trips": [], "connections": best}
 
     def plan_multi_city(self, stops, modes, day, passengers=1, at=None):
-        """Version 6: a trip through several towns (A -> B -> C -> D). For every leg the first trip (or trip with one
+        """Version 1.6: a trip through several towns (A -> B -> C -> D). For every leg the first trip (or trip with one
         change) that leaves at least 2 hours after the previous leg arrives, on that day or the 2 next days.
         Every leg is booked on its own (its own seats and ticket)."""
         stops = [str(x).strip() for x in stops if str(x or "").strip()]

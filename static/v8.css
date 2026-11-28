@@ -1,4 +1,4 @@
-/* ================= Yo Delivery 8: menu drawer, "My work" button, category scroll, site content ================= */
+/* ================= Yo Delivery 1.8: menu drawer, "My work" button, category scroll, site content ================= */
 
 /* ---- the three-lines button ---- */
 .hmb { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 42px; height: 42px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; flex: none; cursor: pointer; }
@@ -179,7 +179,7 @@ body.drawer-open { overflow: hidden; }
 input[type=url], input[type=date] { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 15px; background: #fff; }
 .menu-sec a[hidden], .menu-sec[hidden], .menu-none[hidden] { display: none; }
 
-/* ================================================================ version 9 */
+/* ================================================================ version 1.9 */
 .role-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0 0 14px; }
 .role-tile { display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 10px; box-shadow: var(--shadow); padding: 12px 14px;
              border-left: 4px solid var(--orange); color: var(--text); text-decoration: none; }
@@ -221,5 +221,5 @@ input[type=url], input[type=date] { width: 100%; padding: 10px 12px; border: 1px
 .clock-ins h2 { font-size: 16px; }
 ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px 0; }
 
-/* version 9: the example of a CSV file (seller import) */
+/* version 1.9: the example of a CSV file (seller import) */
 .csv-sample { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 14px; font: 13px/1.5 Consolas, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 8px 0 12px; }

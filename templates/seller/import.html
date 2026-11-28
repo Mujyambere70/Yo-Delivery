@@ -3,7 +3,7 @@
 {% block content %}
 <div class="wrap seller">
     {% include "seller/_nav.html" %}
-    <h1>Add many products from a CSV file</h1>
+    <h1>Add or change many products with a CSV file</h1>
     <div class="od-grid two">
     <section class="panel">
         <form method="post" enctype="multipart/form-data">
@@ -11,7 +11,7 @@
             <label for="csv">CSV file (UTF-8, up to {{ max_rows }} rows)</label><input id="csv" type="file" name="file" accept=".csv,text/csv" required>
             <p><button class="btn btn-orange">Upload</button></p>
         </form>
-        {% if result %}<h2>Result</h2><p><b>{{ result.added }}</b> <span>added</span>, <b>{{ result.errors|length }}</b> <span>rows with a problem</span>.</p>
+        {% if result %}<h2>Result</h2><p><b>{{ result.added }}</b> <span>added</span>, <b>{{ result.updated or 0 }}</b> <span>changed</span>, <b>{{ result.pictures or 0 }}</b> <span>pictures</span>, <b>{{ result.errors|length }}</b> <span>rows with a problem</span>.</p>
             {% if result.errors %}<table class="mini-table wide"><thead><tr><th>Row</th><th>Problem</th></tr></thead><tbody>{% for n, why in result.errors[:50] %}<tr><td>{{ n }}</td><td>{{ why }}</td></tr>{% endfor %}</tbody></table>{% endif %}{% endif %}
     </section>
     <section class="panel">
@@ -22,7 +22,12 @@ Cotton kurta,Ganga Weaves,fashion,799,999,25,Soft cotton | Machine wash,kurta co
         <ul class="small"><li>Needed: name, brand, category, price, stock. The others can be empty.</li>
             <li>"|" in the text starts a new line.</li>
             <li>A value may not start with =, + or @ (that would be a formula in a spreadsheet).</li>
-            <li>New products are switched off. Add a picture to each, then they go to the approval of the shop team.</li></ul>
+            <li>New products are switched off. Add a picture to each, then they go to the approval of the shop team.</li>
+            <li><b>Change products:</b> add the column <code translate="no">slug</code> (the end of the product address). A new price, MRP or stock is used at once; a new name, brand, category, text or tags goes to the approval again.</li>
+            <li><b>Pictures:</b> the column <code translate="no">image_url</code> can have an https:// address of a JPG, PNG or WEBP picture (3 MB at most). The picture is downloaded and checked; addresses of private networks are refused.</li>
+            <li>Every file is checked for viruses and program code before it is read.</li></ul>
+        <pre class="csv-sample" translate="no">slug,price,stock,image_url
+cotton-kurta,749,40,https://example.com/kurta.jpg</pre>
         <p><a href="{{ url_for('seller_products') }}">&#8592; My products</a></p>
     </section>
     </div>

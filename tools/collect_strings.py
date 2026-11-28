@@ -40,7 +40,8 @@ i18n.translate_text = record
 
 from app import create_app  # noqa: E402
 
-app = create_app(os.path.join(tempfile.mkdtemp(), "c.db"), env={"FX_ON_SEED": "0"}, housekeeping=False)
+app = create_app(os.path.join(tempfile.mkdtemp(), "c.db"), env={"FX_ON_SEED": "0", "GOOGLE_CLIENT_ID": "x",
+                                                                 "GOOGLE_CLIENT_SECRET": "y"}, housekeeping=False)
 store = app.store
 
 
@@ -78,7 +79,7 @@ seller = client("seller@example.com", "Seller@1234")
 for url in ["/seller/stories", "/seller/stories/new", "/board/seller", "/seller", "/seller/products"]:
     seller.get(url)
 
-# version 4: Yo Tickets (guest, traveller with a held booking, conductor)
+# version 1.4: Yo Tickets (guest, traveller with a held booking, conductor)
 from datetime import date, timedelta  # noqa: E402
 day = (date.today() + timedelta(days=3)).isoformat()
 for q in ["mode=bus&from=Ambala+Cantt&to=New+Delhi", "mode=bus&from=Chandigarh&to=Jaipur",
@@ -112,7 +113,7 @@ if srw:
     conductor.get(f"/conductor/trip/{srw[0]}")
 conductor.get(f"/tickets/v/{store.ticket_token(pnrs[0])}")
 
-# version 5: places of the world, courier anywhere, tickets with connections / waiting list / round trips,
+# version 1.5: places of the world, courier anywhere, tickets with connections / waiting list / round trips,
 # messages, my data, product texts
 for url in ["/places", "/places?q=Mugunga", "/places?q=133207&cc=IN", "/places/search?q=Gakenke",
             f"/tickets/search?mode=flight&from=Krasnoyarsk&to=Kigali&date={day}&pax=1",
@@ -139,7 +140,7 @@ for url in ["/seller/orders", "/messages"] + [f"/seller/products/{p.id}/texts" f
 c2 = client()
 c2.get(f"/tickets/search?mode=flight&from=Krasnoyarsk&to=Kigali&date={day}&pax=1")
 
-# version 6: the pages of the workers (/staff, /hub, staff card), ID check, bank payouts and team of a seller,
+# version 1.6: the pages of the workers (/staff, /hub, staff card), ID check, bank payouts and team of a seller,
 # mobile money, multi-city trips, customs forms and the route plan of a courier
 hub = client("sunil.kumar@example.com", "Staff@2026")
 for url in ["/staff", "/staff/card", "/hub", "/id-check"]:
@@ -162,7 +163,7 @@ for p in [p for p in store.products(limit=200) if p.seller_id][:1]:
     tok = re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
     seller.post(f"/seller/products/{p.id}/texts", data={"csrf_token": tok, "action": "draft"})
 
-# version 7: my work and payslips, help desk and claims, tax invoices, the seller's tax page, the partner API page,
+# version 1.7: my work and payslips, help desk and claims, tax invoices, the seller's tax page, the partner API page,
 # the signature of a courier, delivery time windows
 for url in ["/staff", "/staff/me", "/staff/payslips"]:
     hub.get(url)
@@ -191,7 +192,7 @@ for url in ["/seller/tax", "/seller/invoices"]:
 courier.get("/driver/route")
 courier.get(f"/driver/job/{numbers[-1]}")
 
-# version 8: the menu with the profile, contact and help pages, pages written by the staff, the worker's pages
+# version 1.8: the menu with the profile, contact and help pages, pages written by the staff, the worker's pages
 # (my work with news and holidays, colleagues, year statement, clock-in code), live help desk, e-invoice on the invoice
 for url in ["/menu", "/menu?drawer=1", "/menu?q=track", "/menu?q=zzzzzz", "/contact", "/help", "/help?q=refund", "/help?q=zzzzzz",
             "/help/a/can-i-cancel-my-order", "/about", "/"]:
@@ -212,7 +213,7 @@ for p in gt:
     ravi.get(f"/tickets/b/{p}")
 courier.get("/driver/route")
 
-# version 9: one search, the status page, the signature tool, the stars and files of the help desk, my usual way to pay,
+# version 1.9: one search, the status page, the signature tool, the stars and files of the help desk, my usual way to pay,
 # buy again and a new address, the swaps and first days of a worker, the seller's insights and CSV import
 for url in ["/find", "/find?q=sheos", "/find?q=zzzzzz", "/status", "/partners/api", "/search?q=zzzzzz"]:
     guest.get(url)
@@ -225,6 +226,24 @@ for c9 in (hub, neha, eric, boss):
 for url in ["/seller/insights", "/seller/import", "/seller/products"]:
     seller.get(url)
 
+# version 1.10: sign-in methods, devices, cards, invitations, questions and alerts, the map times, the courier queue,
+# a worker's photo and job checklist, the page that finishes an account made with Google
+for url in ["/login", "/signup"]:
+    guest.get(url)
+for url in ["/account/sign-in", "/account/devices", "/account/cards", "/account/invite", "/p/nova-pro-12",
+            "/p/homeease-cooker"] + [f"/courier/s/{n}" for n in numbers[:2]] + [f"/tickets/b/{p}" for p in pnrs[:2]] + \
+           [f"/support/{t}" for t in tickets]:
+    ravi.get(url)
+with guest.session_transaction() as sess:
+    sess["sso_new"] = {"provider": "google", "who": {"subject": "1", "email": "x@y.example", "verified": True, "name": "X"},
+                       "at": __import__("time").time(), "next": ""}
+guest.get("/auth/complete")
+for c10 in (hub, neha, eric, boss):
+    c10.get("/staff")
+courier.get(f"/driver/job/{numbers[0]}")
+seller.get("/seller/questions")
+seller.get("/seller/import")
+
 # messages written in the Python code of the new modules
 pattern = re.compile(r'(?:ShopError|WrongCode|flash|notify\([^,]+,[^,]+,)\(?\s*(f?)"((?:[^"\\]|\\.)+)"')
 files = ["courier.py", "courier_views.py", "yopay.py", "pay_views.py", "rewards.py", "rewards_views.py", "blog.py",
@@ -235,7 +254,7 @@ files = ["courier.py", "courier_views.py", "yopay.py", "pay_views.py", "rewards.
          "people.py", "invoices.py", "providers.py", "partners.py", "courierplus.py", "gtfsrt.py", "helpdesk.py",
          "v7_views.py", "v7b_views.py", "routeplan.py",
          "services.py", "sitecontent.py", "holidays.py", "einvoice.py", "webhooks.py", "v8extra.py", "v8_views.py",
-         "v9.py", "v9_views.py"]
+         "v9.py", "v9_views.py", "v10.py", "v10_views.py", "sso.py", "passkeys.py", "filescan.py"]
 for name in files if ONLY_V3 else [f for f in os.listdir(ROOT) if f.endswith(".py")]:
     src = open(os.path.join(ROOT, name), encoding="utf-8").read()
     for f, text in pattern.findall(src):
@@ -296,6 +315,10 @@ for v in [x[1] for x in V9.ONBOARDING] + ["Asked", "Accepted", "Approved", "Reje
                                          "Backups", "Card payments", "No backup yet", "Courier GPS", "Live position from the operator",
                                          "Position from the timetable (demo)", "last position"]:
     record(v)
+import v10 as V10  # noqa: E402
+for v in [t for items in V10.ROLE_ONBOARDING.values() for _, t in items] + ["Job", "Password", "Passkey", "Servers",
+                                                                          "Price drop: {0}", "Back in stock: {0}"]:
+    record(v)
 import geo  # noqa: E402
 for v in list(TK.WORLD_CLASS_NAMES.values()) + list(geo.KIND_NAMES.values()) + [TK.WAITLISTED, "Nearby region",
                                                                                 "Whole country", "Waiting list"]:
@@ -312,16 +335,18 @@ with store.db() as conn:
     content += " ".join(" ".join(r) for r in conn.execute("SELECT name, code FROM ticket_operators"))
     content += " ".join(r[0] for r in conn.execute("SELECT name FROM ticket_passengers"))
     content += " ".join(" ".join(r) for r in conn.execute("SELECT name, about FROM product_texts"))
-    content += " ".join(" ".join(r) for r in conn.execute("SELECT title, body FROM staff_news"))          # version 8
+    content += " ".join(" ".join(r) for r in conn.execute("SELECT title, body FROM staff_news"))          # version 1.8
     content += " ".join(" ".join(r) for r in conn.execute("SELECT title, body FROM site_pages WHERE slug != 'about'"))
     content += " ".join(" ".join(r) for r in conn.execute("SELECT header, details FROM gtfs_alerts"))
     content += " ".join(" ".join(r) for r in conn.execute("SELECT name, value FROM site_contacts"))
     content += " " + " ".join(d[2] for d in SC.CONTACT_FIELDS.values())
     content += " ".join(r[0] for r in conn.execute("SELECT body FROM chat_messages"))
-    content += " ".join(r[0] for r in conn.execute("SELECT value FROM content_texts"))                    # version 9
+    content += " ".join(r[0] for r in conn.execute("SELECT value FROM content_texts"))                    # version 1.9
     content += " ".join(" ".join(r) for r in conn.execute("SELECT draft_title, draft_body FROM site_pages"))
     content += " ".join(" ".join(r) for r in conn.execute("SELECT q, fixed FROM search_log"))
     content += " ".join(r[0] for r in conn.execute("SELECT note FROM support_ratings"))
+    content += " ".join(" ".join(r) for r in conn.execute("SELECT question, answer FROM product_questions"))   # version 1.10
+    content += " ".join(" ".join(r) for r in conn.execute("SELECT device, how FROM user_sessions"))
 content = " ".join(content.replace("*", "").replace("#", "").split())
 seen = [t for t in seen if t not in content]
 print("\n".join(seen))

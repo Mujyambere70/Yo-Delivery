@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Signed-in devices{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap acc">
+    {% include "_account_nav.html" %}
+    <div>
+        <h1>Signed-in devices</h1>
+        <section class="panel">
+            <p class="small">Every phone or computer where your account is open. If you see one you do not know, sign it out and change your password. A new device also sends you a message.</p>
+            <div style="overflow-x:auto"><table class="methods devices">
+                <thead><tr><th>Device</th><th>How</th><th class="hide-sm">Network</th><th>Last used</th><th></th></tr></thead>
+                {% for r in rows %}
+                <tr><td><b>{{ r.device }}</b>{% if r.sid == mine %} <span class="pill">This device</span>{% endif %}</td>
+                    <td>{{ r.how }}</td><td class="small hide-sm" translate="no">{{ r.net or '—' }}</td>
+                    <td class="small" translate="no">{{ r.last_seen[:16] }}</td>
+                    <td class="act">{% if r.sid != mine %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sid" value="{{ r.sid }}"><button class="btn btn-outline btn-sm">Sign out</button></form>{% endif %}</td></tr>
+                {% endfor %}
+            </table></div>
+            {% if rows|length > 1 %}
+            <form method="post" style="margin-top:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="others"><button class="btn btn-orange">Sign out everywhere else</button></form>
+            {% endif %}
+            <p class="small muted">Only the network part of the address is kept (for example 203.0.113.0/24), not the full address.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,5 +1,5 @@
 """
-demo_v4.py - the demo content of version 4 (Yo Tickets), added once to a new database or to a database of
+demo_v4.py - the demo content of version 1.4 (Yo Tickets), added once to a new database or to a database of
 an earlier version (the same "claim a settings key" rule as demo_v3.py).
 
     * a conductor account of Saffron Roadways:  conductor@example.com / Conductor@1234
@@ -35,7 +35,7 @@ TRIPS = [
 POSTS = [
     {"slug": "yo-tickets-bus-train-flight", "category": "news", "cover": "images/photos/tickets.jpg", "days": 0,
      "title": "Yo Tickets: bus, train and flight tickets with your own seat",
-     "summary": "Yo Delivery 4 adds tickets: search, choose your seat on the map, pay with Yo Pay and show a QR e-ticket.",
+     "summary": "Yo Delivery 1.4 adds tickets: search, choose your seat on the map, pay with Yo Pay and show a QR e-ticket.",
      "tags": "Yo Tickets, travel, news",
      "body": """Yo Delivery started with parcels and shopping. With **Yo Tickets** you can now travel with us too: buses in the Ambala Division and across North India, trains to every big city and flights in India and abroad.
 
@@ -56,7 +56,7 @@ Try it: [Ambala Cantt to New Delhi by bus](/tickets/bus/ambala-cantt-to-new-delh
      "title": "Yo Tickets: билеты на автобус, поезд и самолёт",
      "summary": "Выберите место на схеме, оплатите через Yo Pay и покажите QR-код электронного билета.",
      "tags": "Yo Tickets, путешествия",
-     "body": """В Yo Delivery 4 появились **билеты**: автобусы по Харьяне и северу Индии, поезда во все большие города и самолёты по Индии и за границу.
+     "body": """В Yo Delivery 1.4 появились **билеты**: автобусы по Харьяне и северу Индии, поезда во все большие города и самолёты по Индии и за границу.
 
 ## Как это работает
 1. **Поиск** - выберите автобус, поезд или самолёт, города и дату. Вы видите время, свободные места и цену.
@@ -73,7 +73,7 @@ Try it: [Ambala Cantt to New Delhi by bus](/tickets/bus/ambala-cantt-to-new-delh
 
 
 def ensure_v4(store):
-    """Add the version 4 demo content once (new database or a database of an earlier version)."""
+    """Add the version 1.4 demo content once (new database or a database of an earlier version)."""
     with store.db() as conn:
         claimed = conn.execute("INSERT INTO settings (key, value) VALUES ('v4_demo', ?) ON CONFLICT (key) DO NOTHING",
                                (TK._fmt(datetime.now()),)).rowcount

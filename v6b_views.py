@@ -1,5 +1,5 @@
 """
-v6b_views.py - more version 6 pages (money, places, travel, trust):
+v6b_views.py - more version 1.6 pages (money, places, travel, trust):
 
     /admin/taxes            the tax rule of each country (examples until a person checks and saves them)
     /seller/bank            the seller's bank account and bank transfers (test mode)
@@ -122,7 +122,7 @@ def register(app, store, h):
                 flash("Please upload two photos (JPG or PNG): the document and a selfie.", "error")
             return redirect(url_for("id_check"))
         u = store.get_user(uid)
-        session["live_steps"] = idcheck.new_live_steps()          # version 7: new instructions for every visit
+        session["live_steps"] = idcheck.new_live_steps()          # version 1.7: new instructions for every visit
         return render_template("id_check.html", checks=store.id_checks(user_id=uid, limit=10), user=u,
                                live_steps=[idcheck.LIVE_STEPS[s] for s in session["live_steps"]],
                                DOC_TYPES=idcheck.DOC_TYPES, RETENTION=idcheck.RETENTION_DAYS,

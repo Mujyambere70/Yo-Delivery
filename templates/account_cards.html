@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Saved cards{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap acc">
+    {% include "_account_nav.html" %}
+    <div>
+        <h1>Saved cards</h1>
+        <section class="panel">
+            <p class="small">With a saved card you pay an order with one click. Yo Delivery keeps only a token of the payment service, the brand, the last 4 digits and the expiry date &mdash; never the card number or the security code.</p>
+            {% for c in cards %}
+            <div class="saved-card{% if c.expired %} expired{% endif %}">
+                <span class="card-chip" aria-hidden="true">&#128179;</span>
+                <span><b translate="no">{{ c.label }}</b><small class="muted">Valid to <span translate="no">{{ '%02d'|format(c.exp_month) }}/{{ c.exp_year % 100 }}</span> &middot; {{ 'Stripe' if c.gateway == 'stripe' else 'test gateway' }}{% if c.last_used %} &middot; last used <span translate="no">{{ c.last_used[:10] }}</span>{% endif %}{% if c.expired %} &middot; <b>expired</b>{% endif %}</small></span>
+                <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ c.id }}"><button class="btn btn-outline btn-sm">Remove</button></form>
+            </div>
+            {% else %}
+            <p class="muted">No saved card. Tick "Save this card" when you pay an order by card.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

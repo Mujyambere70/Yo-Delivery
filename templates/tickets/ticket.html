@@ -69,7 +69,7 @@
                 {% if step == 2 %}<span class="map-live"><i></i>Live</span>{% endif %}
                 <div class="map-legend"><span><i style="background:#16a34a"></i>Departure</span><span><i style="background:#ff6b35"></i>Arrival</span><span><i style="background:#2563eb"></i>{{ MODES[b.mode] }}</span></div>
             </div>
-            <p class="small" style="margin:6px 0 0" aria-live="polite"><span data-seen>Position from the timetable (demo)</span><span hidden data-src="timetable">Position from the timetable (demo)</span><span hidden data-src="operator">Live position from the operator</span><span hidden data-ago>last position</span></p>
+            <p class="small" style="margin:6px 0 0" aria-live="polite"><span class="eta" data-eta aria-live="polite"></span><span hidden data-eta-word="door">Arrives at the door about</span><span hidden data-eta-word="pickup">Courier at the pickup about</span><span hidden data-eta-word="trip">Expected arrival</span><span hidden data-eta-word="min">min</span><span hidden data-eta-word="late">min late</span> <span data-seen>Position from the timetable (demo)</span><span hidden data-src="timetable">Position from the timetable (demo)</span><span hidden data-src="operator">Live position from the operator</span><span hidden data-ago>last position</span></p>
             {% else %}
             <p class="muted">{{ phase }}</p>
             {% endif %}

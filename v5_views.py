@@ -1,5 +1,5 @@
 """
-v5_views.py - the pages of version 5: messages between customers and sellers (/messages), "my data"
+v5_views.py - the pages of version 1.5: messages between customers and sellers (/messages), "my data"
 (download / delete the account), product texts in other languages and automatic payouts (Seller Centre), and
 for the admin the chat moderation queue and the recommendation model (/admin/chat, /admin/model).
 """
@@ -110,7 +110,7 @@ def register(app, store, h):
         if p.seller_id != shop["id"]:
             abort(404)
         drafts = {}
-        if request.method == "POST" and request.form.get("action") == "draft":      # version 6: drafts to check
+        if request.method == "POST" and request.form.get("action") == "draft":      # version 1.6: drafts to check
             have = store.product_texts(pid)
             empty = [lang for lang in world.LANGUAGES if lang != "en" and not have.get(lang)]
             drafts = store.translation_drafts(p, empty)

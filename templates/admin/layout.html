@@ -11,9 +11,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='world.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='v6.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='v8.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='v10.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dark.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}"><meta name="color-scheme" content="light dark">
     <script src="{{ url_for('static', filename='v8.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='v10.js') }}" defer></script>
 </head>
-<body class="adm">
+<body class="adm" data-theme="{{ theme() or 'auto' }}">
 <a class="skip-link" href="#main">Skip to the content</a>
 <aside class="adm-side">
     <a href="{{ url_for('admin_dashboard') }}" class="logo"><img src="{{ url_for('static', filename='images/logo.png') }}" alt=""><span>yo<b>delivery</b><small>admin</small></span></a>

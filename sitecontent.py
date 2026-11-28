@@ -1,7 +1,7 @@
 """
-sitecontent.py - version 8 (mixin class used by Store): the words of the website, edited in the admin panel.
+sitecontent.py - version 1.8 (mixin class used by Store): the words of the website, edited in the admin panel.
 
-Before version 8 the phone number, the address, the About page, the help answers and the pictures on the first page
+Before version 1.8 the phone number, the address, the About page, the help answers and the pictures on the first page
 were written inside the templates: to change a phone number somebody had to change the code. Now a worker with the
 ability "site.manage" edits them on /admin/site and /admin/kb:
 
@@ -174,7 +174,7 @@ DEFAULT_SLIDES = [
 ]
 
 DEFAULT_ARTICLES = [
-    # the ten questions of the Help Centre of versions 1 - 7, word for word: the six other languages know them
+    # the ten questions of the Help Centre of versions 1.1 - 1.7, word for word: the six other languages know them
     ("Delivery", "How long does delivery take?", "Ambala and nearby (pincodes starting with 13): next day. Delhi, Haryana, Punjab and Himachal: 2 days. Rest of India: about 4 days. You can check the date on every product page with your pincode.", "time days when arrive fast"),
     ("Delivery", "Is delivery free?", "In India delivery is free for orders of {free_delivery_from} or more; smaller orders pay {delivery_fee}. Abroad, shipping is free from {intl_free_from}.", "fee cost shipping price"),
     ("Delivery", "Do you deliver to my country?", "Yes. Yo Delivery ships to every country from its warehouse in Ambala, India: about 6 days to nearby countries and about 9 days to the rest of the world. Import duties of your country, if any, are paid when the parcel arrives.", "abroad international world customs duty"),
@@ -185,7 +185,7 @@ DEFAULT_ARTICLES = [
     ("Orders", "Can I cancel my order?", "Yes, you can cancel from the order details page until the order is shipped. Card payments go back to the card; wallet and UPI payments are refunded to your Yo Pay wallet immediately.", "cancel stop change mind"),
     ("Orders", "How do coupons work?", "Enter the code in the cart. WELCOME100 is for your first order, YO10 gives 10% off (up to {money:200}) above {money:999} and BIGSALE gives 15% off above {money:9999}.", "discount promo code"),
     ("Orders", "Can I write a review?", "Yes, after a product is delivered to you, open the order and click \"Write a review\".", "rating stars feedback"),
-    # new in version 8
+    # new in version 1.8
     ("Delivery", "Where is my order?", "Open \"My orders\" and choose the order: the steps show where it is now. You can also type the tracking number on the page \"Track a parcel\".", "track status late where parcel"),
     ("Returns", "How do I return an order?", "Open the order within {return_days} days after delivery and press \"Return this order\". A courier collects the parcel and the refund follows our check.", "return send back"),
     ("Returns", "When do I get my refund?", "After the returned parcel is checked. Card payments go back to the card; wallet and UPI payments go to your Yo Pay wallet at once.", "refund money back how long"),

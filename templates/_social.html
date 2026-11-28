@@ -1,0 +1,10 @@
+{# version 1.10: other ways to sign in. A provider button is shown only when its keys are set on the server. #}
+{% set providers = sso_buttons() %}
+<div class="social">
+    {% for p in providers %}
+    <a class="social-btn" href="{{ url_for('auth_start', provider=p.id, next=request.args.get('next', '')) }}"><span class="mark" aria-hidden="true">{{ p.name[0] }}</span><span>Continue with <span translate="no">{{ p.name }}</span></span></a>
+    {% endfor %}
+    <button type="button" class="social-btn passkey" data-passkey data-passkey-login hidden data-options="{{ url_for('passkey_login_options') }}" data-url="{{ url_for('passkey_login') }}" data-next="{{ request.args.get('next', '') }}" data-cancel="The passkey sign-in was cancelled or this device has no passkey for Yo Delivery."><span class="mark" aria-hidden="true">&#128273;</span><span>Sign in with a passkey</span></button>
+</div>
+<div id="passkeyNote" class="flash error" role="alert" hidden></div>
+{% if providers %}<p class="social-note">We get only your name and e-mail address from the account you choose. We never see its password.</p>{% endif %}

@@ -1,5 +1,5 @@
 """
-v9_views.py - version 9 pages:
+v9_views.py - version 1.9 pages:
 
     /find                               one search: products, help, pages and numbers (forgives typing mistakes)
     /status                             is everything working?
@@ -47,7 +47,7 @@ def register(app, store, h):
 
     @app.before_request
     def limits():
-        """Version 9: a person (or an address) can try to sign in 10 times in 10 minutes."""
+        """Version 1.9: a person (or an address) can try to sign in 10 times in 10 minutes."""
         if request.endpoint == "login" and request.method == "POST" and not store.rate_ok("login", ip()):
             return render_template("too_many.html", what="sign-in tries", wait="10 minutes"), 429
         return None
@@ -296,8 +296,12 @@ def register(app, store, h):
                 if not raw:
                     raise ShopError("Please choose a CSV file.")
                 result = store.import_products_csv(shop["id"], raw.decode("utf-8", "replace"))
-                flash(f"{result['added']} products were added. They are switched off until you add a picture and we approve them.",
-                      "success" if result["added"] else "info")
+                if result.get("updated") or result.get("pictures"):          # version 1.10: changes and pictures
+                    flash(f"{result['added']} added, {result['updated']} changed, {result['pictures']} pictures saved.",
+                          "success")
+                else:
+                    flash(f"{result['added']} products were added. They are switched off until you add a picture and we approve them.",
+                          "success" if result["added"] else "info")
             except ShopError as e:
                 flash(str(e), "error")
         return render_template("seller/import.html", shop=shop, result=result, columns=V9.CSV_COLUMNS, max_rows=V9.CSV_MAX)

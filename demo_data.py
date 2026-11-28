@@ -19,6 +19,7 @@ import demo_v6
 import demo_v7
 import demo_v8
 import demo_v9
+import demo_v10
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_MOBILE = "9876543210"
@@ -78,13 +79,14 @@ def ensure_admin(store):
 def seed(store):
     if not store.is_empty():
         ensure_admin(store)
-        demo_v3.ensure_v3(store)            # a version 2 database gets the new demo content once
-        demo_v4.ensure_v4(store)            # and the Yo Tickets demo content (version 4) once
-        demo_v5.ensure_v5(store)            # and the whole-world demo content (version 5) once
-        demo_v6.ensure_v6(store)            # and the staff of Yo Delivery (version 6) once
-        demo_v7.ensure_v7(store)            # and pay, invoices, partners, help desk and numbers (version 7) once
-        demo_v8.ensure_v8(store)            # and site content, news, webhooks and live data (version 8) once
-        demo_v9.ensure_v9(store)            # and translations, searches, swaps, stars and limits (version 9) once
+        demo_v3.ensure_v3(store)            # a version 1.2 database gets the new demo content once
+        demo_v4.ensure_v4(store)            # and the Yo Tickets demo content (version 1.4) once
+        demo_v5.ensure_v5(store)            # and the whole-world demo content (version 1.5) once
+        demo_v6.ensure_v6(store)            # and the staff of Yo Delivery (version 1.6) once
+        demo_v7.ensure_v7(store)            # and pay, invoices, partners, help desk and numbers (version 1.7) once
+        demo_v8.ensure_v8(store)            # and site content, news, webhooks and live data (version 1.8) once
+        demo_v9.ensure_v9(store)            # and translations, searches, swaps, stars and limits (version 1.9) once
+        demo_v10.ensure_v10(store)          # and devices, cards, questions, photos and file checks (version 1.10) once
         return
     store.load_catalog()
     rng = random.Random(11)
@@ -245,10 +247,11 @@ def seed(store):
         for o in orders:
             conn.execute("UPDATE orders SET notified_step = ? WHERE id = ?", (store._order_step(o) - 1, o["id"]))
     store.sync_order_updates()          # in-site messages only: demo emails end with example.com and are skipped
-    demo_v3.ensure_v3(store)            # version 3: couriers, shipments, blog, quiz, Yo Pay, task boards
-    demo_v4.ensure_v4(store)            # version 4: Yo Tickets (conductor, tickets, posts)
-    demo_v5.ensure_v5(store)            # version 5: the whole world (quiz languages, chat, product texts, ...)
-    demo_v6.ensure_v6(store)            # version 6: offices, workers, shifts and tasks
-    demo_v7.ensure_v7(store)            # version 7: pay, invoices, partners, help desk and numbers
-    demo_v8.ensure_v8(store)            # version 8: site content, news, webhooks, speed profile, live data
-    demo_v9.ensure_v9(store)            # version 9: translations, drafts, searches, swaps, stars, limits
+    demo_v3.ensure_v3(store)            # version 1.3: couriers, shipments, blog, quiz, Yo Pay, task boards
+    demo_v4.ensure_v4(store)            # version 1.4: Yo Tickets (conductor, tickets, posts)
+    demo_v5.ensure_v5(store)            # version 1.5: the whole world (quiz languages, chat, product texts, ...)
+    demo_v6.ensure_v6(store)            # version 1.6: offices, workers, shifts and tasks
+    demo_v7.ensure_v7(store)            # version 1.7: pay, invoices, partners, help desk and numbers
+    demo_v8.ensure_v8(store)            # version 1.8: site content, news, webhooks, speed profile, live data
+    demo_v9.ensure_v9(store)            # version 1.9: translations, drafts, searches, swaps, stars, limits
+    demo_v10.ensure_v10(store)          # version 1.10: devices, saved card, questions, worker photos, file checks

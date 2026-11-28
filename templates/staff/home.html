@@ -7,6 +7,13 @@
         <div>
             <p class="small muted staff-path">{% for o in path %}<span translate="no">{{ o.name }}</span>{% if not loop.last %} &rsaquo; {% endif %}{% endfor %}</p>
             <h1 style="margin:4px 0">&#128188; <span>My work</span></h1>
+            <form method="post" action="{{ url_for('staff_photo_upload') }}" enctype="multipart/form-data" class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ url_for('staff_home') }}">
+                {% if staff_photo_on(w.id) %}<img class="staff-photo" src="{{ url_for('staff_photo_file', staff_id=w.id) }}" alt="My photo">{% endif %}
+                <label for="myPhoto">{{ 'New photo' if staff_photo_on(w.id) else 'My photo for the clock-in screen' }}</label>
+                <input id="myPhoto" type="file" name="photo" accept="image/jpeg,image/png" required>
+                <button class="btn btn-outline btn-sm">Save photo</button>
+            </form>
             <p><b translate="no">{{ w.name }}</b> &middot; <span translate="no">{{ w.title }}</span> &middot; {{ WORKER_KINDS.get(w.kind, w.kind) }}{% if w.is_manager %} &middot; <span class="tag ok-tag">Manager</span>{% endif %}</p>
             {% if boss %}<p class="small muted"><span>My manager</span>: <span translate="no">{{ boss.name }} ({{ boss.title }})</span></p>{% endif %}
             {% if w.status != 'Active' %}<p class="flash error">Your account is suspended. Please talk to your manager.</p>{% endif %}
@@ -118,12 +125,12 @@
         </section>
         {% if not ob.complete %}
         <section class="panel" id="first-days">
-            <h2>My first days ({{ ob.done }} / {{ ob.total }})</h2>
+            <h2><span>My first days</span> (<span translate="no">{{ ob.done }} / {{ ob.total }}</span>)</h2>
             <div class="bar"><i style="width:{{ (100 * ob.done / ob.total)|round|int }}%"></i></div>
             <ul class="check-list">{% for i in ob['items'] %}<li class="{{ 'done' if i.done }}">
-                {% if i.auto %}<span aria-hidden="true">{{ '&#9989;'|safe if i.done else '&#11036;'|safe }}</span> {{ i.text }} <small class="muted">(checked by the system)</small>
+                {% if i.job %}<small class="tag" title="For my job">Job</small> {% endif %}{% if i.auto %}<span aria-hidden="true">{{ '&#9989;'|safe if i.done else '&#11036;'|safe }}</span> <span>{{ i.text }}</span> <small class="muted">(checked by the system)</small>
                 {% else %}<form method="post" action="{{ url_for('staff_onboarding') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="item" value="{{ i.key }}"><input type="hidden" name="done" value="{{ '0' if i.done else '1' }}">
-                    <button class="linklike" aria-pressed="{{ 'true' if i.done else 'false' }}">{{ '&#9989;'|safe if i.done else '&#11036;'|safe }} {{ i.text }}</button></form>{% endif %}</li>{% endfor %}</ul>
+                    <button class="linklike" aria-pressed="{{ 'true' if i.done else 'false' }}"><span aria-hidden="true">{{ '&#9989;'|safe if i.done else '&#11036;'|safe }}</span> <span>{{ i.text }}</span></button></form>{% endif %}</li>{% endfor %}</ul>
         </section>
         {% endif %}
     </div>
@@ -191,13 +198,13 @@
 
 {% block scripts %}
 <script>
-/* version 7: clock in with the position of the phone (the office checks the distance) */
+/* version 1.7: clock in with the position of the phone (the office checks the distance) */
 (function () {
     var f = document.getElementById('clock-form');
     if (!f || !navigator.geolocation) return;
     f.addEventListener('submit', function (e) {
         if (f.elements.action.value !== 'in' || f.dataset.sent) return;
-        if (f.elements.code && f.elements.code.value.trim()) return;      /* version 8: the office code needs no GPS */
+        if (f.elements.code && f.elements.code.value.trim()) return;      /* version 1.8: the office code needs no GPS */
         e.preventDefault();
         var go = function () { f.dataset.sent = '1'; f.submit(); };
         navigator.geolocation.getCurrentPosition(function (p) {

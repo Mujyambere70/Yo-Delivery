@@ -51,7 +51,7 @@
 
 {% block scripts %}
 <script>
-/* version 7: turn-by-turn directions (OSRM steps); the last list is kept on the phone for no network */
+/* version 1.7: turn-by-turn directions (OSRM steps); the last list is kept on the phone for no network */
 (function () {
     var box = document.getElementById('nav-steps'); if (!box) return;
     var pts = JSON.parse(box.dataset.points || '[]').filter(Boolean), list = document.getElementById('nav-list'),

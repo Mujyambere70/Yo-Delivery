@@ -1,0 +1,24 @@
+{% extends "admin/layout.html" %}
+{% block title %}Draft checks{% endblock %}
+{% block heading %}Draft checks (second person){% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_site') }}">&#8592; Site content</a> &middot; <a href="{{ url_for('admin_gallery') }}">Picture gallery</a></p>
+<section class="panel">
+    {% if rule %}<p><span class="status-pill ok">On</span> {{ editors }} <span>people can edit the website, so a draft is published only after a second person approved it.</span> <span>The writer cannot approve the own draft.</span></p>
+    {% else %}<p><span class="status-pill warn">Off</span> <span>Only one person can edit the website now. The check starts by itself when a second person gets the ability "site.manage".</span></p>{% endif %}
+    <table class="at"><thead><tr><th>Page</th><th>Writer</th><th>Status</th><th>Check</th></tr></thead><tbody>
+    {% for r in rows %}{% set p = pages.get((r.slug, r.lang)) %}
+    <tr><td><a href="{{ url_for('admin_site_page', slug=r.slug, lang=r.lang) }}" translate="no">{{ p.title if p else r.slug }}</a> <small class="muted" translate="no">{{ r.lang }}</small><br><small class="muted" translate="no">{{ r.asked_at[:16] }}</small></td>
+        <td translate="no">{{ r.author or '—' }}</td>
+        <td>{% if r.status == 'Approved' %}<span class="status-pill ok">Approved</span>{% elif r.status == 'Published' %}<span class="status-pill">Published</span>{% elif r.status == 'Changes' %}<span class="status-pill warn">Changes asked</span>{% else %}<span class="status-pill warn">Waiting</span>{% endif %}
+            {% if r.reviewer %}<br><small class="muted"><span translate="no">{{ r.reviewer }}</span>{% if r.note %}: {{ r.note }}{% endif %}</small>{% endif %}</td>
+        <td>{% if r.status == 'Waiting' and r.author_id == user.id %}<span class="small muted">{{ 'Written by you - a colleague checks it.' if rule else 'Written by you - with one editor it can be published without a check.' }}</span>
+            {% elif r.status == 'Waiting' %}
+            {% if p and p.draft_body %}<a class="btn btn-sm btn-outline" href="{{ url_for('admin_page_preview', slug=r.slug, lang=r.lang) }}" target="_blank">&#128065; Preview</a>{% endif %}
+            <form method="post" class="actions" style="margin-top:6px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="slug" value="{{ r.slug }}"><input type="hidden" name="lang" value="{{ r.lang }}">
+                <label class="sr-only" for="n{{ r.id }}">Note</label><input id="n{{ r.id }}" name="note" placeholder="Note (needed to send back)" maxlength="300">
+                <button class="btn btn-sm btn-orange" name="action" value="approve">Approve</button>
+                <button class="btn btn-sm btn-outline" name="action" value="back">Send back</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No drafts yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

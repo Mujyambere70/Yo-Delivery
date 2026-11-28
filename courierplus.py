@@ -1,5 +1,5 @@
 """
-courierplus.py - version 7 (mixin class used by Store): more for couriers and parcels.
+courierplus.py - version 1.7 (mixin class used by Store): more for couriers and parcels.
 
     signature        proof of delivery: the receiver signs on the courier's screen; the drawing is checked (a real PNG,
                      at most 200 KB, at least a few strokes) and kept as a private picture, once per parcel

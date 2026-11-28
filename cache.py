@@ -1,5 +1,5 @@
 """
-cache.py - version 6 (mixin class used by Store): a cache that several server processes share.
+cache.py - version 1.6 (mixin class used by Store): a cache that several server processes share.
 
 Some answers are slow to compute and change seldom: the neighbours of a product in the learned model (a cosine
 over every product vector), the cross-validation of the chat model, the numbers of the monitoring page. They are
@@ -10,7 +10,7 @@ kept for a short time (ttl seconds):
 Values are JSON. A "generation" per name space (settings key cache_gen:<space>) makes a whole space old at once:
 cache_bump("model") after the model is trained again, and every process starts reading the new answers.
 
-Version 7: when REDIS_URL is set (and the redis package is installed), layer 2 is a managed Redis (for example
+Version 1.7: when REDIS_URL is set (and the redis package is installed), layer 2 is a managed Redis (for example
 Upstash or Fly's Redis) instead of the database table: faster, and it forgets old answers by itself (SETEX). If Redis
 does not answer, the cache falls back to the table, so the shop never stops because of the cache.
 """

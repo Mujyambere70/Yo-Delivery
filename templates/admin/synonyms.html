@@ -1,0 +1,29 @@
+{% extends "admin/layout.html" %}
+{% block title %}Search words{% endblock %}
+{% block heading %}Search words of the same meaning{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_search_misses') }}">&#8592; Searches with no result</a> &middot; <a href="{{ url_for('admin_kb') }}">Help articles</a></p>
+<div class="v7-grid">
+<section class="panel">
+    <h2>Groups of words</h2>
+    <p class="small muted">A search for one word of a group also finds the others - in products and in help articles, in every language. Example: "phone, mobile, smartphone, телефон". Empty a group to remove it.</p>
+    <table class="at"><thead><tr><th>Words (separated by commas)</th><th></th></tr></thead><tbody>
+    {% for r in rows %}<tr><td><form method="post" id="syn{{ r.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}">
+        <label class="sr-only" for="w{{ r.id }}">Words</label><input id="w{{ r.id }}" name="words" value="{{ r.words }}" style="width:100%" translate="no"></form></td>
+        <td><button class="btn btn-sm btn-outline" form="syn{{ r.id }}">Save</button></td></tr>
+    {% endfor %}</tbody></table>
+    <form method="post" class="form-grid" style="align-items:end;margin-top:12px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="grid-column: span 2"><label for="nw">New group</label><input id="nw" name="words" placeholder="sofa, couch, settee, диван" required></div>
+        <div><button class="btn btn-orange btn-sm">Add</button></div>
+    </form>
+</section>
+<section class="panel">
+    <h2>Searched and not found</h2>
+    <p class="small muted">A word here often needs a group: add it next to the word the shop uses.</p>
+    <table class="at"><thead><tr><th>Words</th><th>Times</th></tr></thead><tbody>
+    {% for m in misses %}<tr><td translate="no"><b>{{ m.q }}</b></td><td>{{ m.times }}</td></tr>
+    {% else %}<tr><td colspan="2" class="muted">Every search found something.</td></tr>{% endfor %}</tbody></table>
+</section>
+</div>
+{% endblock %}

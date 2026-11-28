@@ -24,30 +24,32 @@ from core import ShopError, now
 DATA_TABLES = ["users", "addresses", "categories", "sellers", "products", "media", "cart", "wishlist", "coupons",
                "orders", "order_items", "order_events", "payments", "returns", "reviews", "payouts", "views",
                "notifications", "push_subscriptions", "activity", "settings", "fx_rates",
-               # version 3 (parents before children: a restore inserts in this order and deletes in reverse)
+               # version 1.3 (parents before children: a restore inserts in this order and deletes in reverse)
                "wallet_txns", "couriers", "shipments", "shipment_events", "courier_track", "posts", "quiz_questions",
                "quiz_attempts", "points_ledger", "user_coupons", "board_tasks", "photo_checks",
-               # version 4 - Yo Tickets
+               # version 1.4 - Yo Tickets
                "ticket_operators", "ticket_services", "ticket_trips", "ticket_bookings", "ticket_passengers",
                "ticket_seats", "ticket_staff",
-               # version 5 - chat, product texts in other languages
+               # version 1.5 - chat, product texts in other languages
                "chat_threads", "chat_messages", "product_texts",
-               # version 6 - staff, customs, mobile money
+               # version 1.6 - staff, customs, mobile money
                "offices", "staff", "staff_log", "staff_shifts", "staff_leave", "seller_team", "customs_rules",
                "customs_declarations", "mobile_payments", "staff_rota", "staff_tasks", "tax_rules", "bank_accounts",
                "bank_transfers", "gtfs_feeds", "id_checks", "chat_examples",
-               # version 7 - people, money, partners, support, analytics
+               # version 1.7 - people, money, partners, support, analytics
                "staff_contracts", "income_tax_rules", "payroll_runs", "payslips", "approvals", "staff_trainings",
                "staff_offices", "tax_category_rates", "invoice_counters", "invoices", "payment_events",
                "reconciliations", "partners", "partner_events", "support_tickets", "support_messages",
                "parcel_claims", "privacy_requests", "experiments", "exp_events", "fact_daily",
-               # version 8 - site content, holidays, webhooks, live data
+               # version 1.8 - site content, holidays, webhooks, live data
                "site_contacts", "site_pages", "site_page_versions", "site_slides", "kb_articles", "staff_news",
                "staff_news_seen", "public_holidays", "leave_rules", "webhook_deliveries", "speed_profile", "gtfs_alerts",
                "gtfs_vehicles", "inbound_emails",
-               # version 9
+               # version 1.9
                "content_texts", "search_log", "shift_swaps", "onboarding_done", "support_files", "support_ratings",
                "rate_blocks", "backup_checks"]
+from v10 import V10_TABLES                                 # noqa: E402 (version 1.10)
+DATA_TABLES += V10_TABLES
 
 
 class MaintenanceMixin:
@@ -71,7 +73,7 @@ class MaintenanceMixin:
         return done
 
     def hourly_fx(self, hour=None):
-        """Exchange rates every hour (version 5; before: once a day). Only one server process does it."""
+        """Exchange rates every hour (version 1.5; before: once a day). Only one server process does it."""
         if str(self.env.get("FX_AUTO", "1")) == "0":
             return None
         hour = hour or now()[:13]
@@ -80,7 +82,7 @@ class MaintenanceMixin:
         return self.refresh_fx_rates()
 
     def claim_period(self, key, value):
-        """Version 7: True for exactly one process (of all the machines) per key and value - an atomic claim in the
+        """Version 1.7: True for exactly one process (of all the machines) per key and value - an atomic claim in the
         database instead of "read, then write" (two machines could both read the old value)."""
         with self.db() as conn:
             if conn.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING",
@@ -98,16 +100,16 @@ class MaintenanceMixin:
             done["fx"] = self.refresh_fx_rates()
         except Exception as e:
             done["fx_error"] = str(e)[:120]
-        # version 6: seller payouts and the recommendation model go through the job queue (jobs.py): if one
+        # version 1.6: seller payouts and the recommendation model go through the job queue (jobs.py): if one
         # fails it is tried again later, and the monitoring page shows it
         self.enqueue("payouts", {"day": today}, unique_key=f"payouts:{today}")
         self.enqueue("learn", {}, unique_key=f"learn:{today}")
-        self.enqueue("content", {}, unique_key=f"content:{today}")      # version 6: text + picture neighbours
+        self.enqueue("content", {}, unique_key=f"content:{today}")      # version 1.6: text + picture neighbours
         try:
-            done["id_images_deleted"] = self.purge_id_images()             # version 6: ID photos are not kept
+            done["id_images_deleted"] = self.purge_id_images()             # version 1.6: ID photos are not kept
         except Exception:
             pass
-        # version 7: the data warehouse of the managers, the keeping times of personal data
+        # version 1.7: the data warehouse of the managers, the keeping times of personal data
         self.enqueue("warehouse", {}, unique_key=f"warehouse:{today}")
         try:
             done["retention"] = self.apply_retention()
@@ -130,7 +132,7 @@ class MaintenanceMixin:
     # ===== backups =====
 
     def export_data(self):
-        data = {"app": "Yo Delivery", "version": 9, "created_at": now(), "tables": {}}
+        data = {"app": "Yo Delivery", "version": 10, "created_at": now(), "tables": {}}
         with self.db() as conn:
             for t in DATA_TABLES:
                 rows = conn.execute(f"SELECT * FROM {t}").fetchall()
@@ -166,8 +168,8 @@ class MaintenanceMixin:
                 if "id" in have:
                     conn.reset_sequence(t)
         self.refresh_categories()
-        for fill in ("ensure_tax_rules", "ensure_chat_model",      # version 6: a backup of an older version
-                     "ensure_site_content", "ensure_holidays"):    # version 8: pages, banners, help articles, holidays
+        for fill in ("ensure_tax_rules", "ensure_chat_model",      # version 1.6: a backup of an older version
+                     "ensure_site_content", "ensure_holidays", "ensure_v10"):    # version 1.8: pages, banners, help articles, holidays
             if hasattr(self, fill):
                 getattr(self, fill)()
         return {t: len(tables.get(t, [])) for t in DATA_TABLES}

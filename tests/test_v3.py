@@ -1,4 +1,4 @@
-"""Tests for version 3, the Yo super app: Yo Courier (prices, routing, courier jobs, proof of delivery,
+"""Tests for version 1.3, the Yo super app: Yo Courier (prices, routing, courier jobs, proof of delivery,
 network, demo couriers, live map, privacy), Yo Pay (ledger, top-up, transfers, EMI), Yo Rewards
 (daily quiz, points, personal coupons), Blog & News (safe Markdown, review of seller stories, SEO files),
 task boards, automatic photo checks, the new pages in 7 languages and the one-time demo content."""
@@ -850,9 +850,9 @@ class TestDemoContent(unittest.TestCase):
             self.assertTrue(all(counts.values()), counts)
             delivered = conn.execute("SELECT COUNT(*) FROM shipments WHERE status = 'Delivered'").fetchone()[0]
             partner = conn.execute("SELECT COUNT(*) FROM shipments WHERE partner_id IS NOT NULL AND partner_id != 0"
-                                   ).fetchone()[0]                  # version 7: one demo parcel is with a partner
+                                   ).fetchone()[0]                  # version 1.7: one demo parcel is with a partner
             self.assertEqual(delivered + partner, counts["shipments"])
-            # a version 2 database: no v3 content and no marker yet
+            # a version 1.2 database: no v3 content and no marker yet
             for t in ("parcel_claims", "customs_declarations", "shipment_events", "shipments", "couriers", "posts", "quiz_attempts", "quiz_questions",
                       "points_ledger", "user_coupons", "board_tasks", "photo_checks"):
                 conn.execute(f"DELETE FROM {t}")

@@ -60,7 +60,7 @@ from idcheck import IDCHECK_SCHEMA, IdCheckMixin
 from cache import CACHE_SCHEMA, CacheMixin
 from workforce import WORKFORCE_SCHEMA, WorkforceMixin
 from yopay import YOPAY_SCHEMA, YoPayMixin
-# version 7
+# version 1.7
 from people import PEOPLE_SCHEMA, PeopleMixin
 from invoices import INVOICE_SCHEMA, InvoiceMixin
 from providers import PROVIDERS_SCHEMA, ProvidersMixin
@@ -70,13 +70,14 @@ from gtfsrt import GtfsRtMixin
 from analytics import ANALYTICS_SCHEMA, AnalyticsMixin
 from helpdesk import SUPPORT_SCHEMA, SupportMixin
 from privacy import PRIVACY_SCHEMA, PrivacyMixin
-from services import ServicesMixin                     # version 8
+from services import ServicesMixin                     # version 1.8
 from sitecontent import SITE_SCHEMA, SiteContentMixin
 from holidays import HOLIDAY_SCHEMA, HolidaysMixin
 from einvoice import EInvoiceMixin
 from webhooks import WEBHOOK_SCHEMA, WebhooksMixin
 from v8extra import EXTRA_V8_SCHEMA, V8ExtraMixin
-from v9 import V9_SCHEMA, V9Mixin                       # version 9
+from v9 import V9_SCHEMA, V9Mixin                       # version 1.9
+from v10 import V10_COLUMNS, V10_SCHEMA, V10Mixin       # version 1.10
 from rewards import POINTS_REVIEW
 
 # Default shop settings (the admin can change them on the Settings page)
@@ -89,9 +90,9 @@ DEFAULT_SETTINGS = {"free_delivery_from": FREE_DELIVERY_FROM, "delivery_fee": DE
                     "intl_fee_near": 900 * 100, "intl_fee_world": 1800 * 100, "intl_free_from": 25000 * 100,
                     # marketplace
                     "seller_commission": 10, "return_days": 7,
-                    # version 6: workers must turn on two-step sign-in before they open the admin pages
+                    # version 1.6: workers must turn on two-step sign-in before they open the admin pages
                     "staff_need_2fa": 0,
-                    # version 7
+                    # version 1.7
                     "dual_control": 0, "require_training": 0, "parcels_per_worker": 120}
 TEXT_SETTINGS = {"announcement"}
 MAX_QTY = 10
@@ -321,16 +322,16 @@ ACTIONS = ["Signed up", "Logged in", "Login failed", "Logged out", "Added to car
            "Admin: orders", "Admin: sellers", "Admin: settings"]
 
 
-# version 3 - the "super app": tables of the new modules
+# version 1.3 - the "super app": tables of the new modules
 EXTRA_SCHEMA = (YOPAY_SCHEMA + COURIER_SCHEMA + BLOG_SCHEMA + REWARDS_SCHEMA + BOARD_SCHEMA + PHOTO_SCHEMA +
                 TICKETS_SCHEMA + WORLD_SCHEMA + CHAT_SCHEMA + LEARN_SCHEMA + STAFF_SCHEMA + JOBS_SCHEMA + CUSTOMS_SCHEMA +
                 MOBILE_SCHEMA + WORKFORCE_SCHEMA + TAX_SCHEMA + BANK_SCHEMA + GTFS_SCHEMA + CHATMODEL_SCHEMA + CONTENT_SCHEMA + IDCHECK_SCHEMA + CACHE_SCHEMA +
-                # version 7
+                # version 1.7
                 PEOPLE_SCHEMA + INVOICE_SCHEMA + PROVIDERS_SCHEMA + PARTNERS_SCHEMA + ANALYTICS_SCHEMA + SUPPORT_SCHEMA +
                 PRIVACY_SCHEMA +
-                # version 8
+                # version 1.8
                 SITE_SCHEMA + HOLIDAY_SCHEMA + WEBHOOK_SCHEMA + EXTRA_V8_SCHEMA +
-                V9_SCHEMA)
+                V9_SCHEMA + V10_SCHEMA)
 MIGRATIONS = {
     "users": [("is_admin", "INTEGER NOT NULL DEFAULT 0"), ("blocked", "INTEGER NOT NULL DEFAULT 0"),
               ("country", "TEXT NOT NULL DEFAULT 'IN'"), ("lang", "TEXT NOT NULL DEFAULT 'en'"),
@@ -340,14 +341,14 @@ MIGRATIONS = {
               ("id_verified", "INTEGER NOT NULL DEFAULT 0")],
     "addresses": [("country", "TEXT NOT NULL DEFAULT 'IN'"), ("place_id", "TEXT NOT NULL DEFAULT ''"),
                   ("lat", "REAL"), ("lng", "REAL")],
-    # version 5: pickup and delivery in any town or village of the world
+    # version 1.5: pickup and delivery in any town or village of the world
     "shipments": [("from_place", "TEXT NOT NULL DEFAULT ''"), ("to_place", "TEXT NOT NULL DEFAULT ''"),
                   ("from_country", "TEXT NOT NULL DEFAULT 'IN'"), ("tax_label", "TEXT NOT NULL DEFAULT ''")],
     "couriers": [("place", "TEXT NOT NULL DEFAULT ''")],
     "sellers": [("auto_payout", "INTEGER NOT NULL DEFAULT 1"), ("payout_to", "TEXT NOT NULL DEFAULT 'wallet'")],
     "ticket_services": [("source", "TEXT NOT NULL DEFAULT 'demo'"), ("valid_from", "TEXT NOT NULL DEFAULT ''"),
                         ("valid_to", "TEXT NOT NULL DEFAULT ''")],
-    # version 5: waiting lists, connections (two linked flights) and round trips
+    # version 1.5: waiting lists, connections (two linked flights) and round trips
     "ticket_bookings": [("wl", "INTEGER NOT NULL DEFAULT 0"), ("link_pnr", "TEXT NOT NULL DEFAULT ''"),
                         ("return_of", "TEXT NOT NULL DEFAULT ''")],
     "products": [("active", "INTEGER NOT NULL DEFAULT 1"), ("seller_id", "INTEGER"),
@@ -361,7 +362,7 @@ MIGRATIONS = {
                ("emi_months", "INTEGER NOT NULL DEFAULT 0"), ("emi_monthly", "INTEGER NOT NULL DEFAULT 0")],
     "order_items": [("seller_id", "INTEGER"), ("commission", "REAL NOT NULL DEFAULT 0")],
 }
-# version 7: new columns of old tables
+# version 1.7: new columns of old tables
 for _t, _cols in {
     "staff_leave": [("kind", "TEXT NOT NULL DEFAULT 'Annual'")],
     "offices": [("lat", "REAL"), ("lng", "REAL"), ("geofence_m", "INTEGER NOT NULL DEFAULT 300"),
@@ -378,7 +379,7 @@ for _t, _cols in {
                ("risk_status", "TEXT NOT NULL DEFAULT ''"), ("risk_released_at", "TEXT NOT NULL DEFAULT ''")],
 }.items():
     MIGRATIONS.setdefault(_t, []).extend(_cols)
-# version 8: new columns of old tables
+# version 1.8: new columns of old tables
 _CHECK = [("checked_by", "INTEGER"), ("checked_at", "TEXT NOT NULL DEFAULT ''"), ("valid_from", "TEXT NOT NULL DEFAULT ''"),
           ("valid_to", "TEXT NOT NULL DEFAULT ''"), ("check_note", "TEXT NOT NULL DEFAULT ''")]
 for _t, _cols in {
@@ -386,15 +387,17 @@ for _t, _cols in {
     "staff_shifts": [("in_proof", "TEXT NOT NULL DEFAULT ''")],
     "partners": [("webhook_url", "TEXT NOT NULL DEFAULT ''")],
     "tax_rules": _CHECK, "tax_category_rates": _CHECK,
-    # version 9
+    # version 1.9
     "site_pages": [("draft_title", "TEXT NOT NULL DEFAULT ''"), ("draft_body", "TEXT NOT NULL DEFAULT ''"),
                    ("publish_at", "TEXT NOT NULL DEFAULT ''")],
     "users": [("pay_pref", "TEXT NOT NULL DEFAULT ''")],
 }.items():
     MIGRATIONS.setdefault(_t, []).extend(_cols)
+for _t, _cols in V10_COLUMNS.items():                     # version 1.10
+    MIGRATIONS.setdefault(_t, []).extend(_cols)
 
 
-class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMixin, WebhooksMixin, V8ExtraMixin,
+class Store(V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMixin, WebhooksMixin, V8ExtraMixin,
             PeopleMixin, InvoiceMixin, ProvidersMixin, PartnersMixin, CourierPlusMixin, GtfsRtMixin, AnalyticsMixin,
             SupportMixin, PrivacyMixin,
             PaymentsMixin, NoticesMixin, SellersMixin, RecommendMixin, ReturnsMixin, MaintenanceMixin,
@@ -419,7 +422,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
                 for col, ddl in cols:
                     if col not in have:
                         conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
-            # version 5: the places of older rows (a Yo city name is also its place id)
+            # version 1.5: the places of older rows (a Yo city name is also its place id)
             conn.execute("UPDATE couriers SET place = city WHERE place = ''")
             conn.execute("UPDATE shipments SET from_place = from_city WHERE from_place = ''")
             conn.execute("UPDATE shipments SET to_place = to_city WHERE to_place = '' AND to_country = 'IN' "
@@ -442,7 +445,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
         self.ensure_customs_rules()
         self.ensure_tax_rules()
         self.ensure_chat_model()
-        # version 7
+        # version 1.7
         self.ensure_income_tax_rules()
         self.ensure_category_rates()
         self.ensure_experiments()
@@ -450,9 +453,10 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             self.ensure_office_locations()
         except Exception:                                  # the places file is optional for the shop itself
             pass
-        # version 8
+        # version 1.8
         self.ensure_site_content()
         self.ensure_holidays()
+        self.ensure_v10()
 
     def _replace_old_database(self):
         """If the file was made by an older version of Yo Delivery (different tables),
@@ -566,7 +570,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             if currency in world.CURRENCIES:
                 conn.execute("UPDATE users SET currency = ? WHERE id = ?", (currency, user_id))
 
-    def change_password(self, user_id, old, new):
+    def change_password_basic(self, user_id, old, new):
         with self.db() as conn:
             row = conn.execute("SELECT password FROM users WHERE id = ?", (user_id,)).fetchone()
             if not check_password_hash(row["password"], old):
@@ -600,7 +604,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
         d["mobile"] = mobile
         if len(d["line1"]) < 5:
             raise ShopError("Please enter house number and street.")
-        # version 5: the town or village chosen from the list of places of the world (and the pin on the map)
+        # version 1.5: the town or village chosen from the list of places of the world (and the pin on the map)
         import courier
         place = courier.resolve(d["city"], country, str(f.get("place_id", "")).strip()) if (
             f.get("place_id") or d["city"]) else None
@@ -707,7 +711,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             items.sort(key=lambda x: pos.get(x.id, 0))
         return items
 
-    def search(self, q="", category="", brands=(), min_price=None, max_price=None, min_rating=0,
+    def search_basic(self, q="", category="", brands=(), min_price=None, max_price=None, min_rating=0,
                min_discount=0, sort="relevance"):
         """Search + filters + sorting for the product list page."""
         sql, args = "SELECT * FROM products WHERE active = 1 AND approved = 1", []
@@ -804,7 +808,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             return {r["product_id"]: r["qty"] for r in
                     conn.execute("SELECT product_id, qty FROM cart WHERE user_id = ?", (user_id,))}
 
-    def save_cart(self, user_id, cart):
+    def save_cart_basic(self, user_id, cart):
         with self.db() as conn:
             conn.execute("DELETE FROM cart WHERE user_id = ?", (user_id,))
             conn.executemany("INSERT INTO cart (user_id, product_id, qty) VALUES (?, ?, ?)",
@@ -905,7 +909,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
     # =================================================================
 
     def place_order(self, user_id, *args, **kwargs):
-        """Version 7: every new order also gets its risk check (support.py)."""
+        """Version 1.7: every new order also gets its risk check (support.py)."""
         number = self._place_order(user_id, *args, **kwargs)
         self.after_order_placed(number)
         return number
@@ -1033,7 +1037,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             return max(events)
         if order.get("payment_status") == "Pending" or order.get("payment_status") == "Failed":
             return 0
-        if order.get("risk_status") == "Review":          # version 7: waits for the safety check
+        if order.get("risk_status") == "Review":          # version 1.7: waits for the safety check
             return 0
         return self._step(self._clock_start(order))
 
@@ -1043,7 +1047,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
         start = order["placed_at"]
         if order.get("payment_method") == "Card" and order.get("paid_at"):
             start = order["paid_at"]
-        if order.get("risk_released_at"):                 # version 7: the clock starts after the safety check
+        if order.get("risk_released_at"):                 # version 1.7: the clock starts after the safety check
             start = max(start, order["risk_released_at"])
         return start
 
@@ -1070,7 +1074,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             return "Cancelled"
         if order.get("payment_status") in ("Pending", "Failed"):
             return "Awaiting payment"
-        if order.get("risk_status") == "Review":          # version 7
+        if order.get("risk_status") == "Review":          # version 1.7
             return "Safety check"
         return TRACK_STEPS[self._order_step(order)]
 
@@ -1293,7 +1297,7 @@ class Store(V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMix
             raise ShopError("Please enter valid amounts (0 or more), a commission of 0-50 % and 0-60 return days.")
         new["announcement"] = " ".join(f.get("announcement", "").split())[:160]
         new["staff_need_2fa"] = 1 if f.get("staff_need_2fa") == "1" else 0
-        new["require_training"] = 1 if f.get("require_training") == "1" else 0          # version 7
+        new["require_training"] = 1 if f.get("require_training") == "1" else 0          # version 1.7
         try:
             new["parcels_per_worker"] = max(10, min(int(f.get("parcels_per_worker") or 120), 2000))
         except ValueError:

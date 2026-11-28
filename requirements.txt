@@ -8,4 +8,5 @@ gunicorn>=22.0              # web server for online hosting (Render); not needed
 numpy>=1.26                 # version 5: the recommendation model (matrix factorization)
 opencv-python-headless>=4.9,<5  # version 5: face detection (trained Haar cascade model)
 gtfs-realtime-bindings>=1.0     # version 7: live delays of buses and trains (GTFS-Realtime, protocol buffers)
+flask-sock>=0.7                 # version 10: the help-desk chat over a WebSocket (without it: a check every 5 s)
 # Optional (version 7): with several machines, install "redis>=5" and set REDIS_URL to share the cache between them.

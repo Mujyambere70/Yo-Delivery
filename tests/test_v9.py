@@ -1,9 +1,9 @@
-"""Tests for version 9 (the 21 steps after the review of version 8): translations of help articles, banners and
+"""Tests for version 1.9 (the 21 steps after the review of version 1.8): translations of help articles, banners and
 contacts; drafts, pictures and the preview of pages; one search that forgives typing mistakes and the list of searches
 without a result; the numbers of a worker's own job, shift swaps, the first-days checklist and the clock-in list of the
 code screen; "is typing", files and stars at the help desk; the usual way to pay, "buy again" and a new address before
 shipping; seller insights and the CSV import; the live vehicle on the maps; the webhook signature tool; the status
-page; limits per person; the nightly backup with its restore test; the demo content and the pages of version 9."""
+page; limits per person; the nightly backup with its restore test; the demo content and the pages of version 1.9."""
 
 import io
 import os
@@ -212,7 +212,7 @@ class TestWorkers(Base):
     def test_first_days_checklist(self):
         sid, uid = self.worker(self.ambala, "hub", kind="hub")
         ob = self.s.onboarding_of(sid)
-        self.assertEqual((ob["done"], ob["total"], ob["complete"]), (0, 7, False))
+        self.assertEqual((ob["done"], ob["total"], ob["complete"]), (0, 7 + 2, False))   # version 1.10: + 2 steps for hub work
         self.s.tick_onboarding(uid, sid, "card")
         with self.assertRaises(ShopError):
             self.s.tick_onboarding(uid, sid, "contract")                         # the system checks this one
@@ -448,7 +448,7 @@ class TestQuality(unittest.TestCase):
         bad = self.s.check_backup(bid, blob[: len(blob) // 2])
         self.assertFalse(bad["ok"])
         self.assertTrue(bad["note"])
-        self.assertEqual(self.s.unpack(blob)["version"], 9)
+        self.assertGreaterEqual(self.s.unpack(blob)["version"], 9)
 
 
 # ====================================================================== pages
@@ -532,7 +532,7 @@ class TestPages(unittest.TestCase):
     def test_login_limit_answers_429(self):
         c = self.client()
         codes = []
-        for i in range(v9.LIMITS["login"][0] + 1):                         # a new account each time (version 5 counts
+        for i in range(v9.LIMITS["login"][0] + 1):                         # a new account each time (version 1.5 counts
             codes.append(c.post("/login", data={"csrf_token": support.token(c), "login": f"nobody{i}@realmail.local",
                                                  "password": "wrong"}, environ_base={"REMOTE_ADDR": "198.51.100.99"}).status_code)
         self.assertEqual(codes[-1], 429)

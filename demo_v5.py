@@ -1,5 +1,5 @@
 """
-demo_v5.py - the demo content of version 5 (the whole world), added once to a new database or to a database of
+demo_v5.py - the demo content of version 1.5 (the whole world), added once to a new database or to a database of
 an earlier version (the same "claim a settings key" rule as demo_v3.py and demo_v4.py).
 
     * demo robot couriers appear in any town or village where a parcel is booked (setting world_robots = 1)
@@ -7,7 +7,7 @@ an earlier version (the same "claim a settings key" rule as demo_v3.py and demo_
     * product texts of the demo seller in Russian, French and Kinyarwanda
     * a conversation between a customer and the demo seller, and one message held for the moderator
     * a demo customer in Rwanda (a village address in Gakenke district, prices in Rwandan francs)
-    * a full train class (waiting list), and two blog posts about version 5 (English and Russian)
+    * a full train class (waiting list), and two blog posts about version 1.5 (English and Russian)
 All people are fictional and use example.com addresses: they are never emailed or texted.
 """
 
@@ -35,10 +35,10 @@ TEXTS = {
 
 POSTS = [
     {"slug": "yo-delivery-5-whole-world", "category": "news", "cover": "images/photos/courier.jpg", "days": 0,
-     "title": "Yo Delivery 5: every town and village of the world",
+     "title": "Yo Delivery 1.5: every town and village of the world",
      "summary": "485,665 places, 154 currencies, couriers and tickets everywhere, chat with sellers and more.",
      "tags": "news, world, Rwanda, Russia, India",
-     "body": """Yo Delivery 5 is for the whole world.
+     "body": """Yo Delivery 1.5 is for the whole world.
 
 * **Every town and village.** Type the first letters: all towns with 1,000+ people, every village of Rwanda (more than 14,000, with the sector and the cell), every Indian post office with its PIN code, and every settlement of Russia (more than 150,000 villages) - also in Russian letters.
 * **Your own money.** Prices in 154 currencies, chosen from your country. Times are shown in your own time zone.
@@ -49,10 +49,10 @@ POSTS = [
 
 Try it: [send a parcel from Kigali to Mugunga](/courier/book?from_country=RW&from_city=Kigali&from_place=Kigali)."""},
     {"slug": "yo-delivery-5-ves-mir", "category": "news", "cover": "images/photos/tickets.jpg", "days": 0, "lang": "ru",
-     "title": "Yo Delivery 5: все города и сёла мира",
+     "title": "Yo Delivery 1.5: все города и сёла мира",
      "summary": "485 665 мест, 154 валюты, курьер и билеты по всему миру, чат с продавцами.",
      "tags": "новости, мир, Россия, Руанда, Индия",
-     "body": """Yo Delivery 5 работает для всего мира.
+     "body": """Yo Delivery 1.5 работает для всего мира.
 
 * **Все города и сёла.** Начните писать название: все города мира с населением от 1000 человек, все деревни Руанды, все почтовые отделения Индии с PIN-кодом и все населённые пункты России (больше 150 000 сёл и деревень) - можно писать по-русски.
 * **Своя валюта.** Цены в 154 валютах, время - в вашем часовом поясе.
@@ -65,7 +65,7 @@ Try it: [send a parcel from Kigali to Mugunga](/courier/book?from_country=RW&fro
 
 
 def ensure_v5(store):
-    """Add the version 5 demo content once (new database or a database of an earlier version)."""
+    """Add the version 1.5 demo content once (new database or a database of an earlier version)."""
     with store.db() as conn:
         claimed = conn.execute("INSERT INTO settings (key, value) VALUES ('v5_demo', ?) ON CONFLICT (key) DO NOTHING",
                                (TK._fmt(datetime.now()),)).rowcount

@@ -1,5 +1,5 @@
 """
-bankpay.py - version 6 (mixin class used by Store): payouts of sellers to a bank account, in TEST MODE.
+bankpay.py - version 1.6 (mixin class used by Store): payouts of sellers to a bank account, in TEST MODE.
 
     * the seller adds a bank account; the number is checked like a bank does it:
         IBAN (Europe, the Gulf, Turkey, Kazakhstan ...): length of the country + the mod-97 check (ISO 13616)

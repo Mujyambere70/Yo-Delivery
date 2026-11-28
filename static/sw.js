@@ -1,6 +1,6 @@
 // Yo Delivery service worker: makes the shop installable as a phone app and shows order notifications.
 // It does not cache account pages (order and address data must not stay on the phone).
-// Version 6: offline mode for couriers - the pages of the courier app (/driver...) are kept for 12 hours so the
+// Version 1.6: offline mode for couriers - the pages of the courier app (/driver...) are kept for 12 hours so the
 // courier can still read the address and the jobs without network; the copy is deleted when he signs out.
 
 self.addEventListener('install', () => self.skipWaiting());

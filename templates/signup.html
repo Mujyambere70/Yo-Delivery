@@ -11,6 +11,8 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
         <h1>Create account</h1>
+        {% include "_social.html" %}
+        <div class="divider"><span>or with your e-mail</span></div>
         <label for="name">Your name</label><input type="text" id="name" name="name" value="{{ form.get('name', '') }}" placeholder="First and last name" required>
         <label for="country">Country</label>
         <select id="country" name="country" required data-dial='{{ dial|tojson }}'>{% for code, name in countries %}<option value="{{ code }}" {% if form.get('country', 'IN') == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>

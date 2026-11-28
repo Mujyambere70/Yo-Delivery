@@ -1,8 +1,8 @@
 """
-chatmodel.py - version 6 (mixin class used by Store): chat moderation that learns from the moderators.
+chatmodel.py - version 1.6 (mixin class used by Store): chat moderation that learns from the moderators.
 
-Version 5 held a message when it contained a word of a short list. People write around such lists
-("p.a.y m3 d1rectly", "id1ot", "W E S T E R N union"), and a list never knows new words. Version 6 adds two things:
+Version 1.5 held a message when it contained a word of a short list. People write around such lists
+("p.a.y m3 d1rectly", "id1ot", "W E S T E R N union"), and a list never knows new words. Version 1.6 adds two things:
 
 1. Normalisation before the rules: letters and digits that people swap (0 -> o, 1 -> i, 3 -> e, 4 -> a, 5 -> s,
    7 -> t, @ -> a, $ -> s), dots, dashes and spaces between single letters, and letters written many times
@@ -145,7 +145,7 @@ class ChatModelMixin:
     _chat_counts = None
 
     def ensure_chat_model(self):
-        with self.db() as conn:                          # version 7: more starting examples in 7 languages
+        with self.db() as conn:                          # version 1.7: more starting examples in 7 languages
             if not conn.execute("SELECT 1 FROM chat_examples WHERE source = 'seed7' LIMIT 1").fetchone():
                 import chat_seed7
                 for label, texts in (("bad", chat_seed7.BAD), ("ok", chat_seed7.OK)):
@@ -173,7 +173,7 @@ class ChatModelMixin:
         return {"features": len(counts), **totals}
 
     def external_moderation(self, text):
-        """Version 7: an outside moderation service (a multilingual language model), when MODERATION_URL is set.
+        """Version 1.7: an outside moderation service (a multilingual language model), when MODERATION_URL is set.
         It gets {"input": text} and answers {"flagged": true/false}. Errors and slow answers count as "no answer":
         the message is then judged by the rules and our own model only."""
         url = self.env.get("MODERATION_URL", "")

@@ -1,12 +1,12 @@
 """
-privacy.py - version 7 (mixin class used by Store): the privacy register, keeping times and the log of data requests.
+privacy.py - version 1.7 (mixin class used by Store): the privacy register, keeping times and the log of data requests.
 
     register      what personal data the system keeps, why, on which legal basis, for how long and who may see it
                   (a "record of processing activities", GDPR art. 30; the same questions are asked by India's DPDP Act
                   2023 and Russia's law 152-FZ). It is part of the code, so it changes together with the tables.
     keeping times a daily job deletes or empties what is older than its keeping time (numbers of requests after 30 days,
                   site messages after a year, chat messages of closed chats after 2 years, staff logs after 3 years ...).
-                  Invoices and the money ledger are kept 8 years (tax law); ID photos 30 days (version 6).
+                  Invoices and the money ledger are kept 8 years (tax law); ID photos 30 days (version 1.6).
     data requests every "download my data" and "delete my account" is written to a log (who, what, when), so the shop
                   can show that it answered.
     residency     Russia's law 152-FZ asks that the personal data of Russian citizens are first recorded in a database in
@@ -52,7 +52,7 @@ REGISTER = [
      "Legitimate interest", "30 days / 180 days", "monitor.view, model.manage"),
     ("Site messages", "notifications", "Telling the person about orders and parcels", "Contract", "1 year",
      "The person"),
-    # version 9
+    # version 1.9
     ("Words typed in the search box (no name, only 'signed in yes/no')", "search_log", "Finding missing words and typos",
      "Legitimate interest", "90 days", "site.manage"),
     ("Files added to a support question (photos, PDF)", "support_files, media", "Help with a problem",

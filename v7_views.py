@@ -1,5 +1,5 @@
 """
-v7_views.py - version 7 pages (people, money, partners, couriers):
+v7_views.py - version 1.7 pages (people, money, partners, couriers):
 
     /staff/me, /staff/payslips/<id>        my contract, holiday balance, trainings, helper offices, payslips
     /admin/staff/<id>/people                contract, training and helper offices of a worker

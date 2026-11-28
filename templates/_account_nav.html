@@ -7,6 +7,10 @@
     <a href="{{ url_for('wishlist') }}">&#10084; My Wishlist</a>
     <a href="{{ url_for('notifications') }}" {% if request.endpoint == 'notifications' %}class="on"{% endif %}>&#128276; Notifications{% if unseen %} <em class="count">{{ unseen }}</em>{% endif %}</a>
     <a href="{{ url_for('messages') }}" {% if request.endpoint in ('messages', 'messages_thread') %}class="on"{% endif %}>&#128172; Messages</a>
+    <a href="{{ url_for('account_sign_in') }}" {% if request.endpoint == 'account_sign_in' %}class="on"{% endif %}>&#128273; Sign-in methods</a>
+    <a href="{{ url_for('account_devices') }}" {% if request.endpoint == 'account_devices' %}class="on"{% endif %}>&#128187; Devices</a>
+    <a href="{{ url_for('my_cards') }}" {% if request.endpoint == 'my_cards' %}class="on"{% endif %}>&#128179; Saved cards</a>
+    <a href="{{ url_for('account_invite') }}" {% if request.endpoint == 'account_invite' %}class="on"{% endif %}>&#127873; Invite a friend</a>
     <a href="{{ url_for('my_data') }}" {% if request.endpoint == 'my_data' %}class="on"{% endif %}>&#128274; My data &amp; privacy</a>
     <a href="{{ url_for('support_home') }}" {% if request.endpoint in ('support_home', 'support_ticket_page') %}class="on"{% endif %}>&#127911; Support</a>
     {% if my_staff or my_work or (user and user.id_verified) %}<a href="{{ url_for('id_check') }}" {% if request.endpoint == 'id_check' %}class="on"{% endif %}>&#129706; Check my ID</a>{% endif %}

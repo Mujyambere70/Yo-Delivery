@@ -1,9 +1,9 @@
-"""Tests for version 8: the list of services (the worker's first page, the "three lines" menu, quick find and the
+"""Tests for version 1.8: the list of services (the worker's first page, the "three lines" menu, quick find and the
 admin menu), the site content (contacts, pages with versions and languages, banners, help articles, staff news,
 colleagues), public holidays and leave rules (counting days, contracts, payroll, year statement), clock-in with the
 office code and the office network, India's e-invoice number and the review of tax rates, webhooks to courier
 partners, the speed profile of couriers, live vehicles and alerts, the live help desk and e-mails from customers,
-the hourly refresh, the demo content and the pages of version 8."""
+the hourly refresh, the demo content and the pages of version 1.8."""
 
 import hashlib
 import json
@@ -811,7 +811,7 @@ class TestBackup(Base):
         self.s.save_site_page(self.admin, "terms", "en", "Terms of use", "The terms before the backup was made.")
         self.s.post_staff_news(self.admin, "Before the backup", "")
         data = self.s.unpack(self.s.pack(self.s.export_data()))
-        self.assertGreaterEqual(data["version"], 8)                                 # 9 since version 9
+        self.assertGreaterEqual(data["version"], 8)                                 # 9 since version 1.9
         self.s.save_contacts(self.admin, {"phone": "+250 788 000 333"})
         self.s.save_site_page(self.admin, "terms", "en", "Terms of use", "The terms after the backup was made.")
         self.s.import_data(data)
@@ -822,7 +822,7 @@ class TestBackup(Base):
         old = dict(data, version=7, tables={t: rows for t, rows in data["tables"].items() if t not in (
             "site_contacts", "site_pages", "site_page_versions", "site_slides", "kb_articles", "staff_news", "staff_news_seen",
             "public_holidays", "leave_rules")})
-        self.s.import_data(old)                                                    # a backup of version 7
+        self.s.import_data(old)                                                    # a backup of version 1.7
         self.assertEqual(len(self.s.site_pages()), 6)                              # the first texts are back
         self.assertEqual(self.s.contacts()["phone"], "1800-000-9696")
         self.assertEqual(len(self.s.holidays("RW", 2027)), 17)

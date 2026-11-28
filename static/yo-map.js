@@ -1,6 +1,6 @@
 /* Yo live map (couriers and Yo Tickets).
-   Version 5: a real street map (OpenStreetMap tiles with Leaflet) with the road the courier drives.
-   Without internet (or when the map cannot load) the drawn SVG map of version 3 is used - no API key either way.
+   Version 1.5: a real street map (OpenStreetMap tiles with Leaflet) with the road the courier drives.
+   Without internet (or when the map cannot load) the drawn SVG map of version 1.3 is used - no API key either way.
    Usage: <div class="map-box" data-live="/courier/live/YC....json"></div>
    The page asks the server for the courier's position every 4 seconds and moves the marker smoothly. */
 (function () {
@@ -145,7 +145,7 @@
     }
   };
 
-  /* version 9: how old the position of the vehicle is, and where it comes from (operator feed, courier GPS, timetable) */
+  /* version 1.9: how old the position of the vehicle is, and where it comes from (operator feed, courier GPS, timetable) */
   function seenNote(box, d) {
     var out = box.parentNode.querySelector("[data-seen]");
     if (!out) return;
@@ -161,6 +161,19 @@
     out.textContent = text;
   }
 
+  /* version 1.10: the expected arrival time ("about 14:32, in 12 min"; tickets: "expected 14:50, 5 min late") */
+  function etaNote(box, d) {
+    var out = box.parentNode.querySelector("[data-eta]");
+    if (!out) return;
+    var e = d.eta;
+    if (!e || !e.at) { out.textContent = ""; return; }
+    var word = function (k) { var el = box.parentNode.querySelector('[data-eta-word="' + k + '"]'); return el ? el.textContent.trim() : k; };
+    var text = word(e.to || "trip") + " " + e.at;
+    if (e.minutes) text += " (" + e.minutes + " " + word("min") + ")";
+    if (e.late) text += " \u00b7 " + e.late + " " + word("late");
+    out.textContent = "\u23f1 " + text;
+  }
+
   Map.prototype.load = function () {
     var self = this;
     if (self.stopped) return;                     // a street map that was replaced by the drawn map
@@ -171,6 +184,7 @@
         if (self.status === null) self.draw(d); else self.move(d);
         self.steps(d);
         seenNote(self.box, d);
+        etaNote(self.box, d);
         if (self.status !== null && self.status !== d.status) {
           // a new step: reload once to show the new history (keeps the page simple)
           setTimeout(function () { location.reload(); }, 1200);

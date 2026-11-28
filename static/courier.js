@@ -57,7 +57,7 @@
       navigator.geolocation.getCurrentPosition(function (p) {
         var lat = p.coords.latitude, lng = p.coords.longitude;
         note.textContent = "✓ " + lat.toFixed(4) + ", " + lng.toFixed(4);
-        // version 5: the town or village of this point is chosen for you, and the pin goes on the map
+        // version 1.5: the town or village of this point is chosen for you, and the pin goes on the map
         fetch("/places/near?lat=" + lat + "&lng=" + lng, { credentials: "same-origin" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
@@ -99,7 +99,7 @@
     var send = function (pos) {
       var body = new URLSearchParams({ csrf_token: token });
       if (pos) { body.set("lat", pos.coords.latitude.toFixed(5)); body.set("lng", pos.coords.longitude.toFixed(5)); }
-      if (!navigator.onLine) {                         // version 6: no network - keep the last position for later
+      if (!navigator.onLine) {                         // version 1.6: no network - keep the last position for later
         if (pos) { try { localStorage.setItem("yoLastPos", JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() })); } catch (e) {} }
         return;
       }
@@ -109,7 +109,7 @@
         if (pos) { try { localStorage.setItem("yoLastPos", JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() })); } catch (e) {} }
       });
     };
-    // version 6: offline mode - the courier app pages stay readable without network, and the last position
+    // version 1.6: offline mode - the courier app pages stay readable without network, and the last position
     // is sent when the network comes back
     var banner = document.getElementById("offlineNote");
     var showNet = function () { if (banner) banner.hidden = navigator.onLine; };

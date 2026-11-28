@@ -1,9 +1,9 @@
-/* ================= Yo Tickets (version 4): bus, train and flight tickets ================= */
+/* ================= Yo Tickets (version 1.4): bus, train and flight tickets ================= */
 
 /* ---------- search form ---------- */
 .tk-search { background: #fff; color: var(--text); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); padding: 16px 18px; }
 .tk-search.compact { box-shadow: var(--shadow); margin-bottom: 14px; }
-.tk-search .hint { color: var(--muted); }                 /* version 6: readable on the white box */
+.tk-search .hint { color: var(--muted); }                 /* version 1.6: readable on the white box */
 .tk-modes { margin-bottom: 12px; }
 .tk-modes span { font-size: 15px; padding: 7px 16px; }
 .tk-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 90px auto; gap: 10px; align-items: end; }

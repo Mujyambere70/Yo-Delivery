@@ -1,5 +1,5 @@
 """
-idcheck.py - version 6 (mixin class used by Store): ID document checks with face matching, only with consent.
+idcheck.py - version 1.6 (mixin class used by Store): ID document checks with face matching, only with consent.
 
 A courier (or a worker) can prove who he is. He reads what is kept and why, ticks "I agree", and uploads:
     * a photo of the page of his ID document with his portrait (passport, ID card, driving licence)
@@ -185,7 +185,7 @@ def _gray_small(img):
 
 
 def liveness(frames, steps):
-    """Version 7: a simple live check. frames: 3 photos taken one after the other - looking at the camera, then after
+    """Version 1.7: a simple live check. frames: 3 photos taken one after the other - looking at the camera, then after
     each of the 2 instructions. Each photo must show one face; the photos must not be the same picture; the face must
     move as asked (raw camera picture: when a person moves to his left, his face moves to the right of the picture).
     A held-up still photo fails. It is a hint for the person who decides, like the face score."""
@@ -267,7 +267,7 @@ class IdCheckMixin:
             raise ShopError("Please upload two photos (JPG or PNG): the document and a selfie.")
         score, nd, ns = face_score(doc_img, selfie_img)
         live = None
-        if live_frames:                                  # version 7: three photos taken after the instructions
+        if live_frames:                                  # version 1.7: three photos taken after the instructions
             try:
                 frames = []
                 for f in live_frames:

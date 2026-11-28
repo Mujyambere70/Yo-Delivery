@@ -1,0 +1,25 @@
+{% extends "admin/layout.html" %}
+{% block title %}File safety{% endblock %}
+{% block heading %}File safety and servers{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_monitor') }}">&#8592; Monitoring</a> &middot; <a href="{{ url_for('admin_limits') }}">Rate limits</a></p>
+<div class="v7-grid">
+<section class="panel">
+    <h2>Checked files</h2>
+    <p class="small muted">{{ r.total }} <span>files checked</span>, {{ r.refused }} <span>refused</span>.
+        {% if r.clamav %}<span class="status-pill ok">ClamAV on</span>{% else %}<span class="status-pill warn">built-in check only</span> <span>Set CLAMAV_HOST to also use a ClamAV server.</span>{% endif %}</p>
+    <table class="at"><thead><tr><th>When</th><th>Where</th><th>File</th><th>Result</th></tr></thead><tbody>
+    {% for f in r.rows %}<tr><td translate="no" class="nowrap">{{ f.at[:10] }}<br>{{ f.at[11:16] }}</td><td translate="no">{{ f.what }}</td><td translate="no">{{ f.name }} <small class="muted">({{ (f.size / 1024)|round(1) }} KB)</small></td>
+        <td>{% if f.ok %}<span class="status-pill ok">OK</span>{% else %}<span class="status-pill warn">Refused</span> <small>{{ f.reason }}</small>{% endif %}<br><small class="muted">{{ f.engine }}</small></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No file uploaded yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+<section class="panel">
+    <h2>Servers</h2>
+    <p class="small muted">Every server writes a sign of life once a minute. The status page shows how many answered.</p>
+    <table class="at"><thead><tr><th>Server</th><th>Region</th><th>Started</th><th>Last sign</th></tr></thead><tbody>
+    {% for m in machines %}<tr><td translate="no">{{ m.machine }}</td><td translate="no">{{ m.region }}</td><td translate="no">{{ m.started_at[:16] }}</td>
+        <td>{% if m.alive %}<span class="status-pill ok">OK</span>{% else %}<span class="status-pill warn">silent</span>{% endif %} <span translate="no">{{ m.last_seen[11:16] }}</span></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No server reported yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+</div>
+{% endblock %}

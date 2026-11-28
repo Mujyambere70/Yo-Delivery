@@ -1,5 +1,5 @@
 """
-workforce_views.py - version 6: the shift plan, attendance, tasks and performance of the staff.
+workforce_views.py - version 1.6: the shift plan, attendance, tasks and performance of the staff.
 
     /admin/staff/rota          the plan of the week (workers x days); plan or remove a shift
     /admin/staff/attendance    one day: planned shifts against clock-in / clock-out (late, absent, on leave)
@@ -39,7 +39,7 @@ def register(app, store, h):
                     flash("Planned shift removed.", "success")
                 else:
                     sid_text = str(f.get("staff_id") or "0")
-                    sid, _, help_office = sid_text.partition(":")       # version 7: "12:7" = helps in office 7
+                    sid, _, help_office = sid_text.partition(":")       # version 1.7: "12:7" = helps in office 7
                     n = store.plan_shift(uid, int(sid or 0), f.get("day", ""), f.get("start", ""),
                                          f.get("end", ""), f.get("note", ""), f.get("repeat") or 1,
                                          office_id=int(help_office) if help_office else None)

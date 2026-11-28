@@ -1,5 +1,5 @@
 """
-v7b_views.py - more version 7 pages (help desk, claims, safety checks, analytics, privacy):
+v7b_views.py - more version 1.7 pages (help desk, claims, safety checks, analytics, privacy):
 
     /support, /support/<n>                   a customer's questions and the answers
     /admin/support, /admin/support/<n>       the queue of the support team (sorted by the promised answer time)

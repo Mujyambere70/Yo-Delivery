@@ -1,4 +1,4 @@
-"""Tests for version 4, Yo Tickets: routes and timetables, seat maps, fares and GST, time zones, seat holds (the
+"""Tests for version 1.4, Yo Tickets: routes and timetables, seat maps, fares and GST, time zones, seat holds (the
 same seat can never be sold twice), payment with Yo Pay / test card / EMI, cancellation and refund rules, trips
 cancelled or delayed by the operator, reminders, Yo Rewards points, the signed QR e-ticket and the conductor
 app, the live position, the pages in 7 languages and the one-time demo content."""
@@ -81,7 +81,7 @@ class TestRoutesFaresAndSeats(unittest.TestCase):
             TK.check_route("train", "Mullana", "New Delhi")
         with self.assertRaisesRegex(ShopError, "too far"):
             TK.check_route("bus", "Ambala Cantt", "Chennai")
-        with self.assertRaisesRegex(ShopError, "inside one country"):          # version 5: also between neighbours
+        with self.assertRaisesRegex(ShopError, "inside one country"):          # version 1.5: also between neighbours
             TK.check_route("bus", "New Delhi", "Dubai")
         with self.assertRaisesRegex(ShopError, "No direct flights"):
             TK.check_route("flight", "Chandigarh", "Moscow")
@@ -554,7 +554,7 @@ class TestDemoContent(unittest.TestCase):
         with s.db() as conn:
             after = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}
         self.assertEqual(before, after)
-        # a version 3 database: no tickets yet and no marker -> the restart adds them once
+        # a version 1.3 database: no tickets yet and no marker -> the restart adds them once
         with s.db() as conn:
             for t in ("ticket_passengers", "ticket_seats", "ticket_bookings", "ticket_staff"):
                 conn.execute(f"DELETE FROM {t}")

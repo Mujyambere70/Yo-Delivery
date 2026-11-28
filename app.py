@@ -35,6 +35,7 @@ import v7_views
 import v7b_views
 import v8_views
 import v9_views
+import v10_views
 import v6_views
 import blog_views
 import board_views
@@ -146,7 +147,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
         return session.get("uid")
 
     def L(items):
-        """Product names and descriptions in the visitor's language when the seller wrote them (version 5)."""
+        """Product names and descriptions in the visitor's language when the seller wrote them (version 1.5)."""
         try:
             return store.localize_products(list(items))
         except Exception:
@@ -192,7 +193,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                 "my_courier": store.courier_of(uid) if user else None,
                 "my_staff": store.staff_of(uid) if user else None,
                 "my_work": store.worker_of(uid) if user else None,
-                # version 8: the button to the worker's own tool, the editable contacts and pages, the admin menu
+                # version 1.8: the button to the worker's own tool, the editable contacts and pages, the admin menu
                 "WORK": store.work_home(uid) if user else None,
                 "job_info": lambda: store.job_info(uid) if user else None,
                 "CONTACTS": store.contacts(world.current_lang()),
@@ -236,7 +237,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "same-origin"
-        # version 7 (security check): the browser features the pages may use, and HTTPS only once it is used
+        # version 1.7 (security check): the browser features the pages may use, and HTTPS only once it is used
         resp.headers["Permissions-Policy"] = "camera=(self), geolocation=(self), microphone=(), payment=(self)"
         resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
         if request.is_secure or request.headers.get("X-Forwarded-Proto") == "https":
@@ -251,7 +252,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
             except Exception as e:                      # never block the shop because of this
                 app.logger.warning("housekeeping failed: %s", e)
 
-    # version 6: the numbers of every request (monitoring page, alerts)
+    # version 1.6: the numbers of every request (monitoring page, alerts)
     @app.before_request
     def start_timer():
         g.t0 = time.time()
@@ -282,7 +283,8 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                 flash("Your account has been blocked. Please contact customer support.", "error")
                 return redirect(url_for("index"))
         if request.method == "POST" and request.endpoint not in ("stripe_webhook", "push_subscribe", "payment_callback",
-                                                                 "partner_events_api", "inbound_email"):
+                                                                 "partner_events_api", "inbound_email",
+                                                                 "auth_callback"):   # v10: Apple posts back (state checked)
             sent = request.form.get("csrf_token", "")
             if not sent or not secrets.compare_digest(sent, session.get("csrf_token", "")):
                 abort(400)
@@ -312,10 +314,10 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                 abort(403)
             if not u["is_admin"]:
                 if store.setting("staff_need_2fa") and not u["totp_enabled"] and not request.path.startswith(
-                        "/admin/account"):            # version 6: the shop can ask every worker for 2-step sign-in
+                        "/admin/account"):            # version 1.6: the shop can ask every worker for 2-step sign-in
                     flash("Please turn on two-step sign-in (an app code) before you open the admin pages.", "info")
                     return redirect(url_for("admin_account"))
-                # version 6: workers open the admin pages their abilities allow (staff.py)
+                # version 1.6: workers open the admin pages their abilities allow (staff.py)
                 need = staff_rules.ability_for_path(request.path, request.method)
                 if need is None or not store.can(u["id"], need):
                     if request.path.rstrip("/") == "/admin" and store.worker_of(u["id"]):
@@ -340,7 +342,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
             shop, abilities = store.seller_membership(user_id())
             if not shop:
                 return redirect(url_for("sell"))
-            need = staff_rules.seller_ability_for_path(request.path)   # employees of a shop (version 6)
+            need = staff_rules.seller_ability_for_path(request.path)   # employees of a shop (version 1.6)
             if need and need not in abilities:
                 flash("The owner of the shop has not given you this. Ask him to tick it on the Team page.", "info")
                 return redirect(url_for("seller_dashboard"))
@@ -476,7 +478,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                 delivery = {"pin": pin, "country": "IN", "date": delivery_date_text(pin), "days": delivery_days(pin)}
             else:
                 delivery = {"pin": pin, "country": "IN", "error": "Please enter a valid 6-digit pincode."}
-        # version 7: an A/B test - group A sees the mix of version 6, group B only the text + picture neighbours
+        # version 1.7: an A/B test - group A sees the mix of version 1.6, group B only the text + picture neighbours
         ab_unit = str(user_id() or visitor())
         ab = store.ab_variant("similar_products", ab_unit)
         if request.args.get("rec") in ("A", "B"):             # the visitor came here by clicking a similar product
@@ -620,9 +622,11 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
             abort(404)
         if o["payment_status"] == "Paid" or o["payment_method"] != "Card" or o["cancelled_at"]:
             return redirect(url_for("order", number=number))
-        if store.gateway() == "stripe":
-            try:
-                return redirect(store.start_card_payment(user_id(), number, base_url()))
+        stripe_mode = store.gateway() == "stripe"
+        if stripe_mode and (request.args.get("new") or not store.saved_cards(user_id())):
+            try:                                    # version 1.10: the card can be saved for one-click payments
+                return redirect(store.start_card_payment(user_id(), number, base_url(),
+                                                         save=request.args.get("save") == "1"))
             except ShopError as e:
                 flash(str(e), "error")
                 return redirect(url_for("order", number=number))
@@ -631,7 +635,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
             f = request.form
             try:
                 ok, message = store.pay_with_test_card(user_id(), number, f.get("card", ""), f.get("expiry", ""),
-                                                       f.get("cvc", ""), f.get("name", ""))
+                                                       f.get("cvc", ""), f.get("name", ""), save=f.get("save") == "1")
                 if ok:
                     act("Payment", f"{number} paid by test card")
                     return redirect(url_for("order_success", number=number))
@@ -639,7 +643,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                 act("Payment", f"{number} card declined")
             except ShopError as e:
                 error = str(e)
-        return render_template("pay.html", o=o, error=error), (402 if error else 200)
+        return render_template("pay.html", o=o, error=error, stripe_mode=stripe_mode), (402 if error else 200)
 
     @app.route("/pay/<number>/return")
     @login_required
@@ -829,7 +833,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
 
     def start_session(uid):
         guest_cart = {int(k): v for k, v in session.get("cart", {}).items()}
-        keep = {k: session[k] for k in ("visitor", "csrf_token", "lang", "currency") if k in session}
+        keep = {k: session[k] for k in ("visitor", "csrf_token", "lang", "currency", "how") if k in session}
         session.clear()
         session.update(uid=uid, **keep)
         store.link_visitor(visitor(), uid)
@@ -864,7 +868,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
         if request.method == "POST":
             who, ip = request.form.get("login", ""), (request.access_route or [request.remote_addr or ""])[0]
             try:
-                store.login_allowed(who, ip)            # version 5: at most 5 wrong passwords in 15 minutes
+                store.login_allowed(who, ip)            # version 1.5: at most 5 wrong passwords in 15 minutes
             except ShopError as e:
                 flash(str(e), "error")
                 return render_template("login.html", login=who), 429
@@ -1003,7 +1007,8 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                         raise ShopError("The two new passwords do not match.")
                     store.change_password(user_id(), f.get("old_password", ""), f.get("new_password", ""))
                     act("Password changed")
-                    flash("Your password was changed.", "success")
+                    gone = store.revoke_session(user_id(), keep=session.get("sid"))   # version 1.10: other devices out
+                    flash("Your password was changed." + (" Your other devices were signed out." if gone else ""), "success")
                 else:
                     store.update_user(user_id(), f.get("name", ""), f.get("email", ""), f.get("mobile", ""),
                                       f.get("country"))
@@ -1058,7 +1063,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                     act("Address added", f"{f.get('city', '')} {f.get('pincode', '')} {f.get('country', 'IN')}")
                     flash("Address saved.", "success")
                     for warning in addresscheck.check(f.get("country", "IN"), f.get("pincode", ""), f.get("place_id", ""),
-                                                      f.get("city", ""))["warnings"]:      # version 6: look again
+                                                      f.get("city", ""))["warnings"]:      # version 1.6: look again
                         flash(warning, "info")
                     if f.get("next", "").startswith("/checkout"):
                         return redirect(url_for("checkout", address=aid))
@@ -1213,7 +1218,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
         counts["alerts"] = store.open_alerts()
         counts["staff_tasks"] = sum(1 for t in store.task_list(user_id()) if t["overdue"])
         counts["id_checks"] = len(store.id_checks("Waiting"))
-        with store.db() as conn:                          # version 7
+        with store.db() as conn:                          # version 1.7
             counts["support"] = conn.execute("SELECT COUNT(*) FROM support_tickets WHERE status = 'Open'").fetchone()[0]
             counts["claims"] = conn.execute("SELECT COUNT(*) FROM parcel_claims WHERE status = 'Waiting'").fetchone()[0]
             counts["risk"] = conn.execute("SELECT COUNT(*) FROM orders WHERE risk_status = 'Review'").fetchone()[0]
@@ -1594,6 +1599,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                     if f.get("new_password") != f.get("new_password2"):
                         raise ShopError("The two new passwords do not match.")
                     store.change_password(user_id(), f.get("old_password", ""), f.get("new_password", ""))
+                    store.revoke_session(user_id(), keep=session.get("sid"))
                     act("Password changed", "Admin changed own password")
                     flash("Your password was changed. Use the new password next time you sign in.", "success")
                 else:
@@ -1647,13 +1653,13 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
 
     @app.route("/help")
     def help_page():
-        """Version 8: the questions and answers are help articles that the staff edits (/admin/kb)."""
+        """Version 1.8: the questions and answers are help articles that the staff edits (/admin/kb)."""
         import sitecontent
         q = request.args.get("q", "").strip()[:120]
         values = store.text_values()
         lang = world.current_lang()
         articles = store.kb_articles(lang=lang)
-        if q:                                            # version 9: search the English text, show the visitor's language
+        if q:                                            # version 1.9: search the English text, show the visitor's language
             ids = [a["id"] for a in store.kb_search(q, limit=12)]
             articles = sorted((a for a in articles if a["id"] in ids), key=lambda a: ids.index(a["id"]))
         for a in articles:
@@ -1694,13 +1700,15 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                                message="The file is too large. Pictures can be at most 12 MB."), 413
 
     # ======================================================
-    # Version 3 - the Yo super app: Courier, Yo Pay, Rewards, Blog, task boards
+    # Version 1.3 - the Yo super app: Courier, Yo Pay, Rewards, Blog, task boards
     # ======================================================
     helpers = SimpleNamespace(login_required=login_required, admin_required=admin_required,
                               seller_required=seller_required, act=act, user_id=user_id, safe_next=safe_next,
-                              base_url=base_url, admin_page=admin_page, now=now, visitor=visitor)
+                              base_url=base_url, admin_page=admin_page, now=now, visitor=visitor,
+                              after_login=after_login, start_session=start_session)
     for module in (courier_views, pay_views, rewards_views, blog_views, board_views, admin_v3, tickets_views,
-                   world_views, v5_views, staff_views, v6_views, workforce_views, v6b_views, v7_views, v7b_views, v8_views, v9_views):
+                   world_views, v5_views, staff_views, v6_views, workforce_views, v6b_views, v7_views, v7b_views, v8_views, v9_views,
+                   v10_views):
         module.register(app, store, helpers)
 
     return app

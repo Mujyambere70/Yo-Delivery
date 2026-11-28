@@ -12,7 +12,7 @@ Pure image analysis with Pillow - no outside service and no machine-learning mod
   * duplicates  - a "difference hash" (dHash, 64 bits): the same photo, even resized or re-saved, gives
                   almost the same hash. Used to find a courier photo that another account already uploaded,
                   or the same picture used for two different products.
-  * a face     - version 5, courier photos only: OpenCV's trained face detector (a Haar cascade: a model
+  * a face     - version 1.5, courier photos only: OpenCV's trained face detector (a Haar cascade: a model
                   trained with AdaBoost on thousands of face pictures, Viola-Jones method). The photo must show
                   exactly one face. Without OpenCV (or without the model file) this check is skipped.
 The result is advice for the seller and the admin; only broken files are refused.

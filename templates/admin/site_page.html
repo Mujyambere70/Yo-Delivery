@@ -37,6 +37,11 @@
                 {% if page.draft_body %}<a class="btn btn-outline" href="{{ url_for('admin_page_preview', slug=page.slug, lang=lang) }}" target="_blank">&#128065; Preview as a customer</a>
                 <button class="btn btn-orange" name="action" value="publish" onclick="return confirm('Publish the draft now?')">Publish now</button>{% endif %}</p>
             {% if page.publish_at %}<p class="small">&#9200; <span>Will be published at</span> <b translate="no">{{ page.publish_at[:16] }}</b></p>{% endif %}
+            {% set rv = draft_review(page.slug, lang) %}
+            {% if page.draft_body and two_person_rule() %}<p class="small">&#128064; <span>Second person check</span>:
+                {% if rv and rv.status == 'Approved' %}<span class="status-pill ok">approved</span>
+                {% elif rv and rv.status == 'Changes' %}<span class="status-pill warn">changes asked</span> <i>{{ rv.note }}</i>
+                {% else %}<span class="status-pill warn">waiting</span>{% endif %} &middot; <a href="{{ url_for('admin_site_reviews') }}">Draft checks</a></p>{% endif %}
         </form>
     </section>
     <section class="panel"><h2>Pictures</h2>

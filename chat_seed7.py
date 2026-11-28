@@ -1,5 +1,5 @@
 """
-chat_seed7.py - version 7: more starting examples for the chat model (written for this project), in the 7 languages
+chat_seed7.py - version 1.7: more starting examples for the chat model (written for this project), in the 7 languages
 of the site. "bad" = a moderator would hide it: paying outside the site, asking for card data or codes, moving the
 chat to another app to avoid the rules, insults. "ok" = normal questions of buyers and answers of sellers.
 """

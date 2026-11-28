@@ -1,0 +1,18 @@
+{% extends "admin/layout.html" %}
+{% block title %}Picture gallery{% endblock %}
+{% block heading %}Picture gallery{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_site') }}">&#8592; Site content</a> &middot; <a href="{{ url_for('admin_site_reviews') }}">Draft checks</a></p>
+<section class="panel">
+    <p class="small muted">Every picture uploaded for pages. Copy the code into a page text to show it. A picture that a page or a banner uses cannot be removed.</p>
+    {% if not pics %}<p class="muted">No pictures yet. Upload one on a page (Site content &rarr; a page &rarr; Pictures).</p>{% endif %}
+    <div class="gallery">
+    {% for p in pics %}
+        <figure><img src="{{ url_for('img', name=p.name) }}" alt="" loading="lazy">
+            <figcaption><code translate="no">![](/img/{{ p.name }})</code><br><span class="muted"><span translate="no">{{ p.kb }}</span> KB &middot; <span translate="no">{{ p.created_at[:10] }}</span></span>
+            {% if p.used %}<br><span class="status-pill ok">used</span>{% else %}
+            <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="name" value="{{ p.name }}"><button class="btn btn-sm btn-outline">Remove</button></form>{% endif %}</figcaption></figure>
+    {% endfor %}
+    </div>
+</section>
+{% endblock %}

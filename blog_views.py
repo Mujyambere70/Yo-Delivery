@@ -77,7 +77,7 @@ def register(app, store, h):
         with store.db() as conn:
             shops = [r[0] for r in conn.execute("SELECT slug FROM sellers WHERE status = 'Approved'")]
         urls += [(url_for("storefront", slug=s), "weekly") for s in shops] if "storefront" in app.view_functions else []
-        if "tickets_home" in app.view_functions:              # version 4: Yo Tickets and its route pages
+        if "tickets_home" in app.view_functions:              # version 1.4: Yo Tickets and its route pages
             import tickets as TK
             urls.append((url_for("tickets_home"), "daily"))
             urls += [(url_for("tickets_route", mode=m, route=f"{TK.slug(a)}-to-{TK.slug(b)}"), "weekly")

@@ -1,5 +1,5 @@
 """
-helpdesk.py - version 7 (mixin class used by Store): the help desk, parcel claims and the safety check of orders.
+helpdesk.py - version 1.7 (mixin class used by Store): the help desk, parcel claims and the safety check of orders.
 
     help desk   a customer opens a support ticket (about an order, a parcel, a ticket, money or something else); it gets
                 a number and a promise: a first answer within 24 hours (4 hours when it is urgent). Support workers

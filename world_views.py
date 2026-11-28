@@ -1,5 +1,5 @@
 """
-world_views.py - version 5: the places of the world as JSON for the forms (search a town or a village, the
+world_views.py - version 1.5: the places of the world as JSON for the forms (search a town or a village, the
 places near a point), the road route between two places (OpenStreetMap / OSRM with a cache) and the page
 "Places we deliver to" (/places).
 """
@@ -53,7 +53,7 @@ def register(app, store, h):
 
     @app.route("/places/check-address")
     def places_check_address():
-        """Version 6: is the postal code right for the country (and for the place)? For the address forms."""
+        """Version 1.6: is the postal code right for the country (and for the place)? For the address forms."""
         import addresscheck
         a = request.args
         r = addresscheck.check(a.get("country", "IN")[:2], a.get("postcode", "")[:12], a.get("place", "")[:40],

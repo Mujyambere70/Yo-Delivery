@@ -5,7 +5,7 @@
     --navy-3: #2f437e;
     --orange: #ff6b35;
     --orange-2: #e8551f;
-    --orange-ink: #c2410c;          /* version 6: orange for text and buttons with white text (WCAG AA 4.5:1) */
+    --orange-ink: #c2410c;          /* version 1.6: orange for text and buttons with white text (WCAG AA 4.5:1) */
     --yellow: #ffd814;
     --yellow-2: #f7ca00;
     --green: #2e7d32;
@@ -14,7 +14,7 @@
     --bg: #f1f3f6;
     --white: #fff;
     --text: #212121;
-    --muted: #576170;               /* version 6: darker grey, 4.5:1 also on the grey page background */
+    --muted: #576170;               /* version 1.6: darker grey, 4.5:1 also on the grey page background */
     --line: #e5e7eb;
     --link: #2563eb;
     --radius: 8px;
@@ -639,5 +639,5 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--o
 }
 .delivery select { width: 100%; padding: 8px 10px; }
 
-/* version 6 (accessibility): links inside sentences are underlined, so they are not told apart by colour only */
+/* version 1.6 (accessibility): links inside sentences are underlined, so they are not told apart by colour only */
 .panel p a:not(.btn), .wrap > p a:not(.btn), .hint a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }

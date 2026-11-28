@@ -16,7 +16,7 @@
             <td class="actions">
                 <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ c.code }}">
                     <button class="btn btn-outline btn-sm" name="action" value="toggle">{{ 'Turn off' if c.active else 'Turn on' }}</button>
-                    <button class="btn btn-danger btn-sm" name="action" value="delete" onclick="return confirm('Delete coupon {{ c.code }}?')">&#128465;</button></form>
+                    <button class="btn btn-danger btn-sm" name="action" value="delete" data-q="Delete coupon {{ c.code }}?" onclick="return confirm(this.dataset.q)">&#128465;</button></form>
             </td>
         </tr>
         {% else %}<tr><td colspan="7" class="center muted">No coupons yet.</td></tr>{% endfor %}

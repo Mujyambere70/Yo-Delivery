@@ -1,7 +1,7 @@
 """
-partners.py - version 7 (mixin class used by Store): an API for real courier partner companies.
+partners.py - version 1.7 (mixin class used by Store): an API for real courier partner companies.
 
-Until version 6 the partner companies were simulated. Now a partner gets an account with an API key:
+Until version 1.6 the partner companies were simulated. Now a partner gets an account with an API key:
 
     POST /api/partner/v1/events            tracking events of the partner's parcels (a list, at most 100 at a time)
     GET  /api/partner/v1/shipments         the parcels handed to the partner that are not finished yet

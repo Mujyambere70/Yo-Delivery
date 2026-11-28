@@ -1,5 +1,5 @@
 """
-staff_views.py - version 6: the pages of the people who run Yo Delivery.
+staff_views.py - version 1.6: the pages of the people who run Yo Delivery.
 
     /staff                 My work: my office, my abilities, clock in / out, time off, my team (managers)
     /staff/card            my staff ID card (signed QR code); /staff/verify/<token> lets anybody check it
@@ -75,7 +75,7 @@ def register(app, store, h):
                                       or (t["done_at"] or "")[:10] == h.now()[:10]],
                                is_conductor=store.staff_of(uid) is not None,
                                is_courier=bool(store.courier_of(uid)),
-                               # version 8: the button to my own tool, staff news, my manager, the next public holidays
+                               # version 1.8: the button to my own tool, staff news, my manager, the next public holidays
                                work=store.work_home(uid), news=store.staff_news_for(uid, mark_seen=True),
                                boss=store.manager_of(uid), next_holidays=_next_holidays(w), **common())
 
@@ -84,10 +84,10 @@ def register(app, store, h):
     def staff_clock():
         try:
             if request.form.get("action") == "in":
-                f = request.form                          # version 7: the position of the phone
+                f = request.form                          # version 1.7: the position of the phone
                 ip = request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0].strip()
                 flag, proof = store.clock_in_proved(h.user_id(), f.get("lat") or None, f.get("lng") or None,
-                                                    f.get("acc") or None, f.get("code", ""), ip)     # version 8
+                                                    f.get("acc") or None, f.get("code", ""), ip)     # version 1.8
                 flash("You are clocked in. Have a good shift!", "success")
                 if proof == "code":
                     flash("The office code proved that you are at the office.", "info")

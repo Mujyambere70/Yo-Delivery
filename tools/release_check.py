@@ -1,5 +1,5 @@
 """
-tools/release_check.py - the checks that run before every release (version 9).
+tools/release_check.py - the checks that run before every release (version 1.9; version 1.10: CSP, passkeys, WebSocket).
 
     1. crawler:  signs in as 11 kinds of users (guest, customer, admin, seller, courier, conductor, support agent,
                  hub worker, finance worker, manager, worker in Rwanda), follows every link of every page (at most
@@ -144,6 +144,14 @@ def browser(app):
             pg.goto(base + "/lang/ru")
             pg.goto(base + "/help")
             check("help centre shows translated articles in Russian", "Где мой заказ?" in pg.content())
+            pg.goto(base + "/lang/en")
+            pg.goto(base + "/login")                                     # version 1.10
+            check("passkey button is shown in a browser that has passkeys", pg.locator("[data-passkey-login]").is_visible())
+            pg.click(".pw button")
+            check("inline handler runs under the Content-Security-Policy", pg.locator("#password").get_attribute("type") == "text")
+            pg.goto(base + "/theme/dark?next=/")
+            check("dark look is switched on", pg.locator("body").get_attribute("data-theme") == "dark")
+            pg.goto(base + "/theme/auto?next=/")
             ctx.close()
 
             ctx, pg = page(b)
@@ -162,6 +170,20 @@ def browser(app):
             check("checkout chooses the saved way to pay (UPI)", pg.locator("input[name=payment][value=upi]").is_checked())
             pg.goto(base + "/account")
             check("account shows 'My usual way to pay'", pg.locator("#pay").count() == 1)
+            for url in ("/account/sign-in", "/account/devices", "/account/cards", "/account/invite"):
+                r = pg.goto(base + url)
+                check(f"version 1.10 page {url}", r is not None and r.status == 200)
+            pg.goto(base + "/support")
+            link = pg.locator("a[href^='/support/S']").first
+            if link.count():
+                link.click()
+                pg.wait_for_load_state()
+                try:
+                    pg.wait_for_selector("#liveMode:not([hidden])", timeout=8000)
+                    live = True
+                except Exception:
+                    live = False
+                check("help-desk question opens the WebSocket", live)
             ctx.close()
 
             ctx, pg = page(b)
@@ -178,7 +200,9 @@ def browser(app):
 
             ctx, pg = page(b)
             login(pg, "admin@example.com", "Admin@1234")
-            for url in ("/admin/site/searches", "/admin/staff/swaps", "/admin/monitor/limits", "/admin/backups", "/admin/kb"):
+            for url in ("/admin/site/searches", "/admin/staff/swaps", "/admin/monitor/limits", "/admin/backups", "/admin/kb",
+                        "/admin/site/synonyms", "/admin/site/reviews", "/admin/site/gallery", "/admin/monitor/files",
+                        "/admin/staff/work-rules", "/admin/couriers/offline"):
                 r = pg.goto(base + url)
                 check(f"admin page {url}", r is not None and r.status == 200)
             ctx.close()
@@ -202,6 +226,9 @@ def main():
         print("   ", p)
     if "--crawl-only" not in ARGS:
         print("2. browser")
+        with app.store.db() as conn:          # the crawl signed in many times from 127.0.0.1: start the limits again
+            conn.execute("DELETE FROM rate_hits")
+            conn.execute("DELETE FROM rate_blocks")
         problems += browser(app)
     print(f"{len(problems)} problems, {time.time() - started:.0f} s")
     return 1 if problems else 0

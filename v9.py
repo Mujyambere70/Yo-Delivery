@@ -1,5 +1,5 @@
 """
-v9.py - version 9 (mixin class used by Store): the 21 steps that came out of the review of version 8.
+v9.py - version 1.9 (mixin class used by Store): the 21 steps that came out of the review of version 1.8.
 
 Content   1 translations of help articles, banners and contacts   2 pictures in pages, drafts with a publishing time
           3 preview of a draft
@@ -176,7 +176,7 @@ class V9Mixin:
 
     # ================================================================ 2 + 3. pictures, drafts, preview
     def page_html(self, page):
-        """Version 9: a picture uploaded in the editor, written as ![words](/img/site/name.jpg)."""
+        """Version 1.9: a picture uploaded in the editor, written as ![words](/img/site/name.jpg)."""
         html = super().page_html(page)
         return _IMG.sub(r'<img src="\1" alt="\2" loading="lazy" class="page-img">', html) if "/img/site/" in html else html
 

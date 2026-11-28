@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex">
     <title>Clock-in code | {{ o.name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='v8.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='v8.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='v10.css') }}">
 </head>
 <body style="background:#fff">
 <main class="code-screen">
@@ -20,10 +20,13 @@
     {% set seen = recent_clock_ins(o.id) %}
     <section class="clock-ins" aria-label="Clocked in during the last 15 minutes">
         <h2>Clocked in during the last 15 minutes</h2>
-        {% for c in seen %}<p><b translate="no">{{ c.name }}</b> <span class="muted" translate="no">{{ c.title }}</span> &middot; <span translate="no">{{ c.start_at[11:16] }}</span>
-            <small class="muted">{{ {'code': 'office code', 'gps': 'GPS', 'network': 'office network'}.get(c.in_proof, c.in_proof or '-') }}</small></p>
+        <div class="clock-faces">
+        {% for c in seen %}<p class="clock-face">{% if c.photo %}<img src="{{ url_for('staff_photo_file', staff_id=c.staff_id) }}" alt="">{% else %}<span class="ph" aria-hidden="true">{{ c.name[:1] }}</span>{% endif %}
+            <span><b translate="no">{{ c.name }}</b> <span class="muted" translate="no">{{ c.title }}</span> &middot; <span translate="no">{{ c.start_at[11:16] }}</span>
+            <small class="muted">{{ {'code': 'office code', 'gps': 'GPS', 'network': 'office network'}.get(c.in_proof, c.in_proof or '-') }}</small></span></p>
         {% else %}<p class="muted">Nobody yet.</p>{% endfor %}
-        <p class="small muted">Only first name, job and time are shown, so a manager can see at a glance who used the code.</p>
+        </div>
+        <p class="small muted">First name, photo, job and time, so a manager can see at a glance that the right person used the code.</p>
     </section>
     <p class="small no-print"><a href="{{ url_for('admin_offices') }}">&#8592; Offices</a></p>
 </main>

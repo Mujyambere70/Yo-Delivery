@@ -1,12 +1,12 @@
 """
-tools/a11y_check.py - versions 6, 7 and 8: an accessibility audit of the main pages with axe-core (the open-source checker
+tools/a11y_check.py - versions 1.6, 1.7 and 1.8: an accessibility audit of the main pages with axe-core (the open-source checker
 used by browsers' developer tools), run by the developer before a release:
 
     npm pack axe-core@4.10.2 && tar xzf axe-core-4.10.2.tgz         (once, outside the project)
     python tools/a11y_check.py path/to/package/axe.min.js [report.json]
 
 It starts the shop on a free port with the demo data, opens every page in Chromium (Playwright), runs axe with
-the WCAG 2.1 A and AA rules and prints the problems per page. Version 7 adds the new pages and a keyboard check:
+the WCAG 2.1 A and AA rules and prints the problems per page. Version 1.7 adds the new pages and a keyboard check:
 the first Tab of a page must reach the "Skip to the content" link, it must show a visible focus ring, and Enter
 must move to the main content. tests/test_v6.py checks the simple rules (labels,
 alt texts, the language of the page) on every test run without a browser.
@@ -29,24 +29,24 @@ PAGES = [("guest", "/"), ("guest", "/search?q=kettle"), ("guest", "/p/homeease-k
          ("demo", "/courier/book"), ("demo", "/account/addresses"), ("demo", "/pay"), ("demo", "/messages"),
          ("demo", "/id-check"), ("staff", "/staff"), ("admin", "/admin/staff"), ("admin", "/admin/staff/rota"),
          ("admin", "/admin/staff/tasks"), ("admin", "/admin/taxes"),
-         # version 7
+         # version 1.7
          ("demo", "/support"), ("staff", "/staff/me"), ("admin", "/admin/payroll"), ("admin", "/admin/approvals"),
          ("admin", "/admin/invoices"), ("admin", "/admin/partners"), ("admin", "/admin/support"),
          ("admin", "/admin/claims"), ("admin", "/admin/risk"), ("admin", "/admin/analytics"),
          ("admin", "/admin/forecast"), ("admin", "/admin/experiments"), ("admin", "/admin/privacy"),
          ("guest", "/partners/api"),
-         # version 8
+         # version 1.8
          ("guest", "/menu"), ("guest", "/contact"), ("guest", "/help"), ("guest", "/help/a/can-i-cancel-my-order"),
          ("guest", "/page/terms"), ("guest", "/about"), ("staff", "/account"), ("staff", "/staff/directory"),
          ("staff", "/staff/statement"), ("staff", "/staff/clock-code?c=123456"), ("admin", "/admin/site"),
          ("admin", "/admin/site/pages/about"), ("admin", "/admin/kb"), ("admin", "/admin/staff/notices"),
          ("admin", "/admin/staff/holidays"), ("admin", "/admin/couriers/speed"), ("admin", "/admin/find?q=payroll"),
-         # version 9
+         # version 1.9
          ("guest", "/find?q=sheos"), ("guest", "/status"), ("demo", "/account"), ("demo", "/support/S000001"),
          ("demo", "/checkout"), ("admin", "/admin/site/searches"), ("admin", "/admin/site/translate/kb/1?lang=ru"),
          ("admin", "/admin/staff/swaps"), ("admin", "/admin/monitor/limits"), ("admin", "/admin/backups"),
          ("admin", "/admin/site/pages/returns")]
-DRAWER = [("guest", "/"), ("staff", "/")]           # version 8: the open "three lines" menu is checked too
+DRAWER = [("guest", "/"), ("staff", "/")]           # version 1.8: the open "three lines" menu is checked too
 KEYBOARD = [("guest", "/"), ("demo", "/support"), ("admin", "/admin/payroll")]
 
 

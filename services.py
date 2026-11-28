@@ -1,12 +1,12 @@
 """
-services.py - version 8 (mixin class used by Store): one list of every service and page of Yo Delivery, used by
+services.py - version 1.8 (mixin class used by Store): one list of every service and page of Yo Delivery, used by
 
     * the admin side menu (grouped, with a filter box),
     * the "three lines" menu of the shop (profile, my work, services, categories, my account) and its search,
     * "My work": the page a worker needs first (by his role and abilities) and the button that opens it,
     * the quick find of the staff: an order, parcel, ticket, question, customer, worker or page by a few letters.
 
-Before version 8 the admin menu was a long list inside a template, the worker's pages were worked out in a view and
+Before version 1.8 the admin menu was a long list inside a template, the worker's pages were worked out in a view and
 the shop header had its own links. Now a new page is added in ONE place and shows up everywhere a person can look
 for it - but only for people who may open it (the same abilities as the pages themselves, see staff.py).
 """
@@ -30,6 +30,7 @@ NAV = [
     ("admin_shipments", "&#128666;", "Shipments", ["admin_shipments", "admin_shipment"], "shipments", "shipments.view", "Courier", "parcel tracking assign"),
     ("admin_couriers", "&#128757;", "Couriers", ["admin_couriers"], "couriers", "couriers.manage", "Courier", "driver rider approve"),
     ("admin_partners", "&#129309;", "Courier partners", ["admin_partners"], "", "partners.manage", "Courier", "partner api key webhook"),
+    ("admin_offline_steps", "&#128246;", "Offline courier steps", ["admin_offline_steps"], "", "couriers.manage", "Courier", "no network queue sent later"),
     ("admin_customs", "&#128203;", "Customs rules", ["admin_customs"], "", "customs.manage", "Courier", "duty abroad declaration"),
     ("admin_claims", "&#128176;", "Parcel claims", ["admin_claims"], "claims", "support.manage", "Courier", "lost damaged compensation"),
     ("admin_tickets", "&#127915;", "Tickets", ["admin_tickets", "admin_ticket", "admin_ticket_trips", "admin_ticket_services", "admin_ticket_staff"], "tickets", "tickets.view", "Tickets", "bus train flight booking pnr trip"),
@@ -51,10 +52,14 @@ NAV = [
     ("admin_training", "&#127891;", "Training & contracts", ["admin_training", "admin_staff_people"], "", "staff.view", "People", "course certificate contract"),
     ("admin_holidays", "&#127958;", "Public holidays", ["admin_holidays"], "", "staff.view", "People", "holiday calendar leave rules country"),
     ("admin_notices", "&#128227;", "Staff notices", ["admin_notices"], "", "staff.view", "People", "announcement news for workers"),
+    ("admin_work_rules", "&#9200;", "Working-time rules", ["admin_work_rules"], "", "staff.view", "People", "hours a day week rest law shift check"),
     ("admin_swaps", "&#128260;", "Shift swaps", ["admin_swaps"], "", "staff.view", "People", "swap exchange shift colleague approve"),
     ("admin_site", "&#128221;", "Site content", ["admin_site", "admin_site_page", "admin_site_contacts", "admin_site_slides", "admin_translate", "admin_page_preview"], "", "site.manage", "Content", "about contact pages banners footer edit text"),
     ("admin_kb", "&#128218;", "Help articles", ["admin_kb"], "", "site.manage", "Content", "knowledge base faq help centre"),
     ("admin_search_misses", "&#128269;", "Searches with no result", ["admin_search_misses"], "", "site.manage", "Content", "search log missing words typo"),
+    ("admin_synonyms", "&#128260;", "Search words", ["admin_synonyms"], "", "site.manage", "Content", "synonyms same meaning search words"),
+    ("admin_site_reviews", "&#128064;", "Draft checks", ["admin_site_reviews"], "", "site.manage", "Content", "second person approve draft page"),
+    ("admin_gallery", "&#128444;", "Picture gallery", ["admin_gallery"], "", "site.manage", "Content", "images pictures uploaded pages"),
     ("admin_blog", "&#128240;", "Blog & News", ["admin_blog", "admin_post_edit"], "posts", "blog.manage", "Content", "story post article"),
     ("admin_rewards", "&#127873;", "Rewards & Quiz", ["admin_rewards"], "", "rewards.manage", "Content", "points quiz questions"),
     ("admin_photos", "&#128247;", "Photo checks", ["admin_photos"], "", "photos.review", "Trust", "picture blur check"),
@@ -66,6 +71,7 @@ NAV = [
     ("admin_experiments", "&#128300;", "A/B tests", ["admin_experiments"], "", "model.manage", "Data", "experiment variant"),
     ("admin_monitor", "&#128200;", "Monitoring", ["admin_monitor"], "alerts", "monitor.view", "System", "health jobs queue alerts cache"),
     ("admin_limits", "&#9203;", "Rate limits", ["admin_limits"], "", "monitor.view", "System", "too many requests blocked account login"),
+    ("admin_file_scans", "&#128737;", "File safety", ["admin_file_scans"], "", "monitor.view", "System", "virus scan upload clamav servers machines"),
     ("admin_activity", "&#128221;", "Activity Log", ["admin_activity"], "", "activity.view", "System", "log who did what"),
     ("admin_database", "&#128451;", "Database", ["admin_database"], "", "database.view", "System", "tables rows"),
     ("admin_backups", "&#128190;", "Backups", ["admin_backups"], "", "database.view", "System", "backup restore export"),
@@ -256,7 +262,7 @@ class ServicesMixin:
         kind = next((k for k, rx in _NUMBER if rx.match(code)), "")
         with self.db() as conn:
             if kind == "order" and user:
-                r = conn.execute("SELECT * FROM orders WHERE number = ?", (code,)).fetchone()   # (version 9: orders have no status column)
+                r = conn.execute("SELECT * FROM orders WHERE number = ?", (code,)).fetchone()   # (version 1.9: orders have no status column)
                 r = dict(r, status=self.status(dict(r))) if r else None
                 if r and may("orders.view"):
                     out.append({"kind": "Order", "label": r["number"], "sub": r["status"], "endpoint": "admin_order",

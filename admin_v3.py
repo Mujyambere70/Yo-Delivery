@@ -1,5 +1,5 @@
 """
-admin_v3.py - admin pages of the version 3 modules: shipments, couriers, blog, rewards, Yo Pay,
+admin_v3.py - admin pages of the version 1.3 modules: shipments, couriers, blog, rewards, Yo Pay,
 photo checks (the team task board is in board_views.py).
 """
 

@@ -1,10 +1,10 @@
-"""Tests for version 7: contracts, holiday balance, payroll with dual control and example income tax rules, training
+"""Tests for version 1.7: contracts, holiday balance, payroll with dual control and example income tax rules, training
 certificates, helper offices, clock-in at the office; tax invoices by kind of goods with GSTIN/INN checks, credit
 notes and UBL e-invoices; signed payment callbacks and reconciliation; the courier partner API, delivery time windows,
 signatures, HS codes and advance customs data; the postal-code directory and GTFS-Realtime delays; more chat examples,
 an outside moderation service and the live check of the ID check; the data warehouse, the hub forecast and A/B tests;
 the help desk, parcel claims and the safety check of orders; the atomic daily claim, the Redis cache layer, the privacy
-register, security headers and the pages of version 7."""
+register, security headers and the pages of version 1.7."""
 
 import io
 import json
@@ -769,7 +769,7 @@ class TestScaleAndPrivacy(Base):
 
     def test_backup_has_the_new_tables(self):
         data = self.s.export_data()
-        self.assertGreaterEqual(data["version"], 8)                                 # 9 since version 9
+        self.assertGreaterEqual(data["version"], 8)                                 # 9 since version 1.9
         for t in ("payslips", "invoices", "partners", "support_tickets", "fact_daily"):
             self.assertIn(t, data["tables"])
 
@@ -786,7 +786,7 @@ class TestDemo(unittest.TestCase):
                                   "partner_events", "invoices", "support_tickets", "parcel_claims", "staff_offices")}
         first = counts()
         self.assertEqual((first["staff_contracts"], first["payroll_runs"], first["partners"], first["support_tickets"],
-                          first["parcel_claims"], first["staff_offices"]), (13, 2, 1, 3, 1, 1))   # 2 + the e-mail of version 8
+                          first["parcel_claims"], first["staff_offices"]), (13, 2, 1, 3, 1, 1))   # 2 + the e-mail of version 1.8
         self.assertGreater(first["invoices"], 10)
         self.assertEqual([r["status"] for r in s.payroll_runs()], ["Draft", "Paid"])
         self.assertEqual(len(s.risk_queue()), 1)

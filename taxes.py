@@ -1,5 +1,5 @@
 """
-taxes.py - version 6 (mixin class used by Store): the tax rule of each country.
+taxes.py - version 1.6 (mixin class used by Store): the tax rule of each country.
 
 India keeps its rules (GST 18 % on courier services, the GST of Yo Tickets in tickets.py). For the other countries
 a parcel sent inside the country now pays the VAT of that country on the courier service (Rwanda VAT 18 %,

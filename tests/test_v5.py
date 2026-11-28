@@ -1,4 +1,4 @@
-"""Tests for version 5, Yo Delivery for the whole world: 485 665 places (every Rwanda village, Indian post offices
+"""Tests for version 1.5, Yo Delivery for the whole world: 485 665 places (every Rwanda village, Indian post offices
 with PIN codes, every settlement of Russia, the towns of the world), home currencies and the visitor's time zone, courier pickup and
 delivery anywhere (road routes with a cache, demo robots in new places), Yo Tickets worldwide with connections,
 waiting lists and round trips, product texts in several languages, customer-seller chat with moderation,
@@ -122,7 +122,7 @@ class TestCourierAnywhere(Base):
         q = self.s.courier_quote({"kind": "parcel", "weight": "1", "from_country": "RW", "from_city": "Kigali",
                                   "to_country": "RW", "to_city": "Mugunga", "to_place": "rw6833"})
         self.assertEqual(q["zone"], "regional")                    # 52 km: the nearby rates
-        self.assertEqual(q["tax_label"], "VAT 18%")                # no Indian GST; version 6: the VAT of Rwanda
+        self.assertEqual(q["tax_label"], "VAT 18%")                # no Indian GST; version 1.6: the VAT of Rwanda
         self.assertEqual(q["to_place"], "rw6833")
         self.assertIn("Gakenke", q["to_label"])
         q = self.s.courier_quote({"kind": "parcel", "weight": "1", "from_country": "RU", "from_city": "Krasnoyarsk",

@@ -73,7 +73,7 @@ def register(app, store, h):
         if request.method == "POST":
             try:
                 form = request.form.to_dict()
-                for k in ("customs_desc", "customs_qty", "customs_value"):     # version 6: lines of the customs form
+                for k in ("customs_desc", "customs_qty", "customs_value"):     # version 1.6: lines of the customs form
                     form[k] = request.form.getlist(k)
                 number = store.book_shipment(uid, form)
                 act("Courier", f"Booked {number}")
@@ -310,7 +310,7 @@ def register(app, store, h):
                             conn.execute("UPDATE shipments SET pod_photo = ? WHERE number = ?", (photo_name, number))
                     except ShopError as e:
                         flash(str(e), "error")
-                if f.get("signature"):                    # version 7: the receiver's signature
+                if f.get("signature"):                    # version 1.7: the receiver's signature
                     try:
                         store.save_pod_signature(c["id"], number, f.get("signature"))
                     except ShopError as e:

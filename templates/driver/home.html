@@ -22,7 +22,7 @@
     {% if c.status != 'Approved' %}
     <p class="drv-install" hidden><button type="button" class="btn btn-sm btn-outline" id="installCourier">&#128241; Install the Yo Courier app</button> <small class="muted">Works without network for 12 hours.</small></p>
     <script>
-    (function () {                                     // version 6: install the courier app on the phone
+    (function () {                                     // version 1.6: install the courier app on the phone
         var prompt = null, box = document.querySelector('.drv-install');
         window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; box.hidden = false; });
         document.getElementById('installCourier').addEventListener('click', function () {

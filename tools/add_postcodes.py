@@ -1,5 +1,5 @@
 """
-tools/add_postcodes.py - version 7: the postal-code directory of 12 more countries.
+tools/add_postcodes.py - version 1.7: the postal-code directory of 12 more countries.
 
 Source: GeoNames postal codes (CC BY 4.0), as converted to CSV by github.com/zauberware/postal-codes-json-xml-csv
 (CC BY 4.0). Run:   python tools/add_postcodes.py <folder with RU.zip, DE.zip, ...>

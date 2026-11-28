@@ -1,5 +1,5 @@
 """
-people.py - version 7 (mixin class used by Store): what a company needs for its people after version 6.
+people.py - version 1.7 (mixin class used by Store): what a company needs for its people after version 1.6.
 
     contracts       one active contract per worker: kind, first and last day, hours a week, pay (a month or an hour),
                     the currency of the office's country and the days of paid holiday in a year
@@ -236,7 +236,7 @@ class PeopleMixin:
             raise ShopError("Hours a week: 1 to 60; holiday days a year: 0 to 60.")
         with self.db() as conn:
             t = self._target(conn, actor_id, staff_id, "staff.manage")
-            rule = self.leave_rule(t["office_country"], conn)        # version 8: the least the law of the country gives
+            rule = self.leave_rule(t["office_country"], conn)        # version 1.8: the least the law of the country gives
             if rule and not given:
                 leave = max(leave, rule["min_days"])
             self.check_contract_leave(staff_id, leave, conn)
@@ -292,18 +292,18 @@ class PeopleMixin:
         country = self.country_of_staff(staff_id)
         for r in used_rows:
             a, b = max(_d(r["from_day"]), date(year, 1, 1)), min(_d(r["to_day"]), date(year, 12, 31))
-            used += self.leave_days_count(country, a, b)      # version 8: public holidays are not holiday days
+            used += self.leave_days_count(country, a, b)      # version 1.8: public holidays are not holiday days
         rule = self.leave_rule(country)
         return {"year": year, "per_year": c["leave_days"], "earned": earned, "used": used, "left": earned - used,
                 "unit": rule["unit"] if rule else "working", "country": country}
 
     def request_leave_kind(self, user_id, from_day, to_day, kind="Annual", reason=""):
-        """Version 7: time off of a kind; annual leave needs enough holiday days."""
+        """Version 1.7: time off of a kind; annual leave needs enough holiday days."""
         if kind not in LEAVE_KINDS:
             raise ShopError("Please choose the kind of time off.")
         w = self.worker_of(user_id)
         if w and kind == "Annual":
-            # version 8: time off in the future counts the days earned by its first day (ask now for next spring)
+            # version 1.8: time off in the future counts the days earned by its first day (ask now for next spring)
             bal = self.leave_balance(w["id"], _d(from_day).year, today=max(date.today(), _d(from_day)))
             if bal is not None:
                 a, b = _d(from_day), _d(to_day)
@@ -405,7 +405,7 @@ class PeopleMixin:
             overtime = 0
             gross = round(c["pay_amount"] * int(worked) / 60)
             lines.append(["Hours worked", f"{int(worked) // 60} h {int(worked) % 60} min", gross])
-        extra = self.holiday_work_line(conn, s, c, first, last)       # version 8
+        extra = self.holiday_work_line(conn, s, c, first, last)       # version 1.8
         if extra:
             lines.append(extra)
             gross += extra[2]
@@ -531,7 +531,7 @@ class PeopleMixin:
         raise ShopError("Unknown approval.")
 
     def update_worker(self, actor_id, staff_id, data):
-        """Version 7: with dual control on, the ability "all" waits for a second person."""
+        """Version 1.7: with dual control on, the ability "all" waits for a second person."""
         if str(self.setting("dual_control") or "0") == "1" and "abilities" in data:
             wanted = split(" ".join(data.get("abilities") or []))
             with self.db() as conn:
@@ -720,7 +720,7 @@ class PeopleMixin:
             self._staff_log(conn, actor_id, None, office_id, "Office place changed", f"{fence} m")
 
     def clock_in_at(self, user_id, lat=None, lng=None, accuracy=None):
-        """Version 7: clock in with the position of the phone (checked against the office)."""
+        """Version 1.7: clock in with the position of the phone (checked against the office)."""
         w = self.worker_of(user_id)
         if not w or w["status"] != "Active":
             raise ShopError("Only active workers can clock in.")

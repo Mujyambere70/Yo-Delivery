@@ -28,16 +28,16 @@
         {% if not mine %}
             <form method="post" action="{{ url_for('driver_action', number=j.number, action='take') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-orange btn-block">Take the job</button></form>
         {% elif j.next == 'pickup' %}
-            <form method="post" action="{{ url_for('driver_action', number=j.number, action='pickup') }}">
+            <form method="post" action="{{ url_for('driver_action', number=j.number, action='pickup') }}" data-offline="Saved on this phone. It is sent by itself when the network is back.">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 {% if j.payment == 'cash' and not j.paid %}<label class="check"><input type="checkbox" name="cash" value="1"> I received <b>{{ j.price|rupees }}</b> in cash from the sender</label>{% endif %}
                 <button class="btn btn-orange btn-block">&#128230; I picked it up</button>
             </form>
         {% elif j.next == 'handover' %}
             <p>Bring the parcel to the Yo hub in {{ j.from_city }}. It travels to {{ j.to_city }} from there.</p>
-            <form method="post" action="{{ url_for('driver_action', number=j.number, action='handover') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-orange btn-block">&#127970; Handed over at the Yo hub</button></form>
+            <form method="post" action="{{ url_for('driver_action', number=j.number, action='handover') }}" data-offline="Saved on this phone. It is sent by itself when the network is back."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-orange btn-block">&#127970; Handed over at the Yo hub</button></form>
         {% elif j.next == 'deliver' %}
-            <form method="post" action="{{ url_for('driver_action', number=j.number, action='deliver') }}" enctype="multipart/form-data">
+            <form method="post" action="{{ url_for('driver_action', number=j.number, action='deliver') }}" data-offline="Saved on this phone. It is sent by itself when the network is back." enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <h3>Proof of delivery</h3>
                 <label for="code">Delivery code (ask the receiver)</label>
@@ -53,7 +53,7 @@
                 <button class="btn btn-orange btn-block btn-lg">&#9989; Delivered</button>
             </form>
             <details><summary class="small">Could not deliver?</summary>
-                <form method="post" action="{{ url_for('driver_action', number=j.number, action='fail') }}">
+                <form method="post" action="{{ url_for('driver_action', number=j.number, action='fail') }}" data-offline="Saved on this phone. It is sent by itself when the network is back.">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <select name="reason">{% for r in REASONS %}<option>{{ r }}</option>{% endfor %}</select>
                     <button class="btn btn-danger btn-block">Save and bring it to the Yo hub</button>
@@ -66,10 +66,11 @@
     {% if c.online %}<p class="gps-note" id="gpsNote"></p>{% endif %}
     <p class="flash info" id="offlineNote" hidden>No network: you see the copy saved on your phone. Your position is sent when the network is back.</p>
 </div>
+<div class="offline-queue" id="offlineQueue" hidden role="status" aria-live="polite">&#128246; <b data-count>0</b> steps wait for the network. <span data-last></span></div>
 {% endblock %}
 {% block scripts %}
 <script>
-/* signature pad (version 7): the drawing is sent with the delivery form */
+/* signature pad (version 1.7): the drawing is sent with the delivery form */
 (function () {
     var c = document.getElementById('sig'); if (!c) return;
     var x = c.getContext('2d'), down = false, drawn = false;

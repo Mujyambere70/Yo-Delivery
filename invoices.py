@@ -1,5 +1,5 @@
 """
-invoices.py - version 7 (mixin class used by Store): tax invoices, credit notes and e-invoices.
+invoices.py - version 1.7 (mixin class used by Store): tax invoices, credit notes and e-invoices.
 
     tax rates by kind of goods   the shop's prices include the tax; `tax_category_rates` gives the rate of each category of
                                  a country, with an optional price limit per piece (example for India after GST 2.0 of
@@ -314,7 +314,7 @@ class InvoiceMixin:
         return made
 
     def decide_return(self, return_id, approve, by, note=""):
-        """Version 7: an approved return also gets its credit notes."""
+        """Version 1.7: an approved return also gets its credit notes."""
         result = super().decide_return(return_id, approve, by, note)
         if approve:
             with self.db() as conn:

@@ -1,5 +1,5 @@
 """
-v8extra.py - version 8 (mixin class used by Store): smaller answers to the "future scope" list of version 7.
+v8extra.py - version 1.8 (mixin class used by Store): smaller answers to the "future scope" list of version 1.7.
 
 Couriers
     speed profile   the real speed of the couriers of a town at every hour of the day, learned from their own GPS
@@ -9,14 +9,14 @@ Travel
     live vehicles   where a bus or train is now (GTFS-Realtime VehiclePosition)
     service alerts  messages of the operator about a line or a trip (GTFS-Realtime Alert), shown on the ticket and
                     sent once to the passengers of the trip
-    background poll the saved address of a live feed is read every two minutes by the job queue (version 7 only
+    background poll the saved address of a live feed is read every two minutes by the job queue (version 1.7 only
                     read a file that a person uploaded)
 Help desk
     live messages   the page of a question asks every few seconds for the messages after the last one it has
     inbound e-mail  a signed endpoint for the e-mail provider: an e-mail from a customer opens a question, and an
                     answer with [S000123] in its subject is added to that question
 Data
-    hourly refresh  the analytics tables are rebuilt every hour (version 7: once a night)
+    hourly refresh  the analytics tables are rebuilt every hour (version 1.7: once a night)
     holidays        the hub forecast marks public holidays and uses what earlier holidays did to the hub
 """
 

@@ -1,5 +1,5 @@
 """
-routeplan.py - version 6: the order of the stops when a courier has several parcels at the same time.
+routeplan.py - version 1.6: the order of the stops when a courier has several parcels at the same time.
 
 A stop is a pickup (at the sender) or a drop (at the receiver, or at the Yo hub for parcels to another town).
 The drop of a parcel can only come after its pickup. The plan starts at the courier's position, always goes to
@@ -7,7 +7,7 @@ the nearest stop that is allowed now (nearest neighbour), and then improves the 
 around a piece of the route when that makes it shorter and keeps every pickup before its drop).
 Distances are straight lines x 1.3 (the usual road factor), so the plan needs no internet; the map shows it.
 
-Version 7: delivery time windows. A receiver can choose when he is at home (9-12, 12-15, 15-18, 18-21). The plan
+Version 1.7: delivery time windows. A receiver can choose when he is at home (9-12, 12-15, 15-18, 18-21). The plan
 then also counts the time: 25 km/h between stops and 5 minutes at each stop, waiting when it is too early. The
 nearest stop is not taken when that would make another stop late; 2-opt keeps a change only when it makes no stop
 later (fewer late minutes first, then fewer km). With ROUTING_URL (an OSRM server) the km can be real road km.
@@ -51,7 +51,7 @@ _speed = contextvars.ContextVar("route_speed", default=None)
 
 
 def set_speed(function):
-    """Version 8: a function (minute of the day -> km/h) learned from the couriers' GPS points, or None for the fixed
+    """Version 1.8: a function (minute of the day -> km/h) learned from the couriers' GPS points, or None for the fixed
     speed. Kept in a context variable, so two requests at the same time do not mix their speeds."""
     _speed.set(function)
 
@@ -80,7 +80,7 @@ def _cost(start, order, t0):
 
 def plan(start, stops, t0=None):
     """start: (lat, lng); stops: dicts with id, kind ('pickup'/'drop'), needs (id of the pickup or None), point,
-    and (version 7) an optional window (first minute, last minute). t0: the minute of the day now (None: no times)."""
+    and (version 1.7) an optional window (first minute, last minute). t0: the minute of the day now (None: no times)."""
     todo, order, pos, done, t = list(stops), [], start, set(), float(t0 or 0)
     while todo:
         ready = [s for s in todo if s["kind"] == "pickup" or not s["needs"] or s["needs"] in done]

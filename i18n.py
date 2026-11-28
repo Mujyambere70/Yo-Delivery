@@ -24,7 +24,7 @@ SKIP_TAGS = {"script", "style", "textarea", "code", "pre"}
 TEXT_ATTRS = ("placeholder", "title", "alt", "aria-label", "data-tr")
 _TOKEN = re.compile(r"(<!--.*?-->|<[^>]+>)", re.S)
 _CODE = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>)", re.S | re.I)
-_ATTR = re.compile(r'\b(placeholder|title|alt|aria-label|data-tr)="([^"]*)"')
+_ATTR = re.compile(r'\b(placeholder|title|alt|aria-label|data-tr|data-cancel|data-offline)="([^"]*)"')
 _BUTTON_VALUE = re.compile(r'(<input\b[^>]*\btype="(?:submit|button)"[^>]*\bvalue=")([^"]*)(")', re.I)
 
 

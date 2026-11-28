@@ -1,5 +1,5 @@
-"""Tests for version 6: the people who run Yo Delivery (office tree, workers, managers, abilities, the guard of the
-admin pages, the activity log, shift plan and attendance, tasks and performance) and the version 6 list: the VAT of
+"""Tests for version 1.6: the people who run Yo Delivery (office tree, workers, managers, abilities, the guard of the
+admin pages, the activity log, shift plan and attendance, tasks and performance) and the version 1.6 list: the VAT of
 each country, bank payouts and mobile money in test mode, customs forms, the route plan of a courier, postal codes,
 GTFS timetables, multi-city trips, smarter chat moderation, translation drafts, text + picture recommendations,
 ID checks with face matching (with consent), the job queue, the shared cache and accessibility basics."""
@@ -461,7 +461,7 @@ class TestTrust(Base):
     def test_chat_model_learns_from_moderators(self):
         rep = self.s.chat_model_report()
         self.assertEqual(rep["examples"], len(chatmodel.SEED_BAD) + len(chatmodel.SEED_OK)
-                         + len(chat_seed7.BAD) + len(chat_seed7.OK))                     # version 7: more examples
+                         + len(chat_seed7.BAD) + len(chat_seed7.OK))                     # version 1.7: more examples
         self.assertIsNotNone(rep["check"])
         self.assertGreater(self.s.chat_bad_probability("переведи деньги мне на карту"), 0.9)
         self.assertLess(self.s.chat_bad_probability("спасибо, посылка пришла"), 0.5)

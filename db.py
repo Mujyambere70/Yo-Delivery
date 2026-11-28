@@ -139,7 +139,8 @@ class PgConnection:
 
     def columns(self, table):
         cur = self.raw.cursor()
-        cur.execute("SELECT column_name FROM information_schema.columns WHERE table_name = %s", (table,))
+        cur.execute("SELECT column_name FROM information_schema.columns WHERE table_name = %s "
+                    "AND table_schema = current_schema()", (table,))
         return [r[0] for r in cur.fetchall()]
 
     def tables(self):
@@ -197,6 +198,15 @@ class Database:
                 raise RuntimeError("DATABASE_URL is a PostgreSQL URL: install psycopg "
                                    "(pip install \"psycopg[binary]\")") from e
             self._driver = psycopg
+
+    def close(self):
+        """Version 1.10: close the kept PostgreSQL connections (the restore test opens a second database)."""
+        while True:
+            try:
+                raw, _ = self._pool.get_nowait()
+            except queue.Empty:
+                return
+            self._discard(raw)
 
     def init_schema(self, script):
         self.serial_tables = {m.lower() for m in re.findall(

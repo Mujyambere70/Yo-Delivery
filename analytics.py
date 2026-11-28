@@ -1,5 +1,5 @@
 """
-analytics.py - version 7 (mixin class used by Store): numbers for managers, forecasts for the hubs, A/B tests.
+analytics.py - version 1.7 (mixin class used by Store): numbers for managers, forecasts for the hubs, A/B tests.
 
     warehouse     a small data warehouse: one table `fact_daily` (day, country, place, metric, value), rebuilt every
                   night from the shop tables for the last 90 days (orders, revenue, parcels booked and delivered,
@@ -10,7 +10,7 @@ analytics.py - version 7 (mixin class used by Store): numbers for managers, fore
                   model is tested on the last 14 days against "same day last week" (MAPE). The forecast gives the
                   workers needed per day (parcels a worker handles in a shift: setting `parcels_per_worker`).
     A/B tests     a visitor is put in group A or B by a hash of the test name and his id (always the same group);
-                  for "similar products" A = the learned model + texts and pictures (version 6), B = texts and pictures
+                  for "similar products" A = the learned model + texts and pictures (version 1.6), B = texts and pictures
                   only. Views and clicks are counted; the two click rates are compared with a two-proportion z-test.
                   With fewer than 100 views per group the page says "not enough data yet".
 """

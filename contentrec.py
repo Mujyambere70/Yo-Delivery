@@ -1,5 +1,5 @@
 """
-contentrec.py - version 6 (mixin class used by Store): "similar products" from the TEXT and the PICTURE of each
+contentrec.py - version 1.6 (mixin class used by Store): "similar products" from the TEXT and the PICTURE of each
 product, so a new product (that nobody has bought or viewed yet) is recommended too.
 
     text     TF-IDF of the words of the name, the description, the brand and the category (words that many

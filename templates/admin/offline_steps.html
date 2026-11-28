@@ -1,0 +1,12 @@
+{% extends "admin/layout.html" %}
+{% block title %}Offline courier steps{% endblock %}
+{% block heading %}Courier steps sent after the network came back{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_couriers') }}">&#8592; Couriers</a> &middot; <a href="{{ url_for('admin_shipments') }}">Shipments</a></p>
+<section class="panel">
+    <p class="small muted">When a courier has no network, the courier app keeps the step (picked up, delivered ...) on the phone and sends it later. Each step is used only once, even if the phone sends it twice.</p>
+    <table class="at"><thead><tr><th>Done on the phone</th><th>Sent</th><th>Shipment</th><th>Step</th><th>Result</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td translate="no">{{ r.done_at[:16] }}</td><td translate="no">{{ r.synced_at[:16] }}</td><td translate="no"><a href="{{ url_for('admin_shipment', number=r.number) }}">{{ r.number }}</a></td><td>{{ r.action }}</td><td class="small">{{ r.result }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No step was sent late yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

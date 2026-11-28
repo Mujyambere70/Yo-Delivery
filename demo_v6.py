@@ -1,5 +1,5 @@
 """
-demo_v6.py - the demo content of version 6 (the people who run Yo Delivery), added once to a new database or to
+demo_v6.py - the demo content of version 1.6 (the people who run Yo Delivery), added once to a new database or to
 a database of an earlier version (the same "claim a settings key" rule as demo_v3.py ... demo_v5.py).
 
     * an office tree: head office -> India, Rwanda, Russia -> regional and city offices -> hubs, a warehouse, a

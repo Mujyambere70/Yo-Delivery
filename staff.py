@@ -1,5 +1,5 @@
 """
-staff.py - version 6 (mixin class used by Store): the people who run Yo Delivery.
+staff.py - version 1.6 (mixin class used by Store): the people who run Yo Delivery.
 
 Offices
     The offices form a tree: Head office -> country offices -> regional / city offices -> hubs, warehouses,
@@ -106,7 +106,7 @@ ABILITIES = {
     "offices.manage": ("Staff", "Add and change offices of my branch"),
     "shifts.manage": ("Staff", "Plan shifts, approve time off and see the hours of my branch"),
     "tasks.manage": ("Staff", "Give tasks to the workers of my branch and follow them"),
-    # version 7
+    # version 1.7
     "payroll.manage": ("Money", "Make payroll runs and approve those of other people"),
     "invoices.view": ("Money", "See tax invoices and download e-invoices"),
     "payments.manage": ("Money", "Reconcile payments with the statements of the providers"),
@@ -115,7 +115,7 @@ ABILITIES = {
     "risk.review": ("Trust", "Release or cancel orders held by the safety check"),
     "analytics.view": ("General", "See analytics and hub forecasts of my branch"),
     "privacy.manage": ("System", "See the privacy register and the data requests"),
-    # version 8
+    # version 1.8
     "site.manage": ("Content", "Edit the contacts, pages, banners and help articles of the website"),
 }
 ALL = "all"                                      # every ability; only the administrator gives it
@@ -194,7 +194,7 @@ ABILITY_FOR_PATH = [
     ("/admin/staff/attendance", "staff.view", "shifts.manage"),
     ("/admin/staff/tasks", "staff.view", "tasks.manage"),
     ("/admin/staff/performance", "staff.view", "staff.view"),
-    # version 7
+    # version 1.7
     ("/admin/staff/training", "staff.view", "staff.manage"),
     ("/admin/payroll", "payroll.manage", "payroll.manage"),
     ("/admin/approvals", "payroll.manage", "payroll.manage"),
@@ -209,11 +209,11 @@ ABILITY_FOR_PATH = [
     ("/admin/forecast", "analytics.view", "analytics.view"),
     ("/admin/experiments", "model.manage", "model.manage"),
     ("/admin/privacy", "privacy.manage", "privacy.manage"),
-    # version 9 (before the shorter paths of version 8)
+    # version 1.9 (before the shorter paths of version 1.8)
     ("/admin/staff/swaps", "staff.view", "staff.manage"),
     ("/admin/monitor/limits", "monitor.view", "monitor.view"),
     ("/admin/backups/check", "database.view", "database.view"),
-    # version 8
+    # version 1.8
     ("/admin/site", "site.manage", "site.manage"),
     ("/admin/kb", "site.manage", "site.manage"),
     ("/admin/find", "self", "self"),

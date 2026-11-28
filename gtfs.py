@@ -1,5 +1,5 @@
 """
-gtfs.py - version 6 (mixin class used by Store): real timetables from transport companies in the GTFS format.
+gtfs.py - version 1.6 (mixin class used by Store): real timetables from transport companies in the GTFS format.
 
 GTFS (General Transit Feed Specification) is the open format in which bus, train and ferry companies publish their
 timetables: a ZIP file with the text tables agency.txt, stops.txt, routes.txt, trips.txt, stop_times.txt and

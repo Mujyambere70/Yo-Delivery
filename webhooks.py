@@ -1,7 +1,7 @@
 """
-webhooks.py - version 8 (mixin class used by Store): Yo Delivery tells its courier partners what happened.
+webhooks.py - version 1.8 (mixin class used by Store): Yo Delivery tells its courier partners what happened.
 
-In version 7 a partner company had to ask "which parcels are mine?" again and again (GET /api/partner/v1/shipments).
+In version 1.7 a partner company had to ask "which parcels are mine?" again and again (GET /api/partner/v1/shipments).
 Now a partner can give us one https address (its webhook) and we send it a small signed JSON message when
 
     shipment.assigned      a parcel was handed to this partner
