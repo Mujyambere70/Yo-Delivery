@@ -1133,6 +1133,21 @@ class TestPagesV10(unittest.TestCase):
         c.get("/theme/auto")
         self.assertIn('data-theme="auto"', c.get("/").get_data(as_text=True))
 
+    def test_every_look_is_readable(self):
+        """Light on a dark device: typed text must stay dark. Dark: bars and banners stay dark, text gets light."""
+        c = self.app.test_client()
+        for look, scheme in (("light", "light"), ("dark", "dark"), ("auto", "light dark")):
+            c.get(f"/theme/{look}")
+            for url in ("/", "/login"):
+                self.assertIn(f'<meta name="color-scheme" content="{scheme}">', c.get(url).get_data(as_text=True), (look, url))
+        css = open(os.path.join(ROOT, "static", "dark.css"), encoding="utf-8").read()
+        self.assertIn("body[data-theme=light], body[data-theme=light] * { color-scheme: light; }", css)
+        self.assertNotIn("var(--#", css)                                                  # a broken colour
+        dark_vars = re.search(r"body\[data-theme=dark\] \{([^}]*)\}", css).group(1)
+        self.assertNotIn("--navy", dark_vars)                                             # the navy bar stays navy
+        self.assertNotIn(".btn-yellow { color", css)                                      # dark text on yellow stays
+        self.assertIn('[style*="background:#f8fafc"]', css)                               # inline light boxes too
+
     def test_new_pages_open(self):
         c = self.app.test_client()
         support.login(c, "demo@example.com", "Demo@1234")

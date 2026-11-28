@@ -4,6 +4,8 @@ used by browsers' developer tools), run by the developer before a release:
 
     npm pack axe-core@4.10.2 && tar xzf axe-core-4.10.2.tgz         (once, outside the project)
     python tools/a11y_check.py path/to/package/axe.min.js [report.json]
+    python tools/a11y_check.py axe.min.js --theme=dark --device=dark     (version 1.10: the dark look; also
+                                                                            --theme=light --device=dark)
 
 It starts the shop on a free port with the demo data, opens every page in Chromium (Playwright), runs axe with
 the WCAG 2.1 A and AA rules and prints the problems per page. Version 1.7 adds the new pages and a keyboard check:
@@ -67,6 +69,12 @@ USERS = {"demo": ("demo@example.com", "Demo@1234"), "admin": ("admin@example.com
          "staff": ("sunil.kumar@example.com", "Staff@2026")}
 
 
+FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
+sys.argv = [a for a in sys.argv if not a.startswith("--")]
+THEME = next((a.split("=", 1)[1] for a in FLAGS if a.startswith("--theme=")), "")
+SCHEME = next((a.split("=", 1)[1] for a in FLAGS if a.startswith("--device=")), "light")
+
+
 def main(axe_path, out=None):
     from app import create_app
     from werkzeug.serving import make_server
@@ -85,7 +93,10 @@ def main(axe_path, out=None):
         browser = p.chromium.launch()
         pages = {}
         for who in ("guest", "demo", "admin", "staff"):
-            ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+            ctx = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme=SCHEME,
+                                      bypass_csp=True)          # axe is added as an inline script
+            if THEME:                                   # version 1.10: check the light and the dark look too
+                ctx.add_cookies([{"name": "theme", "value": THEME, "url": f"http://127.0.0.1:{port}/"}])
             page = ctx.new_page()
             if who in USERS:
                 page.goto(f"http://127.0.0.1:{port}/login")

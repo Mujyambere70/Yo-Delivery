@@ -54,7 +54,7 @@ One account and one wallet for everything.
 | **Quality** | The **restore test also on PostgreSQL** (temporary schema, dropped afterwards); every server reports itself on `/status`; limits also **per network** (/24, IPv6 /64); the **release check runs in GitHub Actions before the deploy** (tests of v1.10 + crawler). **Content-Security-Policy** with a nonce for every script and hashes of the fixed inline handlers, **gzip** for text, a **dark look** (or like the device). | Тест восстановления на PostgreSQL, серверы на /status, лимиты на сеть, проверка перед выкладкой в CI, CSP, gzip, тёмная тема. |
 | **Extras** | "**Tell me when the price drops**" and "**when it is back in stock**"; a **reminder for a cart** left 24 hours (once); **questions and answers** on product pages (5 a day, no links, the seller answers); **invite a friend** (both get 200 points after the friend's first paid order). | Оповещения о цене и наличии, напоминание о корзине, вопросы о товаре, приглашение друга. |
 | **Fixed** | The PostgreSQL layer read the columns of a table in every schema (now only the current one); the shop's own `search`, `save_cart` and `change_password` could not be extended by a version mixin. | Исправлено чтение столбцов в PostgreSQL. |
-| **Checks (v1.10)** | 425 tests on SQLite and PostgreSQL (63 new). | 425 тестов (63 новых). |
+| **Checks (v1.10)** | 426 tests on SQLite and PostgreSQL (64 new); the accessibility audit passes in the Light, Dark and "Like my device" looks (62 pages each, 0 problems). | 426 тестов (64 новых); проверка доступности проходит в светлом, тёмном и автоматическом виде. |
 
 **Try version 1.10:** open `/login` (passkey button; provider buttons once their keys are set), switch *Dark* in the footer, search
 `/find?q=смартфн`. As `demo@example.com`: *Sign-in methods*, *Devices*, *Saved cards* (an order → Pay → one click), *Invite a friend*,
@@ -256,7 +256,7 @@ with "When is the receiver at home?". As the courier: the route plan shows the e
 **Test cards:** `4242 4242 4242 4242` (success), `5555 5555 5555 4444` (success),
 `4000 0000 0000 0002` (declined), `4000 0000 0000 9995` (not enough money). Any future date, any CVC.
 
-**Tests / Тесты:** `python -m unittest discover -s tests`: **425 tests** (87 of version 1.2 + 46 of version 1.3 + 30 of version 1.4 + 32 of version 1.5 + 32 of version 1.6 + 43 of version 1.7 + 56 of version 1.8 + 36 of version 1.9 + 63 of version 1.10).
+**Tests / Тесты:** `python -m unittest discover -s tests`: **426 tests** (87 of version 1.2 + 46 of version 1.3 + 30 of version 1.4 + 32 of version 1.5 + 32 of version 1.6 + 43 of version 1.7 + 56 of version 1.8 + 36 of version 1.9 + 64 of version 1.10).
 The same tests on PostgreSQL: `TEST_DATABASE_URL=postgresql://user@host/dbname python -m unittest discover -s tests`
 
 **Before every release / Перед каждым выпуском (v1.9):** `python tools/release_check.py`: signs in as 11 kinds of users, opens
@@ -397,7 +397,7 @@ yo_delivery_py/
 │                     release_check.py (v1.9: crawler of 11 users + browser click test before every release),
 │                     make_dark_css.py (v1.10: builds static/dark.css from the other CSS files)
 ├── Dockerfile, fly.toml   Fly.io deployment with Gunicorn
-└── tests/            425 tests (SQLite and PostgreSQL)
+└── tests/            426 tests (SQLite and PostgreSQL)
 ```
 
 ## Database (132 tables + the read-only places file)
