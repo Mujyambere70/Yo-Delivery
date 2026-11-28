@@ -10,10 +10,6 @@
 .methods { width: 100%; border-collapse: collapse; }
 .methods td, .methods th { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .methods .act { text-align: right; white-space: nowrap; }
-.pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #e8f5e9; color: #1b5e20; }
-.pill.grey { background: #eef0f3; color: #374151; }
-.pill.warn { background: #fff4e5; color: #8a4b00; }
-.pill.red { background: #fdecea; color: #a11b1b; }
 .saved-cards { margin: 12px 0; }
 .saved-card { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
     border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: #fbfcfd; }
@@ -56,3 +52,15 @@
     .methods .act { white-space: normal; }
     .methods.devices td, .methods.devices th { padding: 8px 4px; font-size: 13px; }
 }
+
+/* ---- version 1.10 fix: every field and every banner readable in the light and the dark look ----
+   Fields never take their text colour from the browser (a browser with its own dark mode would make typed text white
+   on a white field); :where() keeps these rules weak, so the special fields of the site still win. */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=submit]):not([type=button]):not([type=image])) {
+    color: #1f2937; -webkit-text-fill-color: currentColor; caret-color: currentColor; background-color: #ffffff; }
+:where(select) { color: #1f2937; -webkit-text-fill-color: currentColor; background-color: #ffffff; }
+:where(textarea) { color: #1f2937; -webkit-text-fill-color: currentColor; caret-color: currentColor; background-color: #ffffff; }
+:where(input)::placeholder { color: #6b7280; -webkit-text-fill-color: #6b7280; opacity: 1; }
+:where(textarea)::placeholder { color: #6b7280; -webkit-text-fill-color: #6b7280; opacity: 1; }
+input:-webkit-autofill { -webkit-text-fill-color: #1f2937; -webkit-box-shadow: 0 0 0 1000px #ffffff inset; caret-color: #1f2937; }
+:where(option) { color: #1f2937; background-color: #ffffff; }

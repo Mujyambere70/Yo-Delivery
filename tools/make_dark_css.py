@@ -16,10 +16,10 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "..", "static")
 FILES = ["style.css", "superapp.css", "tickets.css", "world.css", "v6.css", "v8.css", "admin.css", "v10.css"]
-BACK = ("background", "background-color", "background-image", "--bg", "--white", "--line", "fill")
+BACK = ("background", "background-color", "background-image", "--bg", "--white", "--line", "fill", "-webkit-box-shadow")
 LINE = ("border", "border-top", "border-bottom", "border-left", "border-right", "border-color", "outline",
         "border-bottom-color", "border-top-color", "border-left-color", "border-right-color", "--line")
-TEXT = ("color", "--text", "--muted", "stroke", "caret-color", "--link")
+TEXT = ("color", "--text", "--muted", "stroke", "caret-color", "--link", "-webkit-text-fill-color")
 VAR = re.compile(r"var\((--[\w-]+)(?:,\s*(#[0-9a-fA-F]{3,8}))?\)")
 ROOT = {}                                  # colour variables of :root that stay as they are (--navy, --green, --orange ...)
 COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|(?<!--)\bwhite\b|(?<!--)\bblack\b")
@@ -210,7 +210,8 @@ def build():
         lines = [scope(r.split("{")[0], mode) + " {" + r.split("{", 1)[1] for r in extra]
         out.append("\n".join(lines) if mode == "dark" else "@media (prefers-color-scheme: dark) {\n" + "\n".join(lines) + "\n}")
     out.append("body[data-theme=dark], body[data-theme=dark] * { color-scheme: dark; }")
-    out.append("body[data-theme=light], body[data-theme=light] * { color-scheme: light; }")
+    # "only light": a browser with its own dark mode (Chrome "darken websites", Samsung Internet, Yandex) leaves the page alone
+    out.append("body[data-theme=light], body[data-theme=light] * { color-scheme: only light; }")
     with open(os.path.join(STATIC, "dark.css"), "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
     return len(blocks)

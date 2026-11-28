@@ -1136,12 +1136,16 @@ class TestPagesV10(unittest.TestCase):
     def test_every_look_is_readable(self):
         """Light on a dark device: typed text must stay dark. Dark: bars and banners stay dark, text gets light."""
         c = self.app.test_client()
-        for look, scheme in (("light", "light"), ("dark", "dark"), ("auto", "light dark")):
+        for look, scheme in (("light", "only light"), ("dark", "dark"), ("auto", "light dark")):
             c.get(f"/theme/{look}")
             for url in ("/", "/login"):
                 self.assertIn(f'<meta name="color-scheme" content="{scheme}">', c.get(url).get_data(as_text=True), (look, url))
         css = open(os.path.join(ROOT, "static", "dark.css"), encoding="utf-8").read()
-        self.assertIn("body[data-theme=light], body[data-theme=light] * { color-scheme: light; }", css)
+        self.assertIn("body[data-theme=light], body[data-theme=light] * { color-scheme: only light; }", css)
+        fields = open(os.path.join(ROOT, "static", "v10.css"), encoding="utf-8").read()
+        self.assertIn("-webkit-text-fill-color: currentColor", fields)                    # typed text never takes the
+        self.assertRegex(css, r"body\[data-theme=dark\] :where\(input[^{]*\{ color: #[0-9a-f]{6}")  # browser's colour
+        self.assertNotRegex(fields, r"(?m)^\.pill\b")                                   # the banner label keeps its look
         self.assertNotIn("var(--#", css)                                                  # a broken colour
         dark_vars = re.search(r"body\[data-theme=dark\] \{([^}]*)\}", css).group(1)
         self.assertNotIn("--navy", dark_vars)                                             # the navy bar stays navy
