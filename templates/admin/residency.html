@@ -1,0 +1,11 @@
+{% extends "admin/layout.html" %}
+{% block title %}Where data is kept{% endblock %}
+{% block heading %}Where data is kept{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="small">This server keeps its database in: <b translate="no">{{ r.region }}</b>. For every country with customers: where the law wants the data kept. A red line means: the data of these people must move to a database in that country before the shop works there for real.</p>
+    <table class="at"><thead><tr><th>Country</th><th>People</th><th>Must be kept</th><th>Law</th><th>Here?</th></tr></thead><tbody>
+    {% for x in r.rows %}<tr><td>{{ x.country|country }}</td><td translate="no">{{ x.people }}</td><td>{{ x.where }}<br><small class="muted">{{ x.note }}</small></td><td class="small">{{ x.law }}</td>
+        <td>{% if x.ok %}<span class="status-pill ok">OK</span>{% else %}<span class="status-pill bad">Move</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "admin/layout.html" %}
+{% block title %}Documents to tax services{% endblock %}
+{% block heading %}Documents to tax services{% endblock %}
+{% block content %}
+<div class="v7-grid">
+<section class="panel">
+    <h2>India: e-invoices (IRP)</h2>
+    <p class="small">{% if einvoice %}<span class="status-pill warn">Maintenance</span> <span>{{ einvoice.message }}</span>{% else %}<span class="status-pill ok">Live</span>{% endif %}</p>
+    <p class="small">The government JSON of a tax invoice goes to a GSP (IRP_API_URL and IRP_API_KEY), which answers with the IRN, the acknowledgement number and the signed QR code.</p>
+    <form method="post" class="v6-filters"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Invoice number (id) <input type="number" name="invoice_id" min="1" required class="num-sm"></label><button class="btn btn-sm">Put in the queue</button></form>
+</section>
+<section class="panel">
+    <h2>Russia: UPD by EDO</h2>
+    <p class="small">{% if edo %}<span class="status-pill warn">Maintenance</span> <span>{{ edo.message }}</span>{% else %}<span class="status-pill ok">Live</span>{% endif %}</p>
+    <p class="small">A UPD in XML (laid out like the FNS format 5.03) goes to the EDO operator (EDO_API_URL and EDO_API_KEY). The operator checks it against the official schema and signs it.</p>
+    <form method="post" class="v6-filters"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="edo"><label>Invoice number (id) <input type="number" name="invoice_id" min="1" required class="num-sm"></label><button class="btn btn-sm">Put a UPD in the queue</button></form>
+</section>
+</div>
+<section class="panel">
+    <h2>Queue</h2>
+    <table class="at"><thead><tr><th>#</th><th>Channel</th><th>Document</th><th>State</th><th>Answer</th><th>Queued</th></tr></thead><tbody>
+    {% for d in docs %}<tr><td translate="no">{{ d.id }}</td><td translate="no">{{ d.kind|upper }}</td><td translate="no">{{ d.doc }}</td><td><span class="status-pill {{ 'ok' if d.status == 'Accepted' else 'warn' }}">{{ d.status }}</span></td><td translate="no" class="small">{{ d.answer[:80] }}</td><td translate="no">{{ d.created_at[:16] }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">The queue is empty.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

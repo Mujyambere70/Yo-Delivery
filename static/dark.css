@@ -482,6 +482,14 @@ body[data-theme=dark] :where(input)::placeholder { color: #a5aab4; -webkit-text-
 body[data-theme=dark] :where(textarea)::placeholder { color: #a5aab4; -webkit-text-fill-color: #a5aab4 }
 body[data-theme=dark] input:-webkit-autofill { -webkit-text-fill-color: #cad4e1; -webkit-box-shadow: 0 0 0 1000px #171717 inset; caret-color: #cad4e1 }
 body[data-theme=dark] :where(option) { color: #cad4e1; background-color: #171717 }
+body[data-theme=dark] .maint-table .maint-all td { background: #261d12 }
+body[data-theme=dark] .preview-banner { background: #56352a; color: #ffffff }
+body[data-theme=dark] .kpi-card { background: #171717 }
+body[data-theme=dark] .kpi-value { color: #cad4e1 }
+body[data-theme=dark] .kpi-value.kpi-new { color: #ec7e51 }
+body[data-theme=dark] .test-phone { background: #121925; border: 1px dashed #1e3a8a; color: #6080dc }
+body[data-theme=dark] .social-btn .mark.sms { background: #244b40 }
+body[data-theme=dark] .upi-qr { background: #171717 }
 @media (prefers-color-scheme: dark) {
 body[data-theme=auto] { --bg: #171c24; --white: #171717; --text: #dbdbdb; --muted: #adb5c0; --line: #1f2228; --link: #5887ec }
 body[data-theme=auto] code { background: #261d12; color: #eb7851; border: 1px dashed #5f4c39 }
@@ -966,6 +974,14 @@ body[data-theme=auto] :where(input)::placeholder { color: #a5aab4; -webkit-text-
 body[data-theme=auto] :where(textarea)::placeholder { color: #a5aab4; -webkit-text-fill-color: #a5aab4 }
 body[data-theme=auto] input:-webkit-autofill { -webkit-text-fill-color: #cad4e1; -webkit-box-shadow: 0 0 0 1000px #171717 inset; caret-color: #cad4e1 }
 body[data-theme=auto] :where(option) { color: #cad4e1; background-color: #171717 }
+body[data-theme=auto] .maint-table .maint-all td { background: #261d12 }
+body[data-theme=auto] .preview-banner { background: #56352a; color: #ffffff }
+body[data-theme=auto] .kpi-card { background: #171717 }
+body[data-theme=auto] .kpi-value { color: #cad4e1 }
+body[data-theme=auto] .kpi-value.kpi-new { color: #ec7e51 }
+body[data-theme=auto] .test-phone { background: #121925; border: 1px dashed #1e3a8a; color: #6080dc }
+body[data-theme=auto] .social-btn .mark.sms { background: #244b40 }
+body[data-theme=auto] .upi-qr { background: #171717 }
 }
 body[data-theme=dark] [style*="color:#dc2626"] { color: #e66666 !important; }
 body[data-theme=dark] [style*="background:#fff"] { background-color: #171717 !important; }

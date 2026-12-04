@@ -1065,7 +1065,7 @@ class TestQualityV10(unittest.TestCase):
         parts = {p["part"]: p for p in self.s.system_status()}
         self.assertIn("2 answered", parts["Servers"]["note"])
         self.assertIn("ams, sin", parts["Servers"]["note"])
-        self.assertEqual(parts["Release"]["note"], "Version 1.10")
+        self.assertRegex(parts["Release"]["note"], r"^Version \d+\.\d+$")          # the newest release (2.1 now)
         with self.s.db() as conn:
             conn.execute("UPDATE machine_beats SET last_seen = '2000-01-01 00:00:00' WHERE machine = 'm-two'")
         self.assertEqual([m["alive"] for m in self.s.machines()], [True, False])

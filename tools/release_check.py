@@ -1,5 +1,6 @@
 """
-tools/release_check.py - the checks that run before every release (version 1.9; version 1.10: CSP, passkeys, WebSocket).
+tools/release_check.py - the checks that run before every release (version 1.9; version 1.10: CSP, passkeys, WebSocket;
+version 2.1: the performance budget of tools/perf_budget.json).
 
     1. crawler:  signs in as 11 kinds of users (guest, customer, admin, seller, courier, conductor, support agent,
                  hub worker, finance worker, manager, worker in Rwanda), follows every link of every page (at most
@@ -12,11 +13,13 @@ tools/release_check.py - the checks that run before every release (version 1.9; 
 Run:   python tools/release_check.py                 (both parts)
        python tools/release_check.py --crawl-only    (no browser needed)
        python tools/release_check.py --pages=200     (a quicker crawl)
+       python tools/release_check.py --no-budget     (no performance budget; see tools/perf_budget.json)
 The exit code is 0 only when nothing was found, so the script can stop a deployment (CI).
 The database is a new temporary SQLite file with the demo data; nothing real is touched and no e-mail is sent.
 """
 
 import collections
+import json
 import logging
 import os
 import re
@@ -44,6 +47,33 @@ USERS = {"guest": None, "customer": ("demo@example.com", "Demo@1234"), "admin": 
 SKIP = re.compile(r"/logout|/lang/|/currency/|\.json|/delete|/export|download|backup|\.csv|\.xml$|\.ics|/admin/database/|"
                   r"mailto:|tel:|^#|javascript:|/push/|/sw\.js")
 LINK = re.compile(r'(?:href|src|action)="([^"#]+)')
+TIMING = re.compile(r'app;dur=([\d.]+), db;dur=([\d.]+);desc="(\d+) queries"')
+BUDGET = json.load(open(os.path.join(HERE, "perf_budget.json"), encoding="utf-8"))
+SPEED = collections.defaultdict(list)                   # version 2.1: path -> [(ms, queries)] from the Server-Timing header
+
+
+def budget_of(path):
+    """The budget of a page: the first rule whose prefix matches, else the default."""
+    for rule in BUDGET["pages"]:
+        if path == rule["path"] or (rule["path"].endswith("*") and path.startswith(rule["path"][:-1])):
+            return rule
+    return BUDGET["default"]
+
+
+def check_speed():
+    """Pages over their budget of database queries (exact, so it is the same on every computer) or of time (the
+    slowest answer of a page, with a lot of room because CI machines are slow and shared)."""
+    found = []
+    for path, rows in SPEED.items():
+        b = budget_of(path)
+        q, ms = max(r[1] for r in rows), max(r[0] for r in rows)
+        if q > b["queries"]:
+            found.append(f"budget {path}: {q} database queries (budget {b['queries']})")
+        if ms > b["ms"] * float(os.environ.get("YO_BUDGET_SLACK", "1")):
+            found.append(f"budget {path}: {ms:.0f} ms (budget {b['ms']} ms)")
+    worst = sorted(((max(r[1] for r in rows), p) for p, rows in SPEED.items()), reverse=True)[:5]
+    print("  most queries: " + ", ".join(f"{p} {q}" for q, p in worst))
+    return found
 
 
 def make_app():
@@ -77,6 +107,9 @@ def crawl(app):
                 problems[(user, url)] = f"crash {type(e).__name__}: {str(e)[:80]}"
                 continue
             total += 1
+            m = TIMING.search(r.headers.get("Server-Timing", ""))
+            if m and r.status_code == 200:
+                SPEED[url.split("?")[0]].append((float(m.group(1)), int(m.group(3))))
             if r.status_code >= 500 or r.status_code == 404:
                 problems[(user, url)] = r.status_code
             if r.status_code == 200 and r.mimetype == "text/html":
@@ -222,6 +255,8 @@ def main():
     app = make_app()
     print("1. crawler")
     problems = [f"{user} {what} {url}" for (user, url), what in crawl(app).items()]
+    if "--no-budget" not in ARGS:
+        problems += check_speed()
     for p in problems[:40]:
         print("   ", p)
     if "--crawl-only" not in ARGS:

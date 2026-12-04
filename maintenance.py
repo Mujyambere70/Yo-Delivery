@@ -50,6 +50,8 @@ DATA_TABLES = ["users", "addresses", "categories", "sellers", "products", "media
                "rate_blocks", "backup_checks"]
 from v10 import V10_TABLES                                 # noqa: E402 (version 1.10)
 DATA_TABLES += V10_TABLES
+from v2_1 import V21_TABLES                               # noqa: E402 (version 2.1)
+DATA_TABLES += V21_TABLES
 
 
 class MaintenanceMixin:
@@ -132,7 +134,7 @@ class MaintenanceMixin:
     # ===== backups =====
 
     def export_data(self):
-        data = {"app": "Yo Delivery", "version": 10, "created_at": now(), "tables": {}}
+        data = {"app": "Yo Delivery", "version": 11, "created_at": now(), "tables": {}}
         with self.db() as conn:
             for t in DATA_TABLES:
                 rows = conn.execute(f"SELECT * FROM {t}").fetchall()
@@ -169,7 +171,7 @@ class MaintenanceMixin:
                     conn.reset_sequence(t)
         self.refresh_categories()
         for fill in ("ensure_tax_rules", "ensure_chat_model",      # version 1.6: a backup of an older version
-                     "ensure_site_content", "ensure_holidays", "ensure_v10"):    # version 1.8: pages, banners, help articles, holidays
+                     "ensure_site_content", "ensure_holidays", "ensure_v10", "ensure_v21"):    # version 1.8: pages, banners, help articles, holidays
             if hasattr(self, fill):
                 getattr(self, fill)()
         return {t: len(tables.get(t, [])) for t in DATA_TABLES}

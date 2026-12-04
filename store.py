@@ -78,6 +78,7 @@ from webhooks import WEBHOOK_SCHEMA, WebhooksMixin
 from v8extra import EXTRA_V8_SCHEMA, V8ExtraMixin
 from v9 import V9_SCHEMA, V9Mixin                       # version 1.9
 from v10 import V10_COLUMNS, V10_SCHEMA, V10Mixin       # version 1.10
+from v2_1 import V21_COLUMNS, V21_SCHEMA, V21Mixin       # version 2.1
 from rewards import POINTS_REVIEW
 
 # Default shop settings (the admin can change them on the Settings page)
@@ -331,7 +332,7 @@ EXTRA_SCHEMA = (YOPAY_SCHEMA + COURIER_SCHEMA + BLOG_SCHEMA + REWARDS_SCHEMA + B
                 PRIVACY_SCHEMA +
                 # version 1.8
                 SITE_SCHEMA + HOLIDAY_SCHEMA + WEBHOOK_SCHEMA + EXTRA_V8_SCHEMA +
-                V9_SCHEMA + V10_SCHEMA)
+                V9_SCHEMA + V10_SCHEMA + V21_SCHEMA)
 MIGRATIONS = {
     "users": [("is_admin", "INTEGER NOT NULL DEFAULT 0"), ("blocked", "INTEGER NOT NULL DEFAULT 0"),
               ("country", "TEXT NOT NULL DEFAULT 'IN'"), ("lang", "TEXT NOT NULL DEFAULT 'en'"),
@@ -395,9 +396,11 @@ for _t, _cols in {
     MIGRATIONS.setdefault(_t, []).extend(_cols)
 for _t, _cols in V10_COLUMNS.items():                     # version 1.10
     MIGRATIONS.setdefault(_t, []).extend(_cols)
+for _t, _cols in V21_COLUMNS.items():                     # version 2.1
+    MIGRATIONS.setdefault(_t, []).extend(_cols)
 
 
-class Store(V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMixin, WebhooksMixin, V8ExtraMixin,
+class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMixin, WebhooksMixin, V8ExtraMixin,
             PeopleMixin, InvoiceMixin, ProvidersMixin, PartnersMixin, CourierPlusMixin, GtfsRtMixin, AnalyticsMixin,
             SupportMixin, PrivacyMixin,
             PaymentsMixin, NoticesMixin, SellersMixin, RecommendMixin, ReturnsMixin, MaintenanceMixin,
@@ -457,6 +460,7 @@ class Store(V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, E
         self.ensure_site_content()
         self.ensure_holidays()
         self.ensure_v10()
+        self.ensure_v21()
 
     def _replace_old_database(self):
         """If the file was made by an older version of Yo Delivery (different tables),

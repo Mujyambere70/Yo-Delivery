@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}New password with an SMS code{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+    <section class="panel auth-box">
+        <h1>New password with an SMS code</h1>
+        <p class="small">Forgot your password and cannot read your e-mail? We send a code to the mobile number of your account. With the right code you choose a new password, and every other device is signed out.</p>
+        {% include "_phone_code_form.html" %}
+        <p class="small"><a href="{{ url_for('forgot') }}">Get a link by e-mail instead</a></p>
+    </section>
+</div>
+{% endblock %}

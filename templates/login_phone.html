@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in with an SMS code{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+    <section class="panel auth-box">
+        <h1>Sign in with an SMS code</h1>
+        {% include "_phone_code_form.html" %}
+        <p class="small"><a href="{{ url_for('login') }}">Sign in with a password, a passkey or another account</a></p>
+    </section>
+</div>
+{% endblock %}

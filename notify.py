@@ -22,6 +22,8 @@ import json
 import os
 import smtplib
 import threading
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from email.message import EmailMessage
@@ -33,6 +35,7 @@ class Notifier:
         self.smtp_factory = smtp_factory or smtplib.SMTP
         self.http = http or urllib.request.urlopen
         self.background = background
+        self.retry_delays = (2, 10)          # version 2.1: a push or message that failed for a passing reason is tried again
 
     # ---------- configuration
     def email_provider(self):
@@ -104,21 +107,40 @@ class Notifier:
     def deliver(self, jobs, on_result):
         """jobs: list of (alert_id, channel, to, subject, text). on_result(alert_id, status) saves the outcome.
         For push, `to` is the subscription (endpoint, keys and the server's VAPID keys)."""
+        def send(channel, to, subject, text):
+            if channel == "email":
+                self.send_email(to, subject, text)
+            elif channel == "push":
+                self.send_push(to, subject, text)
+            else:
+                self.send_sms(to, text)
+
         def work():
             for alert_id, channel, to, subject, text in jobs:
-                try:
-                    if channel == "email":
-                        self.send_email(to, subject, text)
-                    elif channel == "push":
-                        self.send_push(to, subject, text)
-                    else:
-                        self.send_sms(to, text)
-                    on_result(alert_id, "Sent")
-                except Exception as e:                       # keep the reason, never crash
-                    on_result(alert_id, f"Failed: {str(e)[:120]}")
+                tries = 0
+                while True:
+                    try:
+                        send(channel, to, subject, text)
+                        on_result(alert_id, "Sent" if not tries else f"Sent (try {tries + 1})")
+                        break
+                    except Exception as e:                   # keep the reason, never crash
+                        if tries < len(self.retry_delays) and passing_error(e):
+                            time.sleep(self.retry_delays[tries])
+                            tries += 1
+                            continue
+                        on_result(alert_id, f"Failed: {str(e)[:120]}")
+                        break
         if not jobs:
             return
         if self.background:
             threading.Thread(target=work, daemon=True).start()
         else:
             work()
+
+
+def passing_error(e):
+    """True for a failure that may pass by itself: no network, a time-out, HTTP 429 or a 5xx error of the provider.
+    A 404 or 410 of a push service means the phone removed the subscription: that is never tried again."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError))

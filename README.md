@@ -1,8 +1,8 @@
-# Yo Delivery 1.10, the Yo super app for the whole world and the team that runs it: shop · courier · tickets · pay · rewards · chat · staff · payroll · invoices · help desk (Python + Flask)
+# Yo Delivery 2.1, the Yo super app for the whole world and the team that runs it: shop · courier · tickets · pay · rewards · chat · staff · payroll · invoices · help desk (Python + Flask)
 
 **Designed and developed by Jean Michel Mujyambere**: [github.com/Mujyambere70](https://github.com/Mujyambere70)
 
-**Version names / Номера версий:** the first ten releases are called 1.1 to 1.10 (1.1 was the first Python shop, this one is 1.10). The next release will be 2.1, then 2.2 up to 2.10, and so on. The Python files keep their short names (`v9.py` holds version 1.9, `v10.py` version 1.10). / Первые десять выпусков называются с 1.1 по 1.10; следующий будет 2.1.
+**Version names / Номера версий:** the first ten releases are called 1.1 to 1.10 (1.1 was the first Python shop, 1.10 the last one of the first series). **This release is 2.1**, the start of the second series; then come 2.2 up to 2.10, then 3.1, and so on. The Python files keep their short names (`v9.py` holds version 1.9, `v10.py` version 1.10, `v2_1.py` version 2.1). / Первые десять выпусков называются с 1.1 по 1.10; этот выпуск 2.1, дальше 2.2 … 2.10, потом 3.1.
 
 Yo Delivery started in 2023 as a university project, *"a delivery service for documents, groceries and
 packages in the Ambala Division, with real-time tracking, and orders routed automatically to delivery
@@ -25,6 +25,12 @@ chat over a WebSocket, a virus check of every uploaded file, help search by mean
 typo correction in every alphabet, saved cards with one-click pay, the expected arrival time on the maps, a courier app
 that works without network, working-time rules, holidays from an official calendar, a second person for page drafts,
 price and stock alerts, product questions, invitations, a Content-Security-Policy, gzip and a dark look.
+**Version 2.1 gets it ready for a real launch**: **selective maintenance mode** (switch off one part, such as card payments,
+or the whole site, with a message in every language, planned windows on the status page and paused background jobs),
+sign-in with an SMS code, feature flags, an audit trail that cannot be changed quietly, request tracing and `/metrics`,
+alerts for unusual numbers, a live KPI page, staff planned from the forecast, privacy choices, UPI links, payouts,
+queues for the tax documents of India and Russia, search that learns from misses, Rwanda holidays, a legal check of work
+rules, a check of the staff photo against the ID, a performance budget and a translation check in CI, and blue-green deploys.
 One account and one wallet for everything.
 
 **Live demo:** https://yo-delivery.fly.dev
@@ -37,6 +43,42 @@ One account and one wallet for everything.
 > картой работает в **тестовом режиме** (без реальных денег), ничего не доставляется, настоящие билеты не продаются.
 
 ---
+
+## What is new in version 2.1: ready for a real launch / Что нового в версии 2.1
+
+Version 2.1 closes the future scope and the limits of versions 1.9 and 1.10 and adds what a shop needs before real customers
+come. The rule for everything that is not ready: **it is built, tested and switched off on the live server** until its keys
+are set and somebody decides it may go live.
+
+| | English | Русский |
+|---|---|---|
+| **Maintenance mode** | *Admin → Maintenance mode* (`/admin/maintenance`): 18 parts of the site (placing orders, card payments, mobile money and UPI, Yo Pay, parcels, tickets, new accounts, SMS sign-in, help-desk files, e-mail replies, IRP, EDO, partner API and webhooks, GTFS-Realtime, payroll, payouts, demo couriers) and **the whole site** can each be *live* or *in maintenance*. A part in maintenance answers **503 with Retry-After** (JSON for `/api/`) and a page in the visitor's language; work already started may finish (a paid order, a ticket being paid, a refund); its **background jobs wait** and run after it is live again (no try is lost). **Planned windows** (at most 7 days) show on `/status` and switch the part off and on by themselves. Admins with *settings.manage* can still use a closed part and see a banner. Every switch is logged with who, when and why. **On the live server (Fly) every part that still works in test mode starts in maintenance**; to open it, write why it may go live. | Выборочный режим обслуживания: 18 частей сайта и весь сайт; 503 с Retry-After; незавершённые действия доходят до конца; фоновые задачи ждут; плановые окна на странице статуса; журнал. |
+| **Feature flags** | `/admin/flags`: a flag is on for a percent of users (the same user always gets the same answer), and can be limited to countries, offices or roles. Every server reads a change within 10 seconds. Flags of 2.1: SMS sign-in, live KPIs, learning search, offline photos, UPI links. | Флаги функций: процент пользователей, страны, офисы, роли. |
+| **Audit trail** | `/admin/audit`: money, access, content and partner events copied every minute into one **hash chain** (each row holds the SHA-256 of the row before), so a changed or deleted row breaks the chain and the page says where. CSV export. | Журнал аудита с цепочкой хешей; проверка и выгрузка CSV. |
+| **Observability** | Every answer has an **X-Request-ID** and a **Server-Timing** header (time, database time and number of queries); one JSON log line per request (no names, network cut to /24); **traces of slow requests** (`/admin/monitor/traces`); **`/metrics`** in Prometheus format (with `METRICS_TOKEN`); **alerts for unusual numbers** (z-score of failed sign-ins, failed payments, 5xx answers in 10-minute buckets) to the admins and to `ALERT_WEBHOOK_URL`. | Трассировка запросов, метрики Prometheus, оповещения об аномалиях. |
+| **KPI & staffing** | `/admin/kpi`: orders, money, parcels on time, seats sold, open questions, errors, refreshed every 15 s (from the read replica when `DATABASE_READ_URL` is set). `/admin/staff/staffing`: the hub forecast of the next 7 days next to the planned shifts, with the missing people per day. | Живая панель KPI; персонал по прогнозу. |
+| **Sign-in** | **Sign in with an SMS code** (`/login/phone`) and **a new password by SMS** (`/account/recover-phone`): 6 digits, kept only as an HMAC, 5 minutes, 5 tries, 5 codes in 15 minutes per number; demo and test numbers see the code on the page, real SMS go through Twilio. | Вход по коду из SMS и новый пароль по SMS. |
+| **Help desk** | E-mail replies through **Mailgun** (HMAC signature with timestamp) or **Postmark** (basic auth); help-desk files are deleted after their keeping time every night. | Ответы по почте через Mailgun / Postmark; удаление старых файлов. |
+| **Money & documents** | Live card money only with `YO_ALLOW_LIVE_MONEY=1` **and** the card part live; **UPI links** (`upi://pay` with a QR code); **payouts** to sellers through RazorpayX (each payout once); an **outbox for tax documents**: India e-invoices to the IRP through a GSP and Russian **UPD (format 5.03)** to an EDO operator, sent by the job queue, held while their part is in maintenance. | Живые деньги только с явным разрешением; UPI; выплаты; очередь документов IRP и ЭДО (УПД 5.03). |
+| **Search** | **Snowball stemmers** for English, Russian, French, Spanish, Arabic and Hindi, Chinese by pairs of characters; **sentence embeddings** from a service (`EMBEDDINGS_URL`) for help articles, the LSA model as fallback; **search learns from misses**: when a search with no result is followed by one that finds something, after 3 such hints the pair is suggested at `/admin/site/search-learning`. | Стеммеры для 6 языков, эмбеддинги, обучение на неудачных поисках. |
+| **People** | **Rwanda holidays** by rule (fixed days, Easter, an estimate of the two Eids that must be confirmed; a checked calendar wins); **legal check of work rules** (who checked, when, the source; lost when the numbers change); **staff photo vs ID photo** (the LBP face comparison of version 1.6 gives a score; a person decides). Live traffic for the arrival time with `TOMTOM_API_KEY`; **photos of the courier app kept offline** (IndexedDB) and sent later. | Праздники Руанды, юридическая проверка правил, сравнение фото с ID, пробки, фото без сети. |
+| **Privacy & data** | *Account → Privacy choices*: marketing, recommendations and visit counting, each change logged; no cart reminder without consent; `/admin/privacy/residency`: where the data of each country must be kept and whether this server does it. A nightly **copy to an analytics database** (`ANALYTICS_DATABASE_URL`). | Выбор приватности с журналом, отчёт о месте хранения данных, копия в аналитическую БД. |
+| **Release & scale** | GitHub Actions runs the 2.1 tests, **`tools/i18n_check.py`** (gaps `{0}`, brand names, glossary, Arabic left in English) and the crawler with a **performance budget** (`tools/perf_budget.json`: database queries per page are exact, time with room). Deploys are **blue-green** (new machines get traffic only after the health check); `fly.toml` has concurrency limits, so Fly starts another machine under load. Push messages and SMS that fail for a passing reason (time-out, 429, 5xx) are tried again twice; a removed phone subscription (404/410) is not. | Проверка переводов и бюджет производительности в CI; сине-зелёная выкладка; лимиты нагрузки; повтор push. |
+| **Checks (v2.1)** | 476 tests on SQLite and PostgreSQL (50 new); release check: 7,730 pages as 11 users and 30 browser checks, 0 errors; no page over its budget; 0 translation problems. | 476 тестов. |
+
+**Try version 2.1:** as `admin@example.com` open *Maintenance mode*, switch *Booking parcels* to maintenance, then book a parcel as
+`demo@example.com` (you get the maintenance page) and look at `/status`. Then *Feature flags*, *Audit trail → Check the chain*,
+*Live numbers*, *Slow requests*, *Learned search words*, *Tax documents out*, *Where data is kept*. As `demo@example.com`:
+*Account → Privacy choices*, and on `/login` *Sign in with an SMS code* with the demo number `98765 43210` (India; the code is shown on the page and no SMS is sent to a demo account).
+
+### Maintenance mode: how to use it / Режим обслуживания
+1. Sign in as an admin with the ability *settings.manage* and open `/admin/maintenance`.
+2. **Switch a part now:** choose *live* or *maintenance* and write the reason (it goes to the log). A part that still works in test
+   mode asks why it may go live (for example "Stripe live keys set, checked by …").
+3. **Plan a window:** a start, an end (at most 7 days later) and a message; it shows on `/status` at once and closes and opens the
+   part by itself. Cancel it on the same page.
+4. **The whole site:** the part *The whole site* closes everything except sign-in, the front page, the status page and static files.
+5. Every server reads the switches within 10 seconds; jobs of a closed part wait 5 minutes and try again without using a try.
 
 ## What is new in version 1.10: the limits of version 1.9, solved / Что нового в версии 1.10
 
@@ -297,11 +339,31 @@ found. `--crawl-only` works without a browser.
    each provider is `https://<your-site>/auth/<provider>/callback` (for example `https://yo-delivery.fly.dev/auth/google/callback`).
    **Virus check with ClamAV:** `CLAMAV_HOST` (+ `CLAMAV_PORT`, default 3310). Passkeys need no key.
    Several Gunicorn workers or machines are fine since version 1.6: background work goes through the job queue (since version 1.7 daily jobs are claimed once for all machines).
+   *Version 2.1 (all optional; a part without its keys stays in maintenance on the live server):* `METRICS_TOKEN` (for `/metrics`),
+   `ALERT_WEBHOOK_URL` (alerts to Slack or another chat), `DATABASE_READ_URL` (a read replica for the KPI page), `ANALYTICS_DATABASE_URL`
+   (the nightly analytics copy), `MAILGUN_SIGNING_KEY` or `POSTMARK_INBOUND_USER` + `POSTMARK_INBOUND_PASSWORD` (e-mail replies),
+   `UPI_VPA` + `UPI_PAYEE_NAME`, `RAZORPAYX_KEY_ID` + `RAZORPAYX_KEY_SECRET` + `RAZORPAYX_ACCOUNT` (payouts), `IRP_API_URL` + `IRP_API_KEY`
+   (e-invoices through a GSP), `EDO_API_URL` + `EDO_API_KEY` + `SELLER_INN` (UPD to an EDO operator), `EMBEDDINGS_URL` (+ `EMBEDDINGS_KEY`,
+   `EMBEDDINGS_MODEL`), `TOMTOM_API_KEY` (live traffic), `DB_REGION` (where the database is, for the residency report).
+   Switches that say a part was checked: `YO_ALLOW_LIVE_MONEY=1`, `MOBILE_MONEY_LIVE=1`, `YO_PAY_LIVE=1`, `PARTNERS_LIVE=1`,
+   `GTFS_RT_LIVE=1`, `PAYROLL_RULES_CHECKED=1`. `YO_REQUEST_LOG=0` turns the JSON request log off.
 5. The machine sleeps when nobody visits (`min_machines_running = 0`) and wakes up on the next visit.
+   **Version 2.1:** deploys are blue-green (`[deploy] strategy = "bluegreen"`); `[http_service.concurrency]` starts another machine
+   over 35 requests at a time. A second region: `fly scale count 2 --region ams,bom` (every machine uses the same Neon database;
+   background jobs are claimed once for all machines).
    `YO_FAST_TRACKING = "1"` in `fly.toml` keeps the demo speed; set `"0"` for real-time orders and couriers.
 
 Keys and passwords are **only** set with `fly secrets set`: never in the code or on GitHub.
 If a password or database URL was ever shown in a chat or a screenshot, reset it in Neon and set the new one.
+
+### Disaster recovery (version 2.1) / Восстановление после аварии
+| Goal | Target | How |
+|---|---|---|
+| **RPO** (data we may lose) | minutes with Neon's point-in-time restore; at most 24 hours with the nightly backup alone | Neon keeps the history of the database (the length depends on the plan); the shop also makes a backup every night and **restores it into an empty database to prove it works** (`/admin/backups#restore-test`). |
+| **RTO** (time to be back) | about 30 minutes | 1. Put the site in maintenance (*The whole site*) if it still runs. 2. In Neon, restore the branch to a time before the problem (or create a new branch from that time). 3. `fly secrets set DATABASE_URL="<the new connection string>"` (the machines restart). 4. Open `/status`, check *Release*, *Database* and *Backups*, then switch the site back to live. |
+| **Code** | minutes | GitHub keeps every version; `fly releases` and `fly deploy --image <an older image>` go back to the last good build. |
+| **Lost machine or region** | minutes | Fly starts a new machine from the same image; with two regions the other one keeps serving. |
+Practise it once a quarter on a Neon branch, never on the live database.
 
 ---
 
@@ -379,6 +441,8 @@ yo_delivery_py/
 ├── v8_views.py, demo_v8.py   Pages and demo content of version 1.8 (/menu, /work, /contact, /admin/site, /admin/kb …)
 ├── v9.py, v9_views.py, demo_v9.py   (v1.9) Translations, drafts, search with typos, swaps, onboarding, help-desk files and stars, buy again, seller insights and CSV, live maps, signature sandbox, status, limits, restore test
 ├── sso.py, passkeys.py, filescan.py   (v1.10) Sign-in with Google, Microsoft, Apple, Facebook, Yandex, GitHub; passkeys (WebAuthn, CBOR); file safety check (+ ClamAV)
+├── v2_1.py, v2_1_views.py, demo_v2_1.py   (v2.1) Maintenance mode, feature flags, audit chain, tracing and /metrics, anomalies, KPIs, staffing, SMS codes, Mailgun / Postmark, UPI, payouts, IRP / EDO outbox, embeddings, learning search, Rwanda holidays, legal check, photo vs ID, consents, residency
+├── stemmers.py       (v2.1) Snowball stemmers (English, Russian, French, Spanish, Arabic, Hindi) and Chinese pairs
 ├── v10.py, v10_views.py, demo_v10.py   (v1.10) Devices, search by meaning and synonyms, saved cards, arrival times, offline courier steps, working-time rules, job checklists, holiday import, worker photos, CSV updates, draft review, gallery, PostgreSQL restore test, servers, alerts, questions, invitations, CSP, gzip, dark look
 ├── data/geo/         places.tsv.gz, airports.tsv.gz, regions.tsv.gz, countries.json (+ tools/make_places.py, tools/add_russia.py)
 ├── data/models/      haarcascade_frontalface_default.xml (OpenCV face model, Intel licence)
@@ -395,12 +459,13 @@ yo_delivery_py/
 ├── tools/            collect_strings.py (missing translations), build_catalogs.py (+ tools/tr/*.tsv), a11y_check.py (axe + keyboard),
 │                     security_check.py (bandit, pip-audit), make_gtfs_rt.py, add_postcodes.py (postal directory),
 │                     release_check.py (v1.9: crawler of 11 users + browser click test before every release),
-│                     make_dark_css.py (v1.10: builds static/dark.css from the other CSS files)
+│                     make_dark_css.py (v1.10: builds static/dark.css from the other CSS files),
+│                     i18n_check.py + glossary.tsv (v2.1: translation check), perf_budget.json (v2.1: budget of the release check)
 ├── Dockerfile, fly.toml   Fly.io deployment with Gunicorn
-└── tests/            426 tests (SQLite and PostgreSQL)
+└── tests/            476 tests (SQLite and PostgreSQL)
 ```
 
-## Database (132 tables + the read-only places file)
+## Database (147 tables + the read-only places file)
 Version 1.2: users, addresses, products, categories, cart, wishlist, orders, order_items, order_events, reviews,
 coupons, settings, media, activity, sellers, payouts, views, notifications, push_subscriptions, password_resets,
 payments, returns, fx_rates, backups.
@@ -434,32 +499,35 @@ project (fictional "Sample Highland Coaches").
 **Version 1.10:** `user_identities`, `passkeys`, `user_sessions`, `saved_cards`, `search_synonyms`, `work_rules`, `staff_photos`,
 `file_scans`, `courier_offline`, `draft_reviews`, `machine_beats`, `product_watches`, `cart_touch`, `product_questions`,
 `referral_codes`, `referral_uses` (+ new column `users.password_set`).
+**Version 2.1:** `maintenance_state`, `maintenance_windows`, `feature_flags`, `audit_events`, `phone_codes`, `sms_outbox`, `traces`,
+`anomalies`, `search_learn`, `embeddings`, `consents`, `consent_log`, `doc_outbox`, `staff_photo_checks`, `payout_sends`
+(+ new columns: legal check of `work_rules`, `sellers.fund_account_id`).
 
 **Try version 1.8:** sign in as `neha.gill@example.com` (Staff@2026): you land on *My work*; press the orange button, open ☰ and
 search "claim". Sign in as `admin@example.com`: *Site content* (change the phone number, edit the About page), *Help articles*,
 *Public holidays*, *Offices → Clock-in code screen*, *Courier partners → Webhooks*.
 
 ## Limitations / Ограничения
-- **Sign-in:** a provider button works only after the shop owner registers the app at that provider and sets its keys; Apple needs a paid Apple developer account; an account made with a provider needs a mobile number once (for couriers).
-- **Passkeys:** the device's attestation is not checked (like most shops); a passkey is bound to the site name, so a new domain needs new passkeys.
-- **Help desk:** the WebSocket keeps one server thread per open chat (at most 6 per server, then the 5-second check); e-mail replies of customers still need an e-mail provider that forwards them to `/api/inbound-email`.
-- **File safety:** without a ClamAV server the built-in check knows types, programs, scripts and the EICAR test file, not real virus signatures.
-- **Search:** the meaning model is small (LSA over the help articles, built in memory); the words of the same meaning are typed by the staff; the stemmer knows English and Russian endings only.
-- **Money stays in test mode on purpose:** saved cards work with the test gateway and Stripe test mode; the e-invoice is still not registered at India's IRP and there is no Russian EDO operator.
-- **Maps & couriers:** the arrival time uses the road line and the learned speed of the town (no live traffic); the courier app is a web app (PWA) that keeps photos only when there is network; no real courier partner and no real GTFS-Realtime feed are connected.
-- **People:** the working-time rules are examples and must be checked by a labour lawyer of each country; the holiday service covers about 120 countries (not Rwanda); the worker photo is not compared with the ID photo.
-- **Quality:** the restore test on PostgreSQL makes a temporary schema in the same database; the CI release check runs the crawler only (the browser part runs on the developer's computer); analytics use the shop database.
-- **Scale & law:** one free machine; not tested by real workers, accountants or screen-reader users; Russian users' data is not kept in Russia; no outside security audit.
+- **Built but switched off:** live card money, mobile money, payouts, IRP, EDO, real SMS, partner webhooks, GTFS-Realtime and payroll
+  runs need real accounts and contracts with the providers; until their keys are set they stay in maintenance on the live server.
+  The IRP and EDO adapters follow the published formats but were tested only against fake servers.
+- **Demo on the live server:** because of the rule above, the demo couriers, card payments and Yo Pay of the live demo are in
+  maintenance after the deploy of 2.1 until an admin switches them on at `/admin/maintenance` (with a reason).
+- **Search:** the embeddings need an outside service; without it the small LSA model is used. Learned words wait for a person.
+- **People:** the Eid dates of Rwanda are an estimate and must be confirmed each year; the face check is a simple LBP comparison of
+  two photos (OpenCV finds the face), not a real face recognition, so a person always decides; the work rules are legal only after a lawyer checks them.
+- **Scale:** one Neon database for every region (a read replica only helps the KPI page); the per-process caches (flags, switches)
+  are up to 10 seconds old; the time budget in CI is loose because shared machines are slow.
+- **Law & people:** Russian users' data is still not kept in Russia (the residency page shows it); no outside security audit and no
+  tests with screen-reader users yet; translations still need native speakers.
 - The list of Russian settlements is licensed CC BY-NC-SA 4.0 (non-commercial use only).
-- Translations were prepared by the developer and should be checked by native speakers; the admin panel stays in English on purpose.
 
-## Future scope (version 2.1, the start of the second series)
-- Real keys for Google and Microsoft sign-in on the live site, and sign-in with a phone number and a one-time SMS code.
-- A ClamAV service next to the shop; e-mail replies of customers through the e-mail provider.
-- Registration of e-invoices in the IRP sandbox and a Russian EDO operator; a certified payment provider beyond test mode.
-- The first real courier partner and a real GTFS-Realtime feed; live traffic for the arrival time; a native courier app with photos offline.
-- A bigger meaning model for search (sentence embeddings) and stemmers for more languages.
-- A separate analytics database, a database in Russia for Russian users, tests with screen-reader users and an outside security audit.
+## Future scope (version 2.2)
+- Sign contracts with one payment provider, one SMS provider and one courier partner and switch their parts live.
+- Register in the IRP sandbox and with one EDO operator, then send real test documents.
+- A second database in Russia for Russian users, with the shop choosing the database by the user's country.
+- An outside security audit and tests with screen-reader users; native speakers for the Kinyarwanda, Arabic and Chinese texts.
+- A Grafana board on `/metrics`, and the time budget measured on a fixed machine.
 
 The Kinyarwanda translation was prepared by the developer and should be reviewed by a native speaker
 before real use.

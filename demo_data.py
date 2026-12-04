@@ -20,6 +20,7 @@ import demo_v7
 import demo_v8
 import demo_v9
 import demo_v10
+import demo_v2_1
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_MOBILE = "9876543210"
@@ -87,6 +88,7 @@ def seed(store):
         demo_v8.ensure_v8(store)            # and site content, news, webhooks and live data (version 1.8) once
         demo_v9.ensure_v9(store)            # and translations, searches, swaps, stars and limits (version 1.9) once
         demo_v10.ensure_v10(store)          # and devices, cards, questions, photos and file checks (version 1.10) once
+        demo_v2_1.ensure_v2_1(store)        # and privacy choices, learned words, audit trail, documents (version 2.1) once
         return
     store.load_catalog()
     rng = random.Random(11)
@@ -255,3 +257,4 @@ def seed(store):
     demo_v8.ensure_v8(store)            # version 1.8: site content, news, webhooks, speed profile, live data
     demo_v9.ensure_v9(store)            # version 1.9: translations, drafts, searches, swaps, stars, limits
     demo_v10.ensure_v10(store)          # version 1.10: devices, saved card, questions, worker photos, file checks
+    demo_v2_1.ensure_v2_1(store)        # version 2.1: privacy choices, learned words, audit trail, documents

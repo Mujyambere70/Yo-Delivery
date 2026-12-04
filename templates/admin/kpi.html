@@ -1,0 +1,13 @@
+{% extends "admin/layout.html" %}
+{% block title %}Live numbers<script src="{{ url_for('static', filename='v2_1.js') }}"></script>
+{% endblock %}
+{% block heading %}Live numbers<script src="{{ url_for('static', filename='v2_1.js') }}"></script>
+{% endblock %}
+{% block content %}
+<p class="small muted">You see the numbers that your work allows. {% if live %}<span>They refresh every 15 seconds.</span>{% endif %} <span>Last update:</span> <span id="kpiAt" translate="no">{{ k.at }}</span></p>
+<div class="kpi-grid" id="kpiGrid"{% if live %} data-live="{{ url_for('admin_kpi_json') }}"{% endif %}>
+    {% for c in k.cards %}<div class="kpi-card"><span class="kpi-name">{{ c.name }}</span><b class="kpi-value" translate="no" data-kpi="{{ c.name }}">{{ c.text }}</b></div>
+    {% else %}<p class="muted">Your work has no numbers here yet.</p>{% endfor %}
+</div>
+<script src="{{ url_for('static', filename='v2_1.js') }}"></script>
+{% endblock %}

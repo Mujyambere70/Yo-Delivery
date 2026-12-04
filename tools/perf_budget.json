@@ -1,0 +1,64 @@
+{
+  "about": "Version 2.1: the release check fails when a page needs more database queries or more time than here. Queries are exact; time is the slowest answer of the page in the crawl (YO_BUDGET_SLACK multiplies it on slow machines). The numbers are the counts of version 2.1 plus about 25 %, so a change that makes a page much heavier stops the deploy.",
+  "default": {
+    "queries": 150,
+    "ms": 3000
+  },
+  "pages": [
+    {
+      "path": "/",
+      "queries": 120,
+      "ms": 1500
+    },
+    {
+      "path": "/search",
+      "queries": 80,
+      "ms": 2000
+    },
+    {
+      "path": "/find",
+      "queries": 80,
+      "ms": 2000
+    },
+    {
+      "path": "/p/*",
+      "queries": 80,
+      "ms": 1500
+    },
+    {
+      "path": "/cart",
+      "queries": 60,
+      "ms": 1500
+    },
+    {
+      "path": "/tickets/search",
+      "queries": 500,
+      "ms": 3000
+    },
+    {
+      "path": "/blog/*",
+      "queries": 220,
+      "ms": 3000
+    },
+    {
+      "path": "/staff*",
+      "queries": 200,
+      "ms": 3000
+    },
+    {
+      "path": "/admin/database*",
+      "queries": 430,
+      "ms": 6000
+    },
+    {
+      "path": "/admin*",
+      "queries": 200,
+      "ms": 5000
+    },
+    {
+      "path": "/status",
+      "queries": 80,
+      "ms": 3000
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{% extends "admin/layout.html" %}
+{% block title %}Feature flags{% endblock %}
+{% block heading %}Feature flags{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_maintenance') }}">&#8592; Maintenance mode</a></p>
+<section class="panel">
+    <p class="small">A flag turns a new part on for some people first: a percentage of the customers (the same person always stays in or out), some countries (IN, RU, RW ...), some offices (their numbers) or some roles. Off is an emergency stop for that part.</p>
+    <div class="table-scroll"><table class="at"><thead><tr><th>Flag</th><th>On</th><th>Percent</th><th>Countries</th><th>Offices</th><th>Roles</th><th></th></tr></thead><tbody>
+    {% for key, f in flags.items() %}<tr><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="key" value="{{ key }}">
+        <td><b translate="no">{{ key }}</b><br><small class="muted">{{ f.note }}</small></td>
+        <td><select name="enabled" aria-label="On"><option value="1"{% if f.enabled %} selected{% endif %}>On</option><option value="0"{% if not f.enabled %} selected{% endif %}>Off</option></select></td>
+        <td><input type="number" name="percent" min="0" max="100" value="{{ f.percent }}" class="num-sm" aria-label="Percent"></td>
+        <td><input type="text" name="countries" value="{{ f.countries }}" placeholder="all" class="num-sm" aria-label="Countries"></td>
+        <td><input type="text" name="offices" value="{{ f.offices }}" placeholder="all" class="num-sm" aria-label="Offices"></td>
+        <td><input type="text" name="roles" value="{{ f.roles }}" placeholder="all" class="num-sm" aria-label="Roles"></td>
+        <td><input type="hidden" name="note" value="{{ f.note }}"><button class="btn btn-sm">Save</button></td></form></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block title %}Staff for the forecast{% endblock %}
+{% block heading %}Staff for the forecast{% endblock %}
+{% block content %}
+<section class="panel">
+    <form method="get" class="v6-filters"><label>Hub <select name="office">{% for o in offices %}<option value="{{ o.id }}"{% if o.id == office_id %} selected{% endif %}>{{ o.name }}</option>{% endfor %}</select></label><button class="btn btn-sm">Show</button></form>
+    <p class="small">The forecast of parcels (version 1.7, with holidays since 1.8) says how many workers each day needs. Next to it: the shifts already planned on the rota. A gap means: plan more shifts or move a worker.</p>
+    <div class="table-scroll"><table class="at"><thead><tr><th>Day</th><th>Parcels</th><th>Workers needed</th><th>Shifts planned</th><th>Gap</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td translate="no">{{ r.day }}{% if r.holiday %} <small class="muted">{{ r.holiday }}</small>{% endif %}</td><td translate="no">{{ r.parcels }}</td><td translate="no">{{ r.need }}</td><td translate="no">{{ r.planned }}</td>
+        <td>{% if r.gap %}<span class="status-pill warn">{{ r.gap }}</span>{% else %}<span class="status-pill ok">OK</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No forecast for this hub yet.</td></tr>{% endfor %}</tbody></table></div>
+    <p class="small"><a href="{{ url_for('admin_rota') }}">Plan shifts on the rota</a></p>
+</section>
+{% endblock %}

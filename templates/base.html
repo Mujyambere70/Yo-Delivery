@@ -24,6 +24,7 @@
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" data-theme="{{ theme() or 'auto' }}">
+{% if g.maintenance_preview %}<div class="preview-banner" role="status">&#128679; <span>Maintenance:</span> {{ g.maintenance_preview.name }}. <span>Visitors see the maintenance message; you see this page because you are an administrator.</span></div>{% endif %}
 <a class="skip-link" href="#main">Skip to the content</a>
 
 {% if SETTINGS.announcement %}<div class="announce">&#128227; {{ SETTINGS.announcement }}</div>{% endif %}

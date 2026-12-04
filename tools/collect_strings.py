@@ -244,6 +244,21 @@ courier.get(f"/driver/job/{numbers[0]}")
 seller.get("/seller/questions")
 seller.get("/seller/import")
 
+# version 2.1: SMS sign-in and a new password by SMS, privacy choices, UPI, the maintenance message, the status page
+for url in ["/login", "/login/phone", "/account/recover-phone", "/forgot", "/status"]:
+    guest.get(url)
+for url in ["/account/privacy"] + [f"/orders/{o}" for o in orders[:1]]:
+    ravi.get(url)
+guest.post("/login/phone", data={"csrf_token": __import__("support").token(guest, "/login/phone"), "step": "send",
+                                 "country": "IN", "mobile": "9000000002"})
+guest.get("/login/phone")
+store.set_module(None, "courier_booking", "maintenance", "")
+ravi.post("/courier/book", data={"csrf_token": __import__("support").token(ravi, "/account")})
+store.set_module(None, "courier_booking", "live", "")
+store.set_module(None, "all", "maintenance", "")
+guest.get("/cart")
+store.set_module(None, "all", "live", "")
+
 # messages written in the Python code of the new modules
 pattern = re.compile(r'(?:ShopError|WrongCode|flash|notify\([^,]+,[^,]+,)\(?\s*(f?)"((?:[^"\\]|\\.)+)"')
 files = ["courier.py", "courier_views.py", "yopay.py", "pay_views.py", "rewards.py", "rewards_views.py", "blog.py",
@@ -254,7 +269,7 @@ files = ["courier.py", "courier_views.py", "yopay.py", "pay_views.py", "rewards.
          "people.py", "invoices.py", "providers.py", "partners.py", "courierplus.py", "gtfsrt.py", "helpdesk.py",
          "v7_views.py", "v7b_views.py", "routeplan.py",
          "services.py", "sitecontent.py", "holidays.py", "einvoice.py", "webhooks.py", "v8extra.py", "v8_views.py",
-         "v9.py", "v9_views.py", "v10.py", "v10_views.py", "sso.py", "passkeys.py", "filescan.py"]
+         "v9.py", "v9_views.py", "v10.py", "v10_views.py", "sso.py", "passkeys.py", "filescan.py", "v2_1.py", "v2_1_views.py"]
 for name in files if ONLY_V3 else [f for f in os.listdir(ROOT) if f.endswith(".py")]:
     src = open(os.path.join(ROOT, name), encoding="utf-8").read()
     for f, text in pattern.findall(src):
@@ -318,6 +333,12 @@ for v in [x[1] for x in V9.ONBOARDING] + ["Asked", "Accepted", "Approved", "Reje
 import v10 as V10  # noqa: E402
 for v in [t for items in V10.ROLE_ONBOARDING.values() for _, t in items] + ["Job", "Password", "Passkey", "Servers",
                                                                           "Price drop: {0}", "Back in stock: {0}"]:
+    record(v)
+import v2_1 as V21  # noqa: E402
+for v in [m[0] for m in V21.MODULES.values()] + [p[0] for p in V21.PURPOSES.values()] + \
+        ["The whole site", "Maintenance", "Every part works", "We expect it back at {0}.",
+         "{0} cannot be used right now because of maintenance. Please try again later.",
+         "The site is closed for a short maintenance. Please come back soon."]:
     record(v)
 import geo  # noqa: E402
 for v in list(TK.WORLD_CLASS_NAMES.values()) + list(geo.KIND_NAMES.values()) + [TK.WAITLISTED, "Nearby region",

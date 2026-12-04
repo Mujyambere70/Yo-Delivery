@@ -7,6 +7,10 @@ primary_region = "ams"
 
 [env]
   YO_FAST_TRACKING = "1"          # demo speed: orders and demo couriers move in minutes (set "0" for real time)
+  YO_ENV = "production"           # version 2.1: parts in test mode start in maintenance (see /admin/maintenance)
+
+[deploy]
+  strategy = "bluegreen"          # version 2.1: new machines get traffic only after their health check passes
 
 [http_service]
   internal_port = 8080
@@ -14,6 +18,12 @@ primary_region = "ams"
   auto_stop_machines = "stop"     # the machine sleeps when nobody visits
   auto_start_machines = true      # and wakes up on the next visit
   min_machines_running = 0        # saves your free machine limit
+  # version 2.1: scaling. A machine takes at most 50 requests at the same time; over 35 Fly starts the next
+  # machine (more regions: fly scale count 2 --region ams,bom). Every machine shares the same Neon database.
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 35
+    hard_limit = 50
 
   [[http_service.checks]]
     grace_period = "120s"         # the first start fills an empty database

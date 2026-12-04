@@ -1,0 +1,47 @@
+{% extends "admin/layout.html" %}
+{% block title %}Maintenance{% endblock %}
+{% block heading %}Maintenance mode{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_flags') }}">Feature flags</a> &middot; <a href="{{ url_for('status_page') }}">Status page</a> &middot; <a href="{{ url_for('admin_audit', category='switch') }}">Log of switches</a></p>
+<section class="panel">
+    <p class="small">Switch off any part of the system without stopping the rest. People see a message in their own language; work that already started (a paid order, a held seat, a parcel on the way) can still finish or be cancelled; the background jobs of the part wait; the status page shows it. You, as administrator, can still open a part in maintenance to test it.</p>
+    <p class="small">{% if production %}<span class="status-pill warn">Live server</span> <span>Parts that still work in test mode started switched off. Switch each one on only after its keys, a legal check and a full test.</span>{% else %}<span class="status-pill ok">Test server</span> <span>Every part starts switched on here.</span>{% endif %}
+        <span>Card payments:</span> <b>{{ 'LIVE money' if money_mode == 'live' else 'test mode' }}</b></p>
+</section>
+<section class="panel">
+    <h2>Parts of the system</h2>
+    <div class="table-scroll"><table class="at maint-table"><thead><tr><th>Part</th><th>State</th><th>Why / since</th><th>Change</th></tr></thead><tbody>
+    {% for m in modules %}<tr{% if m.key == 'all' %} class="maint-all"{% endif %}>
+        <td><b>{{ m.name }}</b>{% if m.test %} <span class="status-pill warn">test mode</span>{% endif %}<br><small class="muted" translate="no">{{ m.key }}</small></td>
+        <td>{% if m.mode == 'maintenance' %}<span class="status-pill bad">Maintenance</span>{% if m.window and not m.manual %}<br><small>planned, until <span translate="no">{{ m.window.ends_at[:16] }}</span></small>{% endif %}{% else %}<span class="status-pill ok">Live</span>{% endif %}
+            {% for w in m.planned %}<br><small class="muted">planned <span translate="no">{{ w.starts_at[:16] }}</span></small>{% endfor %}</td>
+        <td class="small">{{ m.reason or '-' }}{% if m.since %}<br><span class="muted" translate="no">{{ m.since[:16] }}</span>{% endif %}</td>
+        <td><form method="post" class="maint-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="module" value="{{ m.key }}">
+            {% if m.manual %}<input type="hidden" name="mode" value="live"><input type="text" name="reason" placeholder="Why it can go live" aria-label="Why it can go live"><button class="btn btn-sm">Switch on</button>
+            {% else %}<input type="hidden" name="mode" value="maintenance"><input type="text" name="reason" placeholder="Why" aria-label="Why"><button class="btn btn-sm btn-outline">Maintenance</button>{% endif %}
+            <details><summary class="small">Message in each language</summary>{% for code, name in langs.items() %}<label class="small">{{ name }} <input type="text" name="msg_{{ code }}" value="{{ m.messages.get(code, '') }}"></label>{% endfor %}</details>
+        </form></td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+<div class="v7-grid">
+<section class="panel" id="windows">
+    <h2>Plan a maintenance window</h2>
+    <form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="window">
+        <label>Part <select name="module">{% for m in modules %}<option value="{{ m.key }}">{{ m.name }}</option>{% endfor %}</select></label>
+        <label>From <input type="datetime-local" name="starts" required></label>
+        <label>To <input type="datetime-local" name="ends" required></label>
+        <label>Note <input type="text" name="note" placeholder="Database upgrade"></label>
+        <details><summary class="small">Message in each language</summary>{% for code, name in langs.items() %}<label class="small">{{ name }} <input type="text" name="msg_{{ code }}"></label>{% endfor %}</details>
+        <button class="btn">Plan it</button>
+    </form>
+    <p class="small muted">A window starts and ends by itself. The status page shows it 7 days before.</p>
+</section>
+<section class="panel">
+    <h2>Planned windows</h2>
+    <table class="at"><thead><tr><th>Part</th><th>From</th><th>To</th><th></th></tr></thead><tbody>
+    {% for w in windows %}<tr><td>{{ w.name }}{% if w.active %} <span class="status-pill bad">now</span>{% endif %}<br><small class="muted">{{ w.note }}</small></td><td translate="no">{{ w.starts_at[:16] }}</td><td translate="no">{{ w.ends_at[:16] }}</td>
+        <td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="cancel"><input type="hidden" name="window_id" value="{{ w.id }}"><button class="btn btn-sm btn-outline">Cancel</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Nothing planned.</td></tr>{% endfor %}</tbody></table>
+</section>
+</div>
+{% endblock %}

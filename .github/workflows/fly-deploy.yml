@@ -9,6 +9,7 @@ on:
 jobs:
   check:
     # version 1.10: the release check runs first; a broken page or a JavaScript error stops the deploy
+    # version 2.1: also the tests of 2.1, the translation check and the performance budget (tools/perf_budget.json)
     name: Release check
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -22,7 +23,14 @@ jobs:
       - run: python -m unittest discover -s tests -p "test_v10.py"
         env:
           YO_ROUTING: "0"
+      - run: python -m unittest discover -s tests -p "test_v2_1.py"
+        env:
+          YO_ROUTING: "0"
+      - run: python tools/i18n_check.py
       - run: python tools/release_check.py --crawl-only --pages=300
+        env:
+          YO_REQUEST_LOG: "0"
+          YO_BUDGET_SLACK: "3"     # shared CI machines are slower; the query counts stay exact
   deploy:
     name: Deploy app
     needs: check
@@ -31,6 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+      # version 2.1: blue-green - new machines start next to the old ones, take traffic only after their
+      # health check passes, and the old ones stop after that (no downtime; a bad build never gets traffic)
+      - run: flyctl deploy --remote-only --strategy bluegreen
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

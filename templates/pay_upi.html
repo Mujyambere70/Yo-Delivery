@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Pay with UPI{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+    <section class="panel upi-box">
+        <h1>Pay with UPI</h1>
+        <p>Order <b translate="no">{{ number }}</b>: <b translate="no">{{ r.amount|inr }}</b></p>
+        <p class="small">On a phone, press the button: your UPI app (Google Pay, PhonePe, Paytm, BHIM ...) opens with the amount filled in. On a computer, scan the code with the UPI app.</p>
+        <p><a class="btn" href="{{ r.link }}">Open my UPI app</a></p>
+        <div id="upiQr" class="upi-qr" data-text="{{ r.link }}" aria-label="UPI QR code"></div>
+        <p class="small muted">Reference <b translate="no">{{ r.ref }}</b>. The order is marked as paid when the money reaches our bank account (usually within minutes).</p>
+        <p class="small"><a href="{{ url_for('order', number=number) }}">Back to the order</a></p>
+    </section>
+</div>
+<script src="{{ url_for('static', filename='vendor/qrcode.js') }}"></script>
+<script>(function () { var el = document.getElementById("upiQr"); try { var q = qrcode(0, "M"); q.addData(el.getAttribute("data-text")); q.make(); el.innerHTML = q.createSvgTag(4, 8); } catch (e) {} })();</script>
+{% endblock %}

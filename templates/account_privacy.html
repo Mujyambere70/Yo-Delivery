@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Privacy choices{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap acc">
+    {% include "_account_nav.html" %}
+    <div>
+        <h1>Privacy choices</h1>
+        <section class="panel">
+            <p class="small">Choose what we may do with your data beyond your orders, parcels and tickets. You can change it at any time; every change is written down with its date. Messages that you need (an order, a code, a parcel) are always sent.</p>
+            <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% for r in rows %}<div class="consent-row">
+                <label><input type="checkbox" name="{{ r.purpose }}" value="1"{% if r.granted %} checked{% endif %}> <b>{{ r.text }}</b></label>
+                <small class="muted">{% if r.asked %}<span>Your choice of</span> <span translate="no">{{ r.at[:10] }}</span>{% else %}<span>Not chosen yet: on, until you switch it off.</span>{% endif %}</small>
+            </div>{% endfor %}
+            <button class="btn">Save my choices</button></form>
+            <p class="small"><a href="{{ url_for('my_data') }}">My data: download it or delete the account</a></p>
+        </section>
+    </div>
+</div>
+{% endblock %}

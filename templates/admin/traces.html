@@ -1,0 +1,26 @@
+{% extends "admin/layout.html" %}
+{% block title %}Slow requests{% endblock %}
+{% block heading %}Slow requests and unusual numbers{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_monitor') }}">&#8592; Monitoring</a> &middot; {% if metrics_on %}<span class="status-pill ok">/metrics on</span>{% else %}<span class="status-pill warn">/metrics off</span> <span>Set METRICS_TOKEN to let Prometheus or Grafana read the numbers.</span>{% endif %}</p>
+<div class="v7-grid">
+<section class="panel">
+    <h2>Unusual numbers</h2>
+    <p class="small muted">Every 10 minutes the server errors, the slowest average time, failed payments, failed webhooks and failed sign-ins are compared with the day before. A big jump (z-score 3 or more) opens an alert.</p>
+    <table class="at"><thead><tr><th>When</th><th>What</th><th>Value</th><th>Usually</th></tr></thead><tbody>
+    {% for a in anomalies %}<tr><td translate="no">{{ a.at[:16] }}</td><td>{{ a.metric.replace('_', ' ') }}</td><td translate="no">{{ a.value|round(1) }}</td><td translate="no">{{ a.expected }} (z {{ a.z }})</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Nothing unusual.</td></tr>{% endfor %}</tbody></table>
+</section>
+<section class="panel">
+    <h2>How it works</h2>
+    <p class="small">Every answer has an <span translate="no">X-Request-ID</span> and a <span translate="no">Server-Timing</span> header with its time and the number of database queries. A request that takes 500 ms or more, makes 60 or more queries or fails is kept below with its slowest queries for 3 days. Each request also writes one line of JSON to the server log.</p>
+</section>
+</div>
+<section class="panel">
+    <h2>Kept requests</h2>
+    <div class="table-scroll"><table class="at"><thead><tr><th>When</th><th>Request</th><th>Status</th><th>Time</th><th>Queries</th><th>Slowest queries</th></tr></thead><tbody>
+    {% for t in traces %}<tr><td translate="no" class="nowrap">{{ t.at[5:16] }}<br><small class="muted">{{ t.request_id }}</small></td><td translate="no">{{ t.method }} {{ t.path[:60] }}</td><td translate="no">{{ t.status }}</td><td translate="no">{{ t.ms|round|int }} ms<br><small class="muted">db {{ t.db_ms|round|int }} ms</small></td><td translate="no">{{ t.queries }}</td>
+        <td translate="no" class="small">{% for s in t.spans[:3] %}<div class="trace-span"><b>{{ s[1] }} ms</b> {{ s[0][:70] }}</div>{% endfor %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No slow request yet.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

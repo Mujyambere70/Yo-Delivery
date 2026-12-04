@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block heading %}Audit trail{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="small">Every movement of money, change of access, saved page, partner event and switch is written here once, in order. Each row carries the hash of the row before it, so a changed or deleted row breaks the chain and the check below shows where.</p>
+    <form method="get" class="v6-filters">
+        <select name="category" aria-label="Kind"><option value="">All kinds</option>{% for c in ['money', 'access', 'content', 'partner', 'switch'] %}<option value="{{ c }}"{% if f.category == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+        <input type="text" name="q" value="{{ f.q }}" placeholder="Order, user, page ..." aria-label="Search">
+        <input type="date" name="since" value="{{ f.since }}" aria-label="From"> <input type="date" name="until" value="{{ f.until }}" aria-label="To">
+        <button class="btn btn-sm">Show</button>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('admin_audit_csv', **f) }}">Download CSV</a>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('admin_audit', verify=1, **f) }}">Check the chain</a>
+    </form>
+    {% if check %}<p>{% if check.ok %}<span class="status-pill ok">Chain OK</span> <span>{{ check.rows }} rows checked.</span>{% else %}<span class="status-pill bad">Chain broken</span> <span>at row</span> <b translate="no">{{ check.broken_at }}</b>.{% endif %}</p>{% endif %}
+</section>
+<section class="panel">
+    <div class="table-scroll"><table class="at"><thead><tr><th>#</th><th>When</th><th>Kind</th><th>What</th><th>About</th><th>Details</th><th class="hide-sm">Hash</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td translate="no">{{ r.id }}</td><td translate="no" class="nowrap">{{ r.at[:16] }}</td><td>{{ r.category }}</td><td>{{ r.action }}</td><td translate="no">{{ r.subject }}</td><td translate="no" class="small">{{ r.details[:120] }}</td><td translate="no" class="small muted hide-sm">{{ r.hash[:12] }}</td></tr>
+    {% else %}<tr><td colspan="7" class="muted">Nothing yet.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

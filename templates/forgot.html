@@ -9,7 +9,7 @@
         <label for="femail">Email</label><input type="email" id="femail" name="email" required autofocus>
         <button class="btn btn-orange btn-block">Send me the link</button>
         {% if not email_ready %}<p class="small muted">Note: this demo shop has no email service switched on yet, so no email can be sent. Ask the shop's support to set a new password for you.</p>{% endif %}
-        <p class="small"><a href="{{ url_for('login') }}">Back to sign in</a></p>
+        <p class="small"><a href="{{ url_for('phone_recover') }}">Get a code by SMS instead</a> &middot; <a href="{{ url_for('login') }}">Back to sign in</a></p>
     </form>
 </div>
 {% endblock %}

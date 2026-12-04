@@ -4,14 +4,19 @@
 {% block content %}
 <p class="small"><a href="{{ url_for('admin_rota') }}">&#8592; Shifts &amp; attendance</a> &middot; <a href="{{ url_for('admin_swaps') }}">Shift swaps</a> &middot; <a href="{{ url_for('admin_holidays') }}">Public holidays</a></p>
 <section class="panel">
-    <p class="small">Every planned shift and every approved swap is checked with the rule of the country of the office: the longest shift of a day, the hours of a week (Monday to Sunday) and the rest between two shifts. <span class="status-pill warn">examples</span> <span>The numbers are examples - check them with a labour lawyer of each country.</span></p>
-    <table class="at rule-table"><thead><tr><th>Country</th><th>Hours a day</th><th>Hours a week</th><th>Rest between shifts (h)</th><th>Where it comes from</th><th></th></tr></thead><tbody>
+    <p class="small">Every planned shift and every approved swap is checked with the rule of the country of the office: the longest shift of a day, the hours of a week (Monday to Sunday) and the rest between two shifts. <span>A rule is an example until a labour lawyer or the labour office of the country has checked it; then mark it as checked with the name and the source. Changing a number of a checked rule makes it an example again.</span></p>
+    <table class="at rule-table"><thead><tr><th>Country</th><th>Hours a day</th><th>Hours a week</th><th>Rest between shifts (h)</th><th>Where it comes from</th><th>Legal check</th><th></th></tr></thead><tbody>
     {% for r in rules %}<tr><form method="post" id="r{{ loop.index }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="country" value="{{ r.country }}"></form>
         <td><b translate="no">{{ 'Other countries' if r.country == '*' else r.country }}</b></td>
         <td><input form="r{{ loop.index }}" name="day_hours" type="number" step="0.5" min="1" max="24" value="{{ r.day_hours|round(1) }}" aria-label="Hours a day"></td>
         <td><input form="r{{ loop.index }}" name="week_hours" type="number" step="0.5" min="1" max="100" value="{{ r.week_hours|round(1) }}" aria-label="Hours a week"></td>
         <td><input form="r{{ loop.index }}" name="rest_hours" type="number" step="0.5" min="0" max="24" value="{{ r.rest_hours|round(1) }}" aria-label="Rest hours"></td>
         <td><input form="r{{ loop.index }}" name="note" value="{{ r.note }}" maxlength="200" aria-label="Note"></td>
+        <td>{% if r.legal_status == 'checked' %}<span class="status-pill ok">checked</span><br><small>{{ r.checked_by }}, <span translate="no">{{ r.checked_at }}</span>{% if r.source_url %} &middot; <a href="{{ r.source_url }}" rel="noopener" target="_blank">source</a>{% endif %}</small>{% else %}<span class="status-pill warn">example</span>{% endif %}
+            <details><summary class="small">Mark as checked</summary><form method="post" action="{{ url_for('admin_work_rule_check') }}" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="country" value="{{ r.country }}">
+                <label class="small">Checked by <input name="checked_by" required maxlength="80" placeholder="Lawyer, firm or office"></label>
+                <label class="small">Source (https) <input name="source_url" type="url" maxlength="200" placeholder="https://"></label>
+                <button class="btn btn-sm">Save the check</button></form></details></td>
         <td><button class="btn btn-sm btn-outline" form="r{{ loop.index }}">Save</button></td></tr>
     {% endfor %}</tbody></table>
     <details style="margin-top:10px"><summary>Add a country</summary>

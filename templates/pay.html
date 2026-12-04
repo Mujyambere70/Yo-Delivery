@@ -4,8 +4,9 @@
 <div class="wrap narrow">
     <div class="pay-page">
         <section class="panel">
-            <div class="test-banner">&#129514; TEST MODE &mdash; Yo Delivery test payment gateway. No real money is taken.</div>
+            {% if money_mode() != 'live' %}<div class="test-banner">&#129514; TEST MODE &mdash; Yo Delivery test payment gateway. No real money is taken.</div>{% endif %}
             <h1>Card payment</h1>
+            {% if upi_on() and flag('upi_links') and o.currency == 'INR' %}<p><a class="btn btn-outline btn-block" href="{{ url_for('upi_link', number=o.number) }}">&#128241; Pay with a UPI app instead</a></p>{% endif %}
             <p class="muted">Order <b translate="no">{{ o.number }}</b> &middot; Amount <b>{{ o.total|omoney(o) }}</b></p>
             {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
             {% set cards = saved_cards() %}

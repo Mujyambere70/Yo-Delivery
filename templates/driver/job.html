@@ -37,7 +37,7 @@
             <p>Bring the parcel to the Yo hub in {{ j.from_city }}. It travels to {{ j.to_city }} from there.</p>
             <form method="post" action="{{ url_for('driver_action', number=j.number, action='handover') }}" data-offline="Saved on this phone. It is sent by itself when the network is back."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-orange btn-block">&#127970; Handed over at the Yo hub</button></form>
         {% elif j.next == 'deliver' %}
-            <form method="post" action="{{ url_for('driver_action', number=j.number, action='deliver') }}" data-offline="Saved on this phone. It is sent by itself when the network is back." enctype="multipart/form-data">
+            <form method="post" action="{{ url_for('driver_action', number=j.number, action='deliver') }}" data-offline="Saved on this phone. It is sent by itself when the network is back." enctype="multipart/form-data"{% if flag('offline_photos') %} data-offline-photos{% endif %}>
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <h3>Proof of delivery</h3>
                 <label for="code">Delivery code (ask the receiver)</label>

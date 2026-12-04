@@ -91,10 +91,57 @@
     sending = true;
     var item = q[0], fd = new FormData();
     Object.keys(item.fields).forEach(function (k) { fd.append(k, item.fields[k]); });
-    fetch(item.url, { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) {
+    photosOf(item).then(function (files) {
+      files.forEach(function (f) { fd.append(f.name, f.blob, f.file); });
+      return fetch(item.url, { method: "POST", body: fd, credentials: "same-origin" });
+    }).then(function (r) {
       sending = false;
-      if (r.ok || r.status === 400 || r.redirected) { keep(queue().slice(1)); setTimeout(flush, 300); }
+      if (r.ok || r.status === 400 || r.redirected) { dropPhotos(item); keep(queue().slice(1)); setTimeout(flush, 300); }
     }).catch(function () { sending = false; });
+  }
+  // version 2.1: photos of a step without network wait in IndexedDB (localStorage is too small for pictures)
+  function idb() {
+    return new Promise(function (ok, bad) {
+      if (!window.indexedDB) return bad(new Error("no IndexedDB"));
+      var r = indexedDB.open("yoCourierPhotos", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("photos"); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { bad(r.error); };
+    });
+  }
+  function idbDo(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (ok, bad) {
+        var tx = db.transaction("photos", mode), st = tx.objectStore("photos"), out = fn(st);
+        tx.oncomplete = function () { ok(out && out.result !== undefined ? out.result : out); };
+        tx.onerror = function () { bad(tx.error); };
+      });
+    });
+  }
+  function photosOf(item) {
+    if (!item.photos || !item.photos.length) return Promise.resolve([]);
+    return Promise.all(item.photos.map(function (p) {
+      return idbDo("readonly", function (st) { return st.get(p.key); }).then(function (blob) {
+        return blob ? { name: p.name, file: p.file, blob: blob } : null;
+      });
+    })).then(function (xs) { return xs.filter(Boolean); }).catch(function () { return []; });
+  }
+  function dropPhotos(item) {
+    (item.photos || []).forEach(function (p) { idbDo("readwrite", function (st) { st.delete(p.key); }).catch(function () {}); });
+  }
+  function shrink(file) {          // at most 1280 px, JPEG: a phone photo of 4 MB becomes about 200 KB
+    return new Promise(function (ok) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { ok(b || file); }, "image/jpeg", 0.8);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ok(file); };
+      img.src = url;
+    });
   }
   document.querySelectorAll("form[data-offline]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
@@ -104,9 +151,24 @@
       new FormData(form).forEach(function (v, k) { if (typeof v === "string") fields[k] = v; });
       fields.offline_id = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
       fields.offline_at = stamp();
-      var q = queue(); q.push({ url: form.action, fields: fields }); keep(q);
-      var done = form.getAttribute("data-offline");
-      if (done) alertBox(done);
+      var files = [];
+      if (form.hasAttribute("data-offline-photos")) {
+        form.querySelectorAll("input[type=file]").forEach(function (inp) {
+          if (inp.files && inp.files[0]) files.push({ name: inp.name, file: inp.files[0] });
+        });
+      }
+      Promise.all(files.map(function (f, i) {
+        var key = fields.offline_id + "-" + i;
+        return shrink(f.file).then(function (b) {
+          return idbDo("readwrite", function (st) { st.put(b, key); }).then(function () {
+            return { key: key, name: f.name, file: "photo-" + i + ".jpg" };
+          });
+        }).catch(function () { return null; });
+      })).then(function (photos) {
+        var q = queue(); q.push({ url: form.action, fields: fields, photos: photos.filter(Boolean) }); keep(q);
+        var done = form.getAttribute("data-offline");
+        if (done) alertBox(done);
+      });
     });
   });
   function alertBox(text) {

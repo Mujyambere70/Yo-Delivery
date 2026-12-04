@@ -32,6 +32,11 @@
 </section>
 {% if may %}
 <section class="panel">
+    <h2>Photo and ID</h2>
+    <p class="small">Compare the photo of the clock-in screen with the face on the worker's ID document (kept 30 days after an ID check). The score only helps: a person decides.</p>
+    {% if staff_photo_on(t.id) %}<form method="post" action="{{ url_for('admin_photo_check', staff_id=t.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline">Compare the faces</button></form>{% else %}<p class="small muted">The worker has no photo yet.</p>{% endif %}
+</section>
+<section class="panel">
     <h2>Suspend or remove</h2>
     <form method="post" class="form-grid" style="align-items:end">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

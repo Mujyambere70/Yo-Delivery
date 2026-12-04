@@ -18,6 +18,7 @@ so an SQLite file there is reset again and again. A PostgreSQL database keeps th
 import queue
 import re
 import sqlite3
+import threading
 import time
 from contextlib import contextmanager
 from decimal import Decimal
@@ -28,6 +29,34 @@ def is_postgres_url(url):
 
 
 # ------------------------------------------------------------------ rows
+
+# ------------------------------------------------------------------ version 2.1: every query of a request can be traced
+_trace = threading.local()
+
+
+def trace_start():
+    """Start collecting the queries of this thread (one web request)."""
+    _trace.q = []
+
+
+def trace_stop():
+    """Stop and return [(sql, ms), ...] of this thread."""
+    q = getattr(_trace, "q", None)
+    _trace.q = None
+    return q or []
+
+
+def _traced(run, sql, params):
+    q = getattr(_trace, "q", None)
+    if q is None:
+        return run(sql, params)
+    t0 = time.perf_counter()
+    try:
+        return run(sql, params)
+    finally:
+        if len(q) < 400:
+            q.append((" ".join(sql.split())[:100], round((time.perf_counter() - t0) * 1000, 2)))
+
 
 class Row:
     """A result row that works like sqlite3.Row: row["name"], row[0], dict(row), row.keys()."""
@@ -116,6 +145,9 @@ class PgConnection:
         self.after_commit = []
 
     def execute(self, sql, params=()):
+        return _traced(self._execute, sql, params)
+
+    def _execute(self, sql, params=()):
         lastrowid = None
         m = re.match(r"\s*INSERT\s+INTO\s+(\w+)", sql, re.I)
         returning = bool(m and m.group(1).lower() in self.serial_tables and "RETURNING" not in sql.upper())
@@ -163,7 +195,7 @@ class SqliteConnection:
         self.after_commit = []
 
     def execute(self, sql, params=()):
-        return self.raw.execute(sql, params)
+        return _traced(self.raw.execute, sql, params)
 
     def executemany(self, sql, rows):
         return self.raw.executemany(sql, rows)

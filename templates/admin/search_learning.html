@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block title %}Learned search words{% endblock %}
+{% block heading %}Learned search words{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_synonyms') }}">&#8592; Search words</a></p>
+<section class="panel">
+    <p class="small">When a visitor searches, finds nothing and a moment later searches again with other words and finds something, the two searches probably mean the same thing. After three such hints the pair waits here. Add it, and both words find the same products and help articles. {% if not on %}<span class="status-pill warn">Learning is off</span> <span>(feature flag search_learning).</span>{% endif %}</p>
+    <table class="at"><thead><tr><th>Found nothing</th><th>Then found</th><th>Times</th><th>Last</th><th></th></tr></thead><tbody>
+    {% for r in rows %}<tr><td translate="no">{{ r.miss }}</td><td translate="no">{{ r.hit }}</td><td translate="no">{{ r.times }}</td><td translate="no">{{ r.last_at[:10] }}</td>
+        <td><form method="post" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="miss" value="{{ r.miss }}"><input type="hidden" name="hit" value="{{ r.hit }}">
+            <button class="btn btn-sm" name="action" value="add">Add</button> <button class="btn btn-sm btn-outline" name="action" value="ignore">Ignore</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No suggestion yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

@@ -3,10 +3,13 @@
 {% block content %}
 <div class="wrap narrow">
     <h1>System status</h1>
-    <p class="status-head {{ 'ok' if all_ok else 'bad' }}">{% if all_ok %}&#10004; <span>All parts are working.</span>{% else %}&#9888; <span>Some parts have a problem. We are working on it.</span>{% endif %}</p>
+    <p class="status-head {{ 'ok' if all_ok else 'bad' }}">{% set closed = parts|selectattr('state', 'defined')|selectattr('state')|list %}{% if all_ok and closed %}&#10004; <span>The site works. Some parts are closed for maintenance.</span>{% elif all_ok %}&#10004; <span>All parts are working.</span>{% else %}&#9888; <span>Some parts have a problem. We are working on it.</span>{% endif %}</p>
     <section class="panel"><table class="at"><tbody>
-        {% for p in parts %}<tr><td>{{ p.part }}</td><td>{% if p.ok %}<span class="status-pill ok">Working</span>{% else %}<span class="status-pill bad">Problem</span>{% endif %}</td><td class="small muted">{{ p.note }}</td></tr>{% endfor %}
+        {% for p in parts %}<tr><td>{{ p.part }}</td><td>{% if p.state == 'maintenance' and p.ok %}<span class="status-pill warn">Maintenance</span>{% elif p.ok %}<span class="status-pill ok">Working</span>{% else %}<span class="status-pill bad">Problem</span>{% endif %}</td><td class="small muted">{{ p.note }}</td></tr>{% endfor %}
     </tbody></table></section>
-    <p class="small muted">This page checks the parts each time it is opened. It shows no personal data and no numbers of customers. Card payments, e-invoices and partner messages of this demo run in test mode on purpose.</p>
+    {% set plan = planned_windows(7) %}{% if plan %}<section class="panel"><h2>Planned maintenance</h2><table class="at"><tbody>
+        {% for w in plan %}<tr><td>{{ w.name }}</td><td translate="no">{{ w.starts_at[:16] }} &ndash; {{ w.ends_at[11:16] if w.starts_at[:10] == w.ends_at[:10] else w.ends_at[:16] }}</td><td>{% if w.active %}<span class="status-pill bad">Now</span>{% else %}<span class="status-pill warn">Planned</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></section>{% endif %}
+    <p class="small muted">This page checks the parts each time it is opened. It shows no personal data and no numbers of customers. Parts that still work in test mode are switched off on the live server until they are ready.</p>
 </div>
 {% endblock %}

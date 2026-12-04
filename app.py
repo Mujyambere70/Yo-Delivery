@@ -36,6 +36,7 @@ import v7b_views
 import v8_views
 import v9_views
 import v10_views
+import v2_1_views
 import v6_views
 import blog_views
 import board_views
@@ -284,7 +285,8 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                 return redirect(url_for("index"))
         if request.method == "POST" and request.endpoint not in ("stripe_webhook", "push_subscribe", "payment_callback",
                                                                  "partner_events_api", "inbound_email",
-                                                                 "auth_callback"):   # v10: Apple posts back (state checked)
+                                                                 "auth_callback",    # v1.10: Apple posts back (state checked)
+                                                                 "inbound_mailgun", "inbound_postmark"):   # v2.1: signed
             sent = request.form.get("csrf_token", "")
             if not sent or not secrets.compare_digest(sent, session.get("csrf_token", "")):
                 abort(400)
@@ -1708,7 +1710,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                               after_login=after_login, start_session=start_session)
     for module in (courier_views, pay_views, rewards_views, blog_views, board_views, admin_v3, tickets_views,
                    world_views, v5_views, staff_views, v6_views, workforce_views, v6b_views, v7_views, v7b_views, v8_views, v9_views,
-                   v10_views):
+                   v10_views, v2_1_views):
         module.register(app, store, helpers)
 
     return app

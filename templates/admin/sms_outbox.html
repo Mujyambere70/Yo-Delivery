@@ -1,0 +1,11 @@
+{% extends "admin/layout.html" %}
+{% block title %}SMS codes{% endblock %}
+{% block heading %}SMS codes{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="small">{% if test %}<span class="status-pill warn">Test mode</span> <span>No SMS provider is set (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM), so the sign-in page shows the code itself.</span>{% else %}<span class="status-pill ok">SMS on</span> <span>Codes are sent by Twilio. Demo accounts never get an SMS.</span>{% endif %} <span>The codes themselves are never kept, only a keyed hash.</span></p>
+    <table class="at"><thead><tr><th>When</th><th>Person</th><th>What</th><th>Result</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td translate="no">{{ r.at[:16] }}</td><td>{{ r.name or '-' }}</td><td>{{ r.what }}</td><td>{{ r.status }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No code asked yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

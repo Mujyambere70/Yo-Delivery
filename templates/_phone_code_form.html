@@ -1,0 +1,18 @@
+{% if not step %}
+<form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="send">
+    <label>Country <select name="country">{% for code, name in countries %}<option value="{{ code }}"{% if code == 'IN' %} selected{% endif %}>{{ name }}{% if dial.get(code) %} (+{{ dial[code] }}){% endif %}</option>{% endfor %}</select></label>
+    <label>Mobile number <input type="tel" name="mobile" required autocomplete="tel" inputmode="tel" placeholder="98765 43210"></label>
+    <button class="btn">Send me a code</button>
+</form>
+<p class="small muted">The code works for 5 minutes. At most 5 codes in 15 minutes. We never ask for this code by phone.</p>
+{% else %}
+<p class="small">We sent a 6-digit code to <b translate="no">{{ step.m[:-4] | replace('0','•') | replace('1','•') | replace('2','•') | replace('3','•') | replace('4','•') | replace('5','•') | replace('6','•') | replace('7','•') | replace('8','•') | replace('9','•') }}{{ step.m[-4:] }}</b>.</p>
+{% if test_code %}<div class="test-phone"><b>Test mode</b> <span>No SMS is sent from this demo. The phone would show:</span> <b class="test-code" translate="no">{{ test_code }}</b></div>{% endif %}
+<form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="check">
+    <label>Code <input type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" autofocus></label>
+    <button class="btn">Continue</button>
+</form>
+<p class="small"><a href="?again=1">Use another number or ask for a new code</a></p>
+{% endif %}

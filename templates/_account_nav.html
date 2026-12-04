@@ -12,6 +12,7 @@
     <a href="{{ url_for('my_cards') }}" {% if request.endpoint == 'my_cards' %}class="on"{% endif %}>&#128179; Saved cards</a>
     <a href="{{ url_for('account_invite') }}" {% if request.endpoint == 'account_invite' %}class="on"{% endif %}>&#127873; Invite a friend</a>
     <a href="{{ url_for('my_data') }}" {% if request.endpoint == 'my_data' %}class="on"{% endif %}>&#128274; My data &amp; privacy</a>
+    <a href="{{ url_for('account_privacy') }}" {% if request.endpoint == 'account_privacy' %}class="on"{% endif %}>&#9989; Privacy choices</a>
     <a href="{{ url_for('support_home') }}" {% if request.endpoint in ('support_home', 'support_ticket_page') %}class="on"{% endif %}>&#127911; Support</a>
     {% if my_staff or my_work or (user and user.id_verified) %}<a href="{{ url_for('id_check') }}" {% if request.endpoint == 'id_check' %}class="on"{% endif %}>&#129706; Check my ID</a>{% endif %}
     {% if my_shop %}<a href="{{ url_for('seller_dashboard') }}">&#127978; Seller Centre</a>{% else %}<a href="{{ url_for('sell') }}">&#127978; Sell on Yo Delivery</a>{% endif %}

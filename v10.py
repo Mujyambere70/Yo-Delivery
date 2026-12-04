@@ -172,13 +172,27 @@ _SAMPLE_SYNONYMS = ["phone, mobile, smartphone, cellphone, телефон, см�
 STOP = set("the a an and or of to in on at for from by with is are was be do does did can could i me my you your we our "
            "it this that how what when where why who which not no yes please about into get got want have has "
            "и в во на не что как я мой моя мне вы ваш это по с со к у о из за ли".split())
+try:
+    from stemmers import STOP_MORE as _STOP_MORE                # version 2.1: French, Spanish, Arabic, Chinese, Kinyarwanda
+    STOP |= _STOP_MORE
+except ImportError:                                            # pragma: no cover
+    pass
 
 
 def words(text):
-    return [w for w in _WORD.findall(str(text or "").replace("_", " ").lower()) if not w.isdigit()]
+    """The words of a text; version 2.1 adds pairs of characters for Chinese, which has no spaces (stemmers.py)."""
+    import stemmers
+    out = [w for w in _WORD.findall(str(text or "").replace("_", " ").lower()) if not w.isdigit()]
+    return out + [x for x in stemmers.words_zh(text) if x not in out]
 
 
 def stem(w):
+    """Version 2.1: the Snowball stemmer of the word's language (stemmers.py); the old small one is the fallback."""
+    import stemmers
+    return stemmers.stem(w, _small_stem)
+
+
+def _small_stem(w):
     """Very small stemmer: English -s/-es/-ed/-ing and the most common Russian endings (words of 5+ letters)."""
     if re.fullmatch(r"[a-z]+", w):
         for end in ("ing", "ed", "es", "s"):
@@ -573,8 +587,9 @@ class V10Mixin:
         for w in ws:
             out.append(w)
             for g in groups:
-                if w in g:
-                    out += [x for x in g if x != w and " " not in x]
+                stems = {stem(x) for x in g}                        # version 2.1: the words of a group match by stem
+                if w in g or w in stems:
+                    out += [x for x in set(g) | stems if x != w and " " not in x]
         return out
 
     def _lsa_model(self, arts, docs):

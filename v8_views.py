@@ -23,6 +23,7 @@ v8_views.py - version 1.8 pages:
 """
 
 import json
+import re
 from datetime import date
 
 from flask import Response, abort, flash, jsonify, redirect, render_template, request, url_for
@@ -327,8 +328,11 @@ def register(app, store, h):
         mine = (w["office_country"] if w else "") or ""
         country = (request.args.get("country") or (mine if mine in countries else (countries[0] if countries else ""))).upper()
         year = request.args.get("year", type=int) or (date.today().year + (1 if date.today().month >= 11 else 0))
+        source = H.SOURCES.get(country, "")
+        if re.search(r"\b20\d\d\b", source) and str(year) not in source:      # the note of a checked year only for that year
+            source = ""
         return h.admin_page("admin/holidays.html", rows=store.holidays(country, year), countries=countries, country=country,
-                            year=year, kinds=H.HOLIDAY_KINDS, rules=store.leave_rules(), source=H.SOURCES.get(country, ""),
+                            year=year, kinds=H.HOLIDAY_KINDS, rules=store.leave_rules(), source=source,
                             may_rules=store.can(h.user_id(), "payroll.manage"), today=date.today().isoformat())
 
     @app.route("/admin/staff/leave-rules", methods=["POST"])
