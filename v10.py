@@ -1436,7 +1436,7 @@ class V10Mixin:
             with self.db() as conn:
                 conn.execute(f"CREATE SCHEMA {schema}")
             sep = "&" if "?" in self.db_path else "?"
-            url = f"{self.db_path}{sep}options=-csearch_path%3D{schema}"
+            url = f"{self.db_path}{sep}yo_schema={schema}"     # v2.1: not options=-csearch_path (Neon's pooler refuses it)
             copy = type(self)(url, env=dict(self.env, FX_ON_SEED="0"))
             try:
                 copy.import_data(data)

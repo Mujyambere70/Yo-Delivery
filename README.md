@@ -64,7 +64,7 @@ are set and somebody decides it may go live.
 | **People** | **Rwanda holidays** by rule (fixed days, Easter, an estimate of the two Eids that must be confirmed; a checked calendar wins); **legal check of work rules** (who checked, when, the source; lost when the numbers change); **staff photo vs ID photo** (the LBP face comparison of version 1.6 gives a score; a person decides). Live traffic for the arrival time with `TOMTOM_API_KEY`; **photos of the courier app kept offline** (IndexedDB) and sent later. | Праздники Руанды, юридическая проверка правил, сравнение фото с ID, пробки, фото без сети. |
 | **Privacy & data** | *Account → Privacy choices*: marketing, recommendations and visit counting, each change logged; no cart reminder without consent; `/admin/privacy/residency`: where the data of each country must be kept and whether this server does it. A nightly **copy to an analytics database** (`ANALYTICS_DATABASE_URL`). | Выбор приватности с журналом, отчёт о месте хранения данных, копия в аналитическую БД. |
 | **Release & scale** | GitHub Actions runs the 2.1 tests, **`tools/i18n_check.py`** (gaps `{0}`, brand names, glossary, Arabic left in English) and the crawler with a **performance budget** (`tools/perf_budget.json`: database queries per page are exact, time with room). Deploys are **blue-green** (new machines get traffic only after the health check); `fly.toml` has concurrency limits, so Fly starts another machine under load. Push messages and SMS that fail for a passing reason (time-out, 429, 5xx) are tried again twice; a removed phone subscription (404/410) is not. | Проверка переводов и бюджет производительности в CI; сине-зелёная выкладка; лимиты нагрузки; повтор push. |
-| **Checks (v2.1)** | 476 tests on SQLite and PostgreSQL (50 new); release check: 7,730 pages as 11 users and 30 browser checks, 0 errors; no page over its budget; 0 translation problems. | 476 тестов. |
+| **Checks (v2.1)** | 478 tests on SQLite and PostgreSQL (52 new); release check: 7,730 pages as 11 users and 30 browser checks, 0 errors; no page over its budget; 0 translation problems. | 478 тестов. |
 
 **Try version 2.1:** as `admin@example.com` open *Maintenance mode*, switch *Booking parcels* to maintenance, then book a parcel as
 `demo@example.com` (you get the maintenance page) and look at `/status`. Then *Feature flags*, *Audit trail → Check the chain*,
@@ -359,7 +359,7 @@ If a password or database URL was ever shown in a chat or a screenshot, reset it
 ### Disaster recovery (version 2.1) / Восстановление после аварии
 | Goal | Target | How |
 |---|---|---|
-| **RPO** (data we may lose) | minutes with Neon's point-in-time restore; at most 24 hours with the nightly backup alone | Neon keeps the history of the database (the length depends on the plan); the shop also makes a backup every night and **restores it into an empty database to prove it works** (`/admin/backups#restore-test`). |
+| **RPO** (data we may lose) | minutes with Neon's point-in-time restore; at most 24 hours with the nightly backup alone | Neon keeps the history of the database (the length depends on the plan); the shop also makes a backup every night and **restores it into an empty database to prove it works** (`/admin/backups#restore-test`). On PostgreSQL the copy goes into a temporary schema; since 2.1 the schema is set inside each transaction, so the test also works through Neon's connection pooler (which refuses `options=-csearch_path`). |
 | **RTO** (time to be back) | about 30 minutes | 1. Put the site in maintenance (*The whole site*) if it still runs. 2. In Neon, restore the branch to a time before the problem (or create a new branch from that time). 3. `fly secrets set DATABASE_URL="<the new connection string>"` (the machines restart). 4. Open `/status`, check *Release*, *Database* and *Backups*, then switch the site back to live. |
 | **Code** | minutes | GitHub keeps every version; `fly releases` and `fly deploy --image <an older image>` go back to the last good build. |
 | **Lost machine or region** | minutes | Fly starts a new machine from the same image; with two regions the other one keeps serving. |
@@ -462,7 +462,7 @@ yo_delivery_py/
 │                     make_dark_css.py (v1.10: builds static/dark.css from the other CSS files),
 │                     i18n_check.py + glossary.tsv (v2.1: translation check), perf_budget.json (v2.1: budget of the release check)
 ├── Dockerfile, fly.toml   Fly.io deployment with Gunicorn
-└── tests/            476 tests (SQLite and PostgreSQL)
+└── tests/            478 tests (SQLite and PostgreSQL)
 ```
 
 ## Database (147 tables + the read-only places file)

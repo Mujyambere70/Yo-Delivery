@@ -220,6 +220,15 @@ class Database:
         """target = path of an SQLite file, or a postgresql:// URL."""
         self.target = str(target)
         self.is_postgres = is_postgres_url(self.target)
+        # Version 2.1: "yo_schema=<name>" in the URL makes every transaction use that schema (the restore test).
+        # Neon's connection pooler refuses "options=-csearch_path=...", so it is set inside each transaction instead,
+        # with set_config(..., true): local to the transaction, so it also works with a pooler in transaction mode.
+        self.schema = None
+        m = re.search(r"([?&])yo_schema=(\w+)&?", self.target)
+        if self.is_postgres and m:
+            self.schema = m.group(2)
+            self.target = (self.target[:m.start()] + (m.group(1) if m.group(0).endswith("&") else "")
+                           + self.target[m.end():]).rstrip("?&")
         self.serial_tables = set()
         self._driver = driver
         self._pool = queue.LifoQueue(maxsize=self.POOL_SIZE)
@@ -269,6 +278,8 @@ class Database:
                     except Exception:
                         self._discard(raw)
                         raw = None
+            if self.schema:
+                raw.cursor().execute("SELECT set_config('search_path', %s, true)", (self.schema,))
             return PgConnection(raw, self.serial_tables)
         raw = sqlite3.connect(self.target, timeout=15)
         raw.row_factory = sqlite3.Row

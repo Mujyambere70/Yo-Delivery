@@ -831,5 +831,39 @@ class TestReleaseTools(unittest.TestCase):
         self.assertLessEqual(int(m.group(3)), budget["pages"][0]["queries"])
 
 
+class TestRestoreThroughPooler(unittest.TestCase):
+    """The restore test must not send startup options: Neon's pooler refuses "options=-csearch_path" (version 2.1)."""
+
+    def test_schema_in_the_url_is_ours(self):
+        import db
+        d = db.Database("postgresql://u:p@host/shop?sslmode=require&yo_schema=yo_restore_ab12", driver=object())
+        self.assertEqual((d.target, d.schema), ("postgresql://u:p@host/shop?sslmode=require", "yo_restore_ab12"))
+        d = db.Database("postgresql://u:p@host/shop?yo_schema=x1&sslmode=require", driver=object())
+        self.assertEqual((d.target, d.schema), ("postgresql://u:p@host/shop?sslmode=require", "x1"))
+
+    def test_restore_test_like_a_pooler(self):
+        s = support.make_store(seed=False)
+        if not s.database.is_postgres:
+            self.skipTest("PostgreSQL only")
+        import psycopg
+        real = psycopg.connect
+
+        def pooler(url, *a, **kw):                          # like Neon's pooler: startup options are refused
+            if "options=" in url or "search_path" in url:
+                raise psycopg.OperationalError("unsupported startup parameter in options: search_path")
+            return real(url, *a, **kw)
+        s.load_catalog()
+        bid, blob = s.save_backup("auto", "pooler test")
+        psycopg.connect = pooler
+        try:
+            res = s.check_backup(bid, blob)
+        finally:
+            psycopg.connect = real
+        self.assertTrue(res["ok"], res["note"])
+        self.assertGreater(res["tables"], 100)
+        with s.db() as conn:                                # the shop itself still works in its own schema
+            self.assertGreater(conn.execute("SELECT COUNT(*) FROM products").fetchone()[0], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
