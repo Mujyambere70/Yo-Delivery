@@ -8,29 +8,44 @@ on:
       - master
 jobs:
   check:
-    # version 1.10: the release check runs first; a broken page or a JavaScript error stops the deploy
-    # version 2.1: also the tests of 2.1, the translation check and the performance budget (tools/perf_budget.json)
     name: Release check
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: yo_release
+          POSTGRES_PASSWORD: local_ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s
+          --health-timeout 5s --health-retries 5
+    env:
+      YO_TEST_SNAPSHOT: "1"
+      YO_REQUEST_LOG: "0"
+      YO_ROUTING: "0"
+      FX_ON_SEED: "0"
+      FX_AUTO: "0"
+      YO_BUDGET_SLACK: "3"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -p "test_v10.py"
+      - run: pip install -r requirements.txt playwright pyflakes bandit
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix "$RUNNER_TEMP/axe" axe-core@4.10.2
+      - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s tests -v
         env:
-          YO_ROUTING: "0"
-      - run: python -m unittest discover -s tests -p "test_v2_1.py"
-        env:
-          YO_ROUTING: "0"
+          TEST_DATABASE_URL: postgresql://postgres:local_ci_only@127.0.0.1:5432/yo_release
+      - run: python -m pyflakes *.py tests/*.py tools/*.py
+      - run: python tools/security_check.py
       - run: python tools/i18n_check.py
-      - run: python tools/release_check.py --crawl-only --pages=300
-        env:
-          YO_REQUEST_LOG: "0"
-          YO_BUDGET_SLACK: "3"     # shared CI machines are slower; the query counts stay exact
+      - run: python tools/release_check.py
+      - run: python tools/a11y_check.py "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js"
   deploy:
     name: Deploy app
     needs: check
