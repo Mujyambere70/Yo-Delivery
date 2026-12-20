@@ -422,7 +422,8 @@ class SiteContentMixin:
         if lang == "en" and slug == "about":
             raise ShopError("The About page cannot be removed. You can change its text.")
         with self.db() as conn:
-            ids = [r["id"] for r in conn.execute("SELECT id FROM site_pages WHERE slug = ?" + ("" if lang == "en" else
+            # Selects between literal predicates or vote counters.
+            ids = [r["id"] for r in conn.execute("SELECT id FROM site_pages WHERE slug = ?" + ("" if lang == "en" else  # nosec B608
                                                  " AND lang = ?"), (slug,) if lang == "en" else (slug, lang))]
             for i in ids:
                 conn.execute("DELETE FROM site_page_versions WHERE page_id = ?", (i,))
@@ -501,7 +502,8 @@ class SiteContentMixin:
 
     def kb_article(self, slug=None, article_id=None):
         with self.db() as conn:
-            r = conn.execute("SELECT * FROM kb_articles WHERE " + ("id = ?" if article_id else "slug = ?"),
+            # Selects between literal predicates or vote counters.
+            r = conn.execute("SELECT * FROM kb_articles WHERE " + ("id = ?" if article_id else "slug = ?"),  # nosec B608
                              (article_id or slug,)).fetchone()
         return dict(r) if r else None
 
@@ -567,7 +569,8 @@ class SiteContentMixin:
 
     def kb_vote(self, article_id, helpful):
         with self.db() as conn:
-            conn.execute("UPDATE kb_articles SET " + ("helpful = helpful + 1" if helpful else "not_helpful = not_helpful + 1")
+            # Selects between literal predicates or vote counters.
+            conn.execute("UPDATE kb_articles SET " + ("helpful = helpful + 1" if helpful else "not_helpful = not_helpful + 1")  # nosec B608
                          + " WHERE id = ?", (article_id,))
 
     # ------------------------------------------------------------------ staff news

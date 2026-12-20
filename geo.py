@@ -196,7 +196,8 @@ def search(q, cc=None, limit=10, lang="en", kinds=None):
     if not parts:
         return []
     first, rest = parts[0], parts[1:]
-    sql = ("SELECT * FROM places WHERE ((k >= ? AND k < ?) OR (ak >= ? AND ak < ?))"
+    # Optional country predicate and generated question marks.
+    sql = ("SELECT * FROM places WHERE ((k >= ? AND k < ?) OR (ak >= ? AND ak < ?))"  # nosec B608
            + (" AND cc = ?" if cc else "") + (f" AND kind IN ({','.join('?' * len(kinds))})" if kinds else "")
            + " ORDER BY (k = ?) DESC, rank DESC LIMIT ?")
     args = [first, first + "\uffff", first, first + "\uffff"] + ([cc.upper()] if cc else []) + list(kinds or []) + \
@@ -345,7 +346,8 @@ def osrm_route(a, b, timeout=3):
     url = OSRM.format(a=f"{a[1]:.5f},{a[0]:.5f}", b=f"{b[1]:.5f},{b[0]:.5f}")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "YoDelivery/5 (academic demo project)"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:     # nosec B310 - a fixed https address (OSRM)
+        # a fixed https address (OSRM)
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310
             data = json.loads(r.read().decode())
         route = data["routes"][0]
         line = [[round(p[1], 5), round(p[0], 5)] for p in route["geometry"]["coordinates"]]

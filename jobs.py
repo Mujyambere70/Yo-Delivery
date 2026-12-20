@@ -16,6 +16,7 @@ Alerts
     jobs, and tells the administrators; it closes the alert when things are normal again.
 """
 
+import logging
 import json
 import os
 import socket
@@ -78,7 +79,8 @@ class JobsMixin:
         if kind not in self.job_handlers():
             raise ShopError(f"Unknown job: {kind}")
         run_at = (datetime.now() + timedelta(seconds=delay_s)).strftime("%Y-%m-%d %H:%M:%S")
-        sql = ("INSERT INTO jobs (kind, payload, status, run_at, max_attempts, unique_key, created_at) "
+        # Conflict behavior is a fixed SQL suffix.
+        sql = ("INSERT INTO jobs (kind, payload, status, run_at, max_attempts, unique_key, created_at) "  # nosec B608
                "VALUES (?, ?, 'waiting', ?, ?, ?, ?)"
                + (" ON CONFLICT (unique_key) WHERE status IN ('waiting', 'running') DO NOTHING" if unique_key else ""))
         args = (kind, json.dumps(payload or {}), run_at, max_attempts, unique_key, now())
@@ -196,7 +198,7 @@ class JobsMixin:
                                  "max_ms = CASE WHEN excluded.max_ms > request_stats.max_ms THEN excluded.max_ms "
                                  "ELSE request_stats.max_ms END", (minute, n, err, total, mx))
         except Exception:
-            pass                                          # numbers must never break a page
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
 
     def request_numbers(self, minutes=60):
         start = (datetime.now() - timedelta(minutes=minutes)).strftime("%Y-%m-%d %H:%M")

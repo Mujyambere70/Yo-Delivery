@@ -6,6 +6,7 @@
     {% for s in [''] + STATUSES %}<a href="{{ url_for('admin_sellers', status=s) }}" class="chip {{ 'on' if s == status }}">{{ s or 'All' }}</a>{% endfor %}
 </div>
 {% if waiting %}
+{% for item in copied %}<p class="info-box"><strong>Similar description found.</strong> <span translate="no">{{ item.name }} (#{{ item.product_id }}) · {{ item.similarity }}% · #{{ item.match_id }}</span></p>{% endfor %}
 <section class="panel warn-panel">
     <h2>&#9203; {{ waiting|length }} seller product(s) waiting for your check</h2>
     <p class="small">Open the product, check the pictures, price and text, then approve it on the <a href="{{ url_for('admin_products', show='waiting') }}">Products</a> page.</p>

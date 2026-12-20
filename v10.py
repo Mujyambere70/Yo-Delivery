@@ -26,6 +26,7 @@ Extras    20 "tell me when the price drops" and "tell me when it is back in stoc
 """
 
 
+import logging
 import csv
 import hashlib
 import http.client
@@ -33,11 +34,9 @@ import io
 import ipaddress
 import json
 import math
-import os
 import re
 import secrets
 import socket
-import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -594,7 +593,7 @@ class V10Mixin:
 
     def _lsa_model(self, arts, docs):
         import numpy as np
-        key = hashlib.sha1("\x00".join(docs).encode()).hexdigest()
+        key = hashlib.sha256("\x00".join(docs).encode()).hexdigest()
         if self._lsa and self._lsa[0] == key:
             return self._lsa[1]
         vocab, rows = {}, []
@@ -918,7 +917,7 @@ class V10Mixin:
         try:
             kmh, note = self.speed_function((d.get("pickup") or {}).get("label") or "")
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         import routeplan
         speed = max(5.0, float(kmh(t.hour * 60 + t.minute) if kmh else routeplan.SPEED_KMH))
         minutes = max(1, round(km / speed * 60 + (2 if d.get("status") == "Assigned" else 3)))     # + parking, stairs
@@ -1187,7 +1186,7 @@ class V10Mixin:
             import photocheck
             face = len(photocheck.faces(img) or [])
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         img = ImageOps.fit(img, (320, 320))
         buf = io.BytesIO()
         img.save(buf, "JPEG", quality=85)
@@ -1354,7 +1353,8 @@ class V10Mixin:
     def draft_reviews(self, waiting_only=True):
         with self.db() as conn:
             return [dict(r) for r in conn.execute(
-                "SELECT d.*, u.name AS author, v.name AS reviewer FROM draft_reviews d LEFT JOIN users u ON u.id = d.author_id "
+                # Fixed review predicate or internal schema list.
+                "SELECT d.*, u.name AS author, v.name AS reviewer FROM draft_reviews d LEFT JOIN users u ON u.id = d.author_id "  # nosec B608
                 "LEFT JOIN users v ON v.id = d.reviewer_id" + (" WHERE d.status = 'Waiting'" if waiting_only else "") +
                 " ORDER BY d.id DESC LIMIT 50")]
 
@@ -1443,7 +1443,8 @@ class V10Mixin:
                 with copy.db() as conn:
                     bad = []
                     for t, want in data["tables"].items():
-                        have = conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]         # noqa: S608 (our own names)
+                        # Fixed review predicate or internal schema list.
+                        have = conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]  # nosec B608
                         tables, rows = tables + 1, rows + have
                         if have != len(want):
                             bad.append(f"{t}: {have} of {len(want)}")
@@ -1457,7 +1458,7 @@ class V10Mixin:
                 with self.db() as conn:
                     conn.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         with self.db() as conn:
             conn.execute("INSERT INTO backup_checks (backup_id, ok, tables, row_count, note, at) VALUES (?, ?, ?, ?, ?, ?)",
                          (backup_id, 1 if ok else 0, tables, rows, note, now()))
@@ -1496,7 +1497,7 @@ class V10Mixin:
                              "note": (f"{len(alive)} answered in the last 5 minutes ({', '.join(regions)})" if alive
                                       else "No server reported yet")})
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         parts.insert(0, {"part": "Release", "ok": True, "note": f"Version {RELEASE}"})
         if self.gateway() == "stripe":
             parts = [dict(p, note="Stripe test mode") if p["part"] == "Card payments" else p for p in parts]

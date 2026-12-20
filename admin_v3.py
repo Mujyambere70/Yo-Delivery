@@ -3,9 +3,8 @@ admin_v3.py - admin pages of the version 1.3 modules: shipments, couriers, blog,
 photo checks (the team task board is in board_views.py).
 """
 
-import json
 
-from flask import Response, abort, flash, redirect, render_template, request, url_for
+from flask import Response, abort, flash, redirect, request, url_for
 
 import blog as B
 import courier as C

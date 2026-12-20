@@ -230,7 +230,8 @@ class PartnersMixin:
                                                                          "partner:" + partner["name"][:30]]
         elif new == C.PICKED:
             extra, args = ", picked_at = ?", [when]
-        n = conn.execute(f"UPDATE shipments SET status = ?, moved_at = ?{extra} WHERE id = ? AND status = ?",
+        # Fixed status assignments or partner filters, with bound values.
+        n = conn.execute(f"UPDATE shipments SET status = ?, moved_at = ?{extra} WHERE id = ? AND status = ?",  # nosec B608
                          (new, when, *args, s["id"], s["status"])).rowcount
         if not n:
             return "parcel changed a moment ago, send again"
@@ -245,7 +246,8 @@ class PartnersMixin:
         where, args = ("WHERE e.partner_id = ? ", [partner_id]) if partner_id else ("", [])
         with self.db() as conn:
             return [dict(r) for r in conn.execute(
-                "SELECT e.*, p.name AS partner FROM partner_events e JOIN partners p ON p.id = e.partner_id "
+                # Fixed status assignments or partner filters, with bound values.
+                "SELECT e.*, p.name AS partner FROM partner_events e JOIN partners p ON p.id = e.partner_id "  # nosec B608
                 f"{where}ORDER BY e.id DESC LIMIT ?", (*args, limit))]
 
 

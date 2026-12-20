@@ -29,8 +29,10 @@ def _open(file):
         raise ShopError("Pictures must be JPG, PNG or WEBP files.")
     try:
         img = Image.open(file.stream)
+        if img.format not in ("JPEG", "PNG", "WEBP") or img.width * img.height > 24000000:
+            raise ShopError("Pictures must be JPG, PNG or WEBP files.")
         img.load()
-    except (UnidentifiedImageError, OSError):
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise ShopError(f"'{file.filename}' is not a valid picture.")
     img = ImageOps.exif_transpose(img)
     if img.mode in ("RGBA", "LA", "P"):                       # transparent PNG -> white background
@@ -67,7 +69,7 @@ def _jpeg(img, quality=88):
     return buf.getvalue()
 
 
-def save_product_images(files, slug, store):
+def save_product_images(files, slug, store, shop=None):
     """files: up to 3 uploaded files (FileStorage). Returns how many were uploaded."""
     files = [f for f in files if f and f.filename][:3]
     if not files:
@@ -78,6 +80,8 @@ def save_product_images(files, slug, store):
              _square(pictures[1]) if len(pictures) > 1 else _styled(first),
              _square(pictures[2]) if len(pictures) > 2 else _closeup(first)]
     for i, view in enumerate(views, start=1):
+        if shop:
+            view = store.watermark_view(view, shop)
         store.save_media(f"products/{slug}-{i}.jpg", "image/jpeg", _jpeg(view))
     # automatic photo check of the main picture (advice for the seller and the admin)
     store.save_photo_check(f"products/{slug}-1.jpg", "product", photocheck.analyse(first), owner=slug)

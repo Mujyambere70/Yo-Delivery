@@ -14,6 +14,7 @@ v9_views.py - version 1.9 pages:
     /admin/monitor/limits               who was stopped by a limit;  /admin/backups/check   restore test now
 """
 
+import logging
 from flask import Response, abort, flash, redirect, render_template, request, url_for
 
 import images
@@ -62,7 +63,7 @@ def register(app, store, h):
         try:
             res["products"] = store.localize_products(res["products"])
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         for r in res["found"]:
             try:
                 r["url"] = url_for(r["endpoint"], **r.get("args", {}))

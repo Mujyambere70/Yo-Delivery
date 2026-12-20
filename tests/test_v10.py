@@ -11,8 +11,8 @@ import hashlib
 import io
 import json
 import os
+from pathlib import Path
 import re
-import socket
 import sys
 import threading
 import time
@@ -765,9 +765,9 @@ class TestArrival(unittest.TestCase):
             self.s.courier_offline_step(1, "x", "YC1", "pickup", "")
         self.s.courier_offline_result("q-abc12345", "Picked up. Drive safely!")
         self.assertEqual(self.s.courier_offline_steps(1)[0]["result"], "Picked up. Drive safely!")
-        js = open(os.path.join(ROOT, "static", "v10.js"), encoding="utf-8").read()
+        js = Path(os.path.join(ROOT, "static", "v10.js")).read_text(encoding="utf-8")
         self.assertIn("offline_id", js)
-        job = open(os.path.join(ROOT, "templates", "driver", "job.html"), encoding="utf-8").read()
+        job = Path(os.path.join(ROOT, "templates", "driver", "job.html")).read_text(encoding="utf-8")
         self.assertEqual(job.count("data-offline="), 4)
 
 
@@ -1079,10 +1079,10 @@ class TestQualityV10(unittest.TestCase):
         self.assertIn("login (network)", self.s.rate_report()["by"])
 
     def test_release_check_runs_before_deploy(self):
-        wf = open(os.path.join(ROOT, ".github", "workflows", "fly-deploy.yml"), encoding="utf-8").read()
+        wf = Path(os.path.join(ROOT, ".github", "workflows", "fly-deploy.yml")).read_text(encoding="utf-8")
         self.assertIn("release_check.py", wf)
         self.assertLess(wf.index("release_check.py"), wf.index("flyctl deploy"))
-        self.assertIn("flask-sock", open(os.path.join(ROOT, "requirements.txt"), encoding="utf-8").read())
+        self.assertIn("flask-sock", Path(os.path.join(ROOT, "requirements.txt")).read_text(encoding="utf-8"))
 
 
 class TestPagesV10(unittest.TestCase):
@@ -1108,7 +1108,7 @@ class TestPagesV10(unittest.TestCase):
         self.assertNotEqual(nonce, re.search(r"'nonce-([^']+)'", c.get("/login").headers["Content-Security-Policy"]).group(1))
         for root, _, files in os.walk(os.path.join(ROOT, "templates")):
             for f in files:
-                text = open(os.path.join(root, f), encoding="utf-8").read()
+                text = Path(os.path.join(root, f)).read_text(encoding="utf-8")
                 self.assertFalse(re.search(r'\son[a-z]+="[^"]*\{\{', text), f)        # handlers stay fixed text
 
     def test_text_is_compressed(self):
@@ -1127,7 +1127,7 @@ class TestPagesV10(unittest.TestCase):
         self.assertIn('data-theme="auto"', c.get("/").get_data(as_text=True))
         c.get("/theme/dark")
         self.assertIn('data-theme="dark"', c.get("/").get_data(as_text=True))
-        css = open(os.path.join(ROOT, "static", "dark.css"), encoding="utf-8").read()
+        css = Path(os.path.join(ROOT, "static", "dark.css")).read_text(encoding="utf-8")
         self.assertIn("body[data-theme=dark]", css)
         self.assertIn("prefers-color-scheme: dark", css)
         c.get("/theme/auto")
@@ -1140,9 +1140,9 @@ class TestPagesV10(unittest.TestCase):
             c.get(f"/theme/{look}")
             for url in ("/", "/login"):
                 self.assertIn(f'<meta name="color-scheme" content="{scheme}">', c.get(url).get_data(as_text=True), (look, url))
-        css = open(os.path.join(ROOT, "static", "dark.css"), encoding="utf-8").read()
+        css = Path(os.path.join(ROOT, "static", "dark.css")).read_text(encoding="utf-8")
         self.assertIn("body[data-theme=light], body[data-theme=light] * { color-scheme: only light; }", css)
-        fields = open(os.path.join(ROOT, "static", "v10.css"), encoding="utf-8").read()
+        fields = Path(os.path.join(ROOT, "static", "v10.css")).read_text(encoding="utf-8")
         self.assertIn("-webkit-text-fill-color: currentColor", fields)                    # typed text never takes the
         self.assertRegex(css, r"body\[data-theme=dark\] :where\(input[^{]*\{ color: #[0-9a-f]{6}")  # browser's colour
         self.assertNotRegex(fields, r"(?m)^\.pill\b")                                   # the banner label keeps its look

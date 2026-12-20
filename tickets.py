@@ -28,6 +28,7 @@ Demo
     (booking_id 0), so the seat map looks real; YO_TICKET_FILL=0 switches this off.
 """
 
+import logging
 import hashlib
 import hmac
 import json
@@ -252,7 +253,7 @@ def tz_label(tz):
         delta = datetime.now(ZoneInfo(tz)).utcoffset()
         off = int(delta.total_seconds() // 60)
     except Exception:
-        pass
+        logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     sign = "+" if off >= 0 else "-"
     return f"UTC{sign}{abs(off) // 60}" + (f":{abs(off) % 60:02d}" if off % 60 else "")
 
@@ -598,7 +599,8 @@ def connection_hubs(a, b, limit=3):
 # =====================================================================
 
 def _rng(*parts):
-    return random.Random(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest())
+    # Reproducible sample, no credentials or private codes.
+    return random.Random(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest())  # nosec B311
 
 
 def _time(minutes):
@@ -1001,7 +1003,7 @@ class TicketsMixin:
 
     def _trip(self, conn, service, day):
         """The trip of a service on a date (made the first time; then some seats are taken by others)."""
-        a, b = place(service["from_city"]), place(service["to_city"])
+        a = place(service["from_city"])
         hh, mm = (int(x) for x in service["depart_local"].split(":"))
         depart = to_utc(datetime.strptime(day, "%Y-%m-%d").replace(hour=hh, minute=mm), a["tz"])
         arrive = depart + timedelta(minutes=service["duration_min"])
@@ -1190,7 +1192,7 @@ class TicketsMixin:
                                           "cheapest": v1["cheapest"] + v2["cheapest"], "enough": enough,
                                           "bookable": v1["bookable"] and v2["bookable"]})
         found.sort(key=lambda c: (c["duration"], c["cheapest"]))
-        best, seen = [], set()
+        best = []
         for c in found:                                  # at most 2 per first flight, 8 in all
             k = c["legs"][0]["trip_id"]
             if sum(1 for x in best if x["legs"][0]["trip_id"] == k) < 2:

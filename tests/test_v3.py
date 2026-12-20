@@ -3,7 +3,6 @@ network, demo couriers, live map, privacy), Yo Pay (ledger, top-up, transfers, E
 (daily quiz, points, personal coupons), Blog & News (safe Markdown, review of seller stories, SEO files),
 task boards, automatic photo checks, the new pages in 7 languages and the one-time demo content."""
 
-import io
 import json
 import os
 import re

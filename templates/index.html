@@ -20,6 +20,7 @@
 </section>
 
 <div class="wrap">
+    <p><a class="chip" href="{{ url_for('meals') }}">What's for dinner?</a></p>
     <section class="cat-strip">
         {% for slug, name, img in CATEGORIES %}
         <a href="{{ url_for('category', category=slug) }}" class="cat-tile">

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='v8.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='v10.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='dark.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='v2_2.css') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="{{ {'light': 'only light', 'dark': 'dark'}.get(theme(), 'light dark') }}">
     <link rel="alternate" type="application/rss+xml" title="Yo Delivery Blog" href="{{ url_for('blog_feed') }}">
@@ -145,7 +146,7 @@
         <div><h4>Get to Know Us</h4><a href="{{ url_for('about') }}">About Yo Delivery</a><a href="{{ url_for('about') }}#developer">About the developer</a><a href="{{ url_for('contact_page') }}">Contact Us</a>{% for p in FOOTER_PAGES if p.slug != 'about' %}<a href="{{ url_for('site_page', slug=p.slug) }}">{{ p.title }}</a>{% endfor %}</div>
         <div><h4>Shop</h4>{% for slug, name, _ in CATEGORIES[:5] %}<a href="{{ url_for('category', category=slug) }}">{{ name }}</a>{% endfor %}</div>
         <div><h4>Make Money with Us</h4><a href="{{ url_for('sell') }}">Sell on Yo Delivery</a>{% if my_shop %}<a href="{{ url_for('seller_dashboard') }}">Seller Centre</a>{% endif %}<a href="{{ url_for('driver_home') }}">Deliver with Yo</a></div>
-        <div><h4>Yo Services</h4><a href="{{ url_for('courier_home') }}">Yo Courier</a><a href="{{ url_for('tickets_home') }}">Yo Tickets</a><a href="{{ url_for('pay_home') }}">Yo Pay</a><a href="{{ url_for('pay_emi') }}">EMI calculator</a><a href="{{ url_for('rewards_home') }}">Yo Rewards &amp; daily quiz</a><a href="{{ url_for('blog_home') }}">Blog &amp; News</a></div>
+        <div><h4>Yo Services</h4><small translate="no">Yo Delivery 2.2</small><a href="{{ url_for('meals') }}">What's for dinner?</a><a href="{{ url_for('courier_home') }}">Yo Courier</a><a href="{{ url_for('tickets_home') }}">Yo Tickets</a><a href="{{ url_for('pay_home') }}">Yo Pay</a><a href="{{ url_for('pay_emi') }}">EMI calculator</a><a href="{{ url_for('rewards_home') }}">Yo Rewards &amp; daily quiz</a><a href="{{ url_for('blog_home') }}">Blog &amp; News</a></div>
         <div><h4>Let Us Help You</h4><a href="{{ url_for('account') }}">Your Account</a><a href="{{ url_for('track') }}">Track a parcel</a><a href="{{ url_for('help_page') }}#returns">Returns &amp; Replacements</a><a href="{{ url_for('help_page') }}">Help Centre</a><a href="{{ url_for('support_home') }}">Ask support</a><a href="{{ url_for('partner_api_page') }}">Courier partner API</a><a href="{{ url_for('find_page') }}">Search everything</a><a href="{{ url_for('status_page') }}">System status</a></div>
         <div><h4>Registered Office</h4><p translate="no">{{ CONTACTS.company }}<br>{% for line in CONTACTS.address_lines %}{{ line }}<br>{% endfor %}{{ CONTACTS.email }}<br>{{ CONTACTS.phone }}</p>
             {% if CONTACTS.social %}<p class="ftr-social" translate="no">{% for key, label, url in CONTACTS.social %}<a href="{{ url }}" target="_blank" rel="noopener me">{{ label }}</a>{% endfor %}</p>{% endif %}</div>
@@ -175,5 +176,6 @@
 <script src="{{ url_for('static', filename='v8.js') }}" defer></script>
 <script src="{{ url_for('static', filename='v10.js') }}" defer></script>
 {% block scripts %}{% endblock %}
+<script>document.addEventListener("keydown",event=>{if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();location.assign("/find");}});</script>
 </body>
 </html>

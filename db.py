@@ -15,6 +15,8 @@ Why: free web hosts (e.g. Render free plan) delete the local disk at every resta
 so an SQLite file there is reset again and again. A PostgreSQL database keeps the data.
 """
 
+import logging
+import weakref
 import queue
 import re
 import sqlite3
@@ -182,8 +184,11 @@ class PgConnection:
 
     def reset_sequence(self, table):
         cur = self.raw.cursor()
-        cur.execute(f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "
-                    f"COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)")
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", table):
+            raise ValueError("Invalid sequence table")
+        # Validated SQL identifier, sequence lookup uses a bound name.
+        cur.execute("SELECT setval(pg_get_serial_sequence(%s, 'id'), "  # nosec B608
+                    f'COALESCE((SELECT MAX(id) FROM "{table}"), 0) + 1, false)', (table,))
 
 
 class SqliteConnection:
@@ -232,6 +237,8 @@ class Database:
         self.serial_tables = set()
         self._driver = driver
         self._pool = queue.LifoQueue(maxsize=self.POOL_SIZE)
+        if self.is_postgres:
+            weakref.finalize(self, Database._drain, self._pool)
         if self.is_postgres and self._driver is None:
             try:
                 import psycopg                              # pip install "psycopg[binary]"
@@ -242,12 +249,16 @@ class Database:
 
     def close(self):
         """Version 1.10: close the kept PostgreSQL connections (the restore test opens a second database)."""
+        self._drain(self._pool)
+
+    @staticmethod
+    def _drain(pool):
         while True:
             try:
-                raw, _ = self._pool.get_nowait()
+                raw, _ = pool.get_nowait()
             except queue.Empty:
                 return
-            self._discard(raw)
+            Database._discard(raw)
 
     def init_schema(self, script):
         self.serial_tables = {m.lower() for m in re.findall(
@@ -291,7 +302,7 @@ class Database:
         try:
             raw.close()
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
 
     def _release(self, conn, healthy):
         if not self.is_postgres or not healthy:
@@ -323,7 +334,7 @@ class Database:
             try:
                 fn()
             except Exception:                           # an alert must never break a payment
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
 
     def describe(self):
         if not self.is_postgres:

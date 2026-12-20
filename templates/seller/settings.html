@@ -11,6 +11,7 @@
         <textarea id="about" name="about" rows="4" maxlength="400" required>{{ shop.about }}</textarea>
         <label for="payout">Where should we pay your earnings?</label>
         <input type="text" id="payout" name="payout_details" value="{{ shop.payout_details }}" required>
+        <label class="check"><input type="checkbox" name="watermark" value="yes" {% if shop.watermark %}checked{% endif %}> Watermark my product photos</label>
         <button class="btn btn-orange">Save</button>
         <p class="small muted">To change the shop name or country, please contact Yo Delivery support.</p>
     </form>

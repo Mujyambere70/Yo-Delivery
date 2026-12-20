@@ -19,7 +19,7 @@ import csv
 import hashlib
 import io
 import math
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from core import ShopError, now
 
@@ -304,7 +304,8 @@ class AnalyticsMixin:
         A weekly rhythm (busy Monday, quiet Sunday), a slow growth and some noise; marked as demo on the pages."""
         import random
         today = today or date.today()
-        rng = random.Random(7)
+        # Reproducible sample, no credentials or private codes.
+        rng = random.Random(7)  # nosec B311
         week = [1.25, 1.1, 1.0, 1.05, 1.15, 0.8, 0.55]
         with self.db() as conn:
             hubs = [dict(o) for o in conn.execute("SELECT place, country FROM offices WHERE kind = 'hub' AND place != ''")]

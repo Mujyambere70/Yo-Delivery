@@ -10,6 +10,7 @@ a database of an earlier version (the same "claim a settings key" rule as demo_v
     * the staff log fills itself while the demo is made
 """
 
+import logging
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -17,7 +18,8 @@ from werkzeug.security import generate_password_hash
 
 from core import ShopError, now
 
-PASSWORD = "Staff@2026"
+# Published sample account in demo fixture.
+PASSWORD = "Staff@2026"  # nosec B105
 
 # key, parent key, name, kind, country, place
 OFFICES = [
@@ -103,7 +105,7 @@ def _people(store):
         for email in staff:
             conn.execute("UPDATE users SET password = ? WHERE email = ?", (generate_password_hash(PASSWORD), email))
         conn.execute("UPDATE users SET country = 'RW', currency = 'RWF' WHERE email LIKE '%@example.com' AND email IN "
-                     f"({', '.join('?' * 4)})", ("claudine.uwimana@example.com", "eric.habimana@example.com",
+                     "(?, ?, ?, ?)", ("claudine.uwimana@example.com", "eric.habimana@example.com",
                                                    "jeanbosco.niyonzima@example.com", "diane.mukamana@example.com"))
         conn.execute("UPDATE users SET country = 'RU', currency = 'RUB', lang = 'ru' WHERE email IN (?, ?, ?)",
                      ("olga.smirnova@example.com", "dmitry.volkov@example.com", "irina.petrova@example.com"))
@@ -116,7 +118,7 @@ def _people(store):
     try:
         store.build_content_similar()                 # "similar products" from texts and pictures
     except Exception:
-        pass
+        logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     try:                                              # a real timetable (GTFS) for Kigali - Musanze
         import os
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "gtfs", "sample_rwanda.zip"), "rb") as f:

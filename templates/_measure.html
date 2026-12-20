@@ -1,0 +1,9 @@
+<details class="panel" id="measure">
+    <summary>Measure parcel</summary>
+    <p>Place A4 paper beside the parcel on a dark surface. Take a photo from above.</p>
+    <label>Camera or image<input type="file" accept="image/*" capture="environment"></label>
+    <output aria-live="polite"></output>
+    <span hidden data-error>Check parcel dimensions.</span>
+    {% for tier in ['Small parcel','Medium parcel','Large parcel'] %}<span hidden data-tier>{{ tier }}</span>{% endfor %}
+</details>
+<script defer src="{{ url_for('static', filename='parcel_measure.js') }}"></script>

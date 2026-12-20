@@ -13,6 +13,7 @@ v10_views.py - version 1.10 pages:
 Also: a Content-Security-Policy with a nonce for every script, gzip for text answers, the dark look.
 """
 
+import logging
 import gzip
 import hashlib
 import base64
@@ -132,9 +133,10 @@ def register(app, store, h):
     def csp(resp):
         if resp.mimetype == "text/html":
             nonce = getattr(g, "csp_nonce", None) or csp_nonce()
+            wasm = " 'wasm-unsafe-eval'" if request.endpoint in {"driver_job", "seller_product_new", "seller_product_edit", "courier_book"} else ""
             resp.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
-                f"script-src 'self' 'nonce-{nonce}' 'unsafe-hashes' {hashes}; "
+                f"script-src 'self' 'nonce-{nonce}' 'unsafe-hashes'{wasm} {hashes}; "
                 "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org; "
                 "connect-src 'self' ws: wss:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self'; "
                 "frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
@@ -201,7 +203,7 @@ def register(app, store, h):
             try:
                 store.use_referral(h.user_id(), ref)
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
             session.pop("ref", None)
         return resp
 
@@ -477,7 +479,7 @@ def register(app, store, h):
                     else:
                         idle += 1
             except Exception:                 # the browser went away
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
             finally:
                 _ws_open[0] -= 1
     else:

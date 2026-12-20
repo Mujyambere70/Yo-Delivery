@@ -1,15 +1,15 @@
-# Yo Delivery 2.1, the Yo super app for the whole world and the team that runs it: shop · courier · tickets · pay · rewards · chat · staff · payroll · invoices · help desk (Python + Flask)
+# Yo Delivery 2.2, the Yo super app for the whole world and the team that runs it: shop · courier · tickets · pay · rewards · chat · staff · payroll · invoices · help desk (Python + Flask)
 
 **Designed and developed by Jean Michel Mujyambere**: [github.com/Mujyambere70](https://github.com/Mujyambere70)
 
-**Version names / Номера версий:** the first ten releases are called 1.1 to 1.10 (1.1 was the first Python shop, 1.10 the last one of the first series). **This release is 2.1**, the start of the second series; then come 2.2 up to 2.10, then 3.1, and so on. The Python files keep their short names (`v9.py` holds version 1.9, `v10.py` version 1.10, `v2_1.py` version 2.1). / Первые десять выпусков называются с 1.1 по 1.10; этот выпуск 2.1, дальше 2.2 … 2.10, потом 3.1.
+**Version names / Номера версий:** the first ten releases are called 1.1 to 1.10 (1.1 was the first Python shop, 1.10 the last one of the first series). **This release is 2.2**. The second series began at 2.1. The Python files keep their short names (`v9.py` holds version 1.9, `v10.py` version 1.10, `v2_1.py` version 2.1). / Первые десять выпусков называются с 1.1 по 1.10; этот выпуск 2.2, дальше 2.3 … 2.10, потом 3.1.
 
 Yo Delivery started in 2023 as a university project, *"a delivery service for documents, groceries and
 packages in the Ambala Division, with real-time tracking, and orders routed automatically to delivery
 drivers"*. Version 1.2 made it an international online shop and marketplace, version 1.3 turned it into a small
 **super app** (courier service, wallet, rewards, news), version 1.4 added **Yo Tickets** (bus, train and flight
 tickets with seat maps, QR e-tickets and a conductor app), and **version 1.5 opens it to the whole world**: every town
-and village (all of Russia and India, every village of Rwanda), 154 home currencies, couriers and tickets anywhere.
+and village (all of Russia and India, every village of Rwanda), a date-dependent list of home currencies, couriers and tickets anywhere.
 **Version 1.6 adds the people who run it**: an office tree, workers and managers, abilities given by the
 administrator, shifts, attendance, tasks and an activity log, and works through the future scope of version 1.5.
 **Version 1.7 works through the limitations and future scope of version 1.6**: contracts, holidays and payroll with
@@ -43,6 +43,38 @@ One account and one wallet for everything.
 > картой работает в **тестовом режиме** (без реальных денег), ничего не доставляется, настоящие билеты не продаются.
 
 ---
+
+## Version 2.2
+
+This build keeps one account, one shopping cart and one rewards ledger. Press **Ctrl+K** or **Cmd+K** for search across the shop, help pages and your own orders. Use the shortcuts there for meals and games.
+
+| Where | What changed |
+|---|---|
+| Seller Centre, Add product | Scan a product code from the phone camera or a file. A known public SKU can fill an empty title and category. Select a spelling suggestion to apply it. |
+| Seller Centre, Photos | Auto-Fix removes a connected, nearly uniform backdrop and pads the subject to a white 1000 px square. Check the preview before saving. Shop settings can apply the shop name to new uploads. |
+| Seller Centre and Book a pickup | Place an A4 sheet and the parcel side by side. Photograph them from above against a dark background. Check the footprint manually. Suggested sizes use the longer side, up to 30, 60 or 120 cm. This is an estimate. Enter weight and height separately for the existing quote. |
+| Seller moderation | Other approved shops' active descriptions are compared by token frequency and word order. A score above 80% alerts the seller and shows the matching IDs to the moderator. No automatic rejection. |
+| Buyer support | Low star ratings and English or Russian complaint words can open a priority case in the existing help desk. The same review cannot open a second case. |
+| Shop, /meals | Filter three kits by diet and INR budget. Each kit adds one retail pack per ingredient. A stock or quantity failure rolls back the entire addition. |
+| Yo Tickets | A trip's seat page compares its cheapest observed fare with up to seven previous dates. The first three dates build history. A 2% range counts as near the average. No future fare is guaranteed. |
+| Yo Rewards, /rewards/games | Code match, Word guess and Typing race award five points each, once per server day. Word and typing prompts use English. The server checks turns and elapsed time. The existing quiz remains separate. |
+| Courier app, active job | Check shipment labels before pickup or handoff. The optional camera tool sounds a chime after about 1.5 seconds of continuous bilateral eye closure. Start only while parked. Visibility changes and Stop release the stream. Poor light, glasses or missing face landmarks can prevent alerts. Stop driving if tired. |
+
+The parcel and barcode files and alertness video stay in the browser. Seller photos selected for publication are uploaded. Existing identity checks and delivery evidence have their own upload flows. The new browser modules use local static assets. No camera provider key is needed.
+
+[Design diagram](docs/architecture22.png) · [Data links](docs/schema22.png) · [Validation notes](docs/release-2.2.md)
+
+![Meal cart](docs/meals.png)
+
+### Setup and checks
+
+Use Python 3.12 and install requirements.txt. Start with `flask --app app run`. On startup, the existing migration code creates five tables and adds sellers.watermark. Use an isolated copy before upgrading an existing deployment. Open /healthz and /status to check the version.
+
+Run `python -m unittest discover -s tests -v` first on SQLite. Repeat with TEST_DATABASE_URL set only to a disposable PostgreSQL database. The test helper drops its public schema. YO_TEST_SNAPSHOT=1 reuses a demo fixture within one run. PostgreSQL snapshot tests also need compatible pg_dump and pg_restore clients. The default runs without that option.
+
+Use `python tools/i18n_check.py`, `python tools/collect_strings.py --lang=ru`, `python tools/release_check.py` and `python tools/a11y_check.py /path/to/axe.min.js`. For browser checks install Playwright and Chromium or set CHROMIUM to the system browser. The existing performance limits are unchanged.
+
+Import [the Grafana dashboard](ops/grafana.json) with a Prometheus source scraping /metrics using METRICS_TOKEN. The dashboard has eight panels. It has not been installed on a live Grafana server. The release workflow needs FLY_API_TOKEN in GitHub Actions. Keep provider credentials in Fly secrets.
 
 ## What is new in version 2.1: ready for a real launch / Что нового в версии 2.1
 
@@ -184,7 +216,7 @@ As `seller@example.com`: *Insights* and *My products → add from CSV*. As `admi
 | Part | What it does |
 |---|---|
 | **485,665 places** (`geo.py`, `/places`) | Every town of the world with 1,000+ people (GeoNames), **every settlement of Russia** (151,212 more villages, khutors and stanitsas with real coordinates and Russian names; search also in Russian letters: *Красноярск*, *Хилово*), **every village, cell and sector of Rwanda** (14,839 villages, e.g. Mugunga, Gakenke district), **154,874 Indian post offices with their PIN codes**, 3,214 airports. A read-only SQLite file built from `data/geo/places.tsv.gz` (in the Docker image at build time); prefix search with "name, district" and PIN search; the time zone of every place |
-| **Home currencies** | 154 currencies (Babel / Unicode CLDR); the default comes from the account country or the browser language (`rw-RW` → RWF); a short menu + "all currencies" list; rates every hour; zero-decimal currencies (RWF, JPY…); cards are charged in the visitor's currency where gateways support it, otherwise in USD. **Times are shown in the visitor's own time zone** |
+| **Home currencies** | 153 currencies in the local 2.2 check (Babel / Unicode CLDR); the default comes from the account country or the browser language (`rw-RW` → RWF); a short menu + "all currencies" list; rates every hour; zero-decimal currencies (RWF, JPY…); cards are charged in the visitor's currency where gateways support it, otherwise in USD. **Times are shown in the visitor's own time zone** |
 | **Courier anywhere** | Pickup and delivery in any town or village: place search with autocomplete in the forms, a **pin on the door** (Leaflet + OpenStreetMap), road distance from **OSRM** (OpenStreetMap routing) kept in a cache table (straight line × 1.3 without internet), zones inside every country (local / nearby / whole country, abroad near / world), Indian GST only inside India. A courier also serves the villages up to 15 km around their town. Demo robot couriers appear in a new place when a parcel is booked there |
 | **Real street map** | The live tracking map shows OpenStreetMap streets and the road the courier drives (the drawn map is kept as a fallback) |
 | **Tickets worldwide** | Buses in every country (and between neighbours: Kigali → Kampala), trains where there are trains (not in Rwanda), flights between all airports with the nearest airport for villages; **connections with one change** (two linked bookings, paid and cancelled together), **round trips** (no convenience fee on the way back), **waiting lists** for full trains (confirmed automatically when a seat comes back; all the money back at chart time) |
@@ -441,6 +473,7 @@ yo_delivery_py/
 ├── v8_views.py, demo_v8.py   Pages and demo content of version 1.8 (/menu, /work, /contact, /admin/site, /admin/kb …)
 ├── v9.py, v9_views.py, demo_v9.py   (v1.9) Translations, drafts, search with typos, swaps, onboarding, help-desk files and stars, buy again, seller insights and CSV, live maps, signature sandbox, status, limits, restore test
 ├── sso.py, passkeys.py, filescan.py   (v1.10) Sign-in with Google, Microsoft, Apple, Facebook, Yandex, GitHub; passkeys (WebAuthn, CBOR); file safety check (+ ClamAV)
+├── v2_2.py, v2_2_views.py   Listing studio, support cases, meals, fare history and daily games
 ├── v2_1.py, v2_1_views.py, demo_v2_1.py   (v2.1) Maintenance mode, feature flags, audit chain, tracing and /metrics, anomalies, KPIs, staffing, SMS codes, Mailgun / Postmark, UPI, payouts, IRP / EDO outbox, embeddings, learning search, Rwanda holidays, legal check, photo vs ID, consents, residency
 ├── stemmers.py       (v2.1) Snowball stemmers (English, Russian, French, Spanish, Arabic, Hindi) and Chinese pairs
 ├── v10.py, v10_views.py, demo_v10.py   (v1.10) Devices, search by meaning and synonyms, saved cards, arrival times, offline courier steps, working-time rules, job checklists, holiday import, worker photos, CSV updates, draft review, gallery, PostgreSQL restore test, servers, alerts, questions, invitations, CSP, gzip, dark look
@@ -462,10 +495,10 @@ yo_delivery_py/
 │                     make_dark_css.py (v1.10: builds static/dark.css from the other CSS files),
 │                     i18n_check.py + glossary.tsv (v2.1: translation check), perf_budget.json (v2.1: budget of the release check)
 ├── Dockerfile, fly.toml   Fly.io deployment with Gunicorn
-└── tests/            478 tests (SQLite and PostgreSQL)
+└── tests/            491 test cases for SQLite and PostgreSQL
 ```
 
-## Database (147 tables + the read-only places file)
+## Database (152 tables + the read-only places file)
 Version 1.2: users, addresses, products, categories, cart, wishlist, orders, order_items, order_events, reviews,
 coupons, settings, media, activity, sellers, payouts, views, notifications, push_subscriptions, password_resets,
 payments, returns, fx_rates, backups.
@@ -499,6 +532,8 @@ project (fictional "Sample Highland Coaches").
 **Version 1.10:** `user_identities`, `passkeys`, `user_sessions`, `saved_cards`, `search_synonyms`, `work_rules`, `staff_photos`,
 `file_scans`, `courier_offline`, `draft_reviews`, `machine_beats`, `product_watches`, `cart_touch`, `product_questions`,
 `referral_codes`, `referral_uses` (+ new column `users.password_set`).
+**Version 2.2:** `listing_details`, `review_cases`, `meal_kits`, `ticket_price_history`, `daily_games` and the per-shop watermark switch.
+
 **Version 2.1:** `maintenance_state`, `maintenance_windows`, `feature_flags`, `audit_events`, `phone_codes`, `sms_outbox`, `traces`,
 `anomalies`, `search_learn`, `embeddings`, `consents`, `consent_log`, `doc_outbox`, `staff_photo_checks`, `payout_sends`
 (+ new columns: legal check of `work_rules`, `sellers.fund_account_id`).
@@ -522,12 +557,12 @@ search "claim". Sign in as `admin@example.com`: *Site content* (change the phone
   tests with screen-reader users yet; translations still need native speakers.
 - The list of Russian settlements is licensed CC BY-NC-SA 4.0 (non-commercial use only).
 
-## Future scope (version 2.2)
+## Open work after version 2.2
 - Sign contracts with one payment provider, one SMS provider and one courier partner and switch their parts live.
 - Register in the IRP sandbox and with one EDO operator, then send real test documents.
 - A second database in Russia for Russian users, with the shop choosing the database by the user's country.
 - An outside security audit and tests with screen-reader users; native speakers for the Kinyarwanda, Arabic and Chinese texts.
-- A Grafana board on `/metrics`, and the time budget measured on a fixed machine.
+- Connect ops/grafana.json to the deployed metrics service and measure timing on dedicated hardware.
 
 The Kinyarwanda translation was prepared by the developer and should be reviewed by a native speaker
 before real use.

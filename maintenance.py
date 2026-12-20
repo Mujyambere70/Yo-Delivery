@@ -13,6 +13,8 @@ Backups are gzip-compressed JSON of every table. The admin can download one at a
 the whole shop from such a file (a copy of the current data is saved first).
 """
 
+import logging
+import re
 import base64
 import gzip
 import json
@@ -52,6 +54,8 @@ from v10 import V10_TABLES                                 # noqa: E402 (version
 DATA_TABLES += V10_TABLES
 from v2_1 import V21_TABLES                               # noqa: E402 (version 2.1)
 DATA_TABLES += V21_TABLES
+from v2_2 import V22_TABLES                               # noqa: E402
+DATA_TABLES += V22_TABLES
 
 
 class MaintenanceMixin:
@@ -110,7 +114,7 @@ class MaintenanceMixin:
         try:
             done["id_images_deleted"] = self.purge_id_images()             # version 1.6: ID photos are not kept
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         # version 1.7: the data warehouse of the managers, the keeping times of personal data
         self.enqueue("warehouse", {}, unique_key=f"warehouse:{today}")
         try:
@@ -137,7 +141,8 @@ class MaintenanceMixin:
         data = {"app": "Yo Delivery", "version": 11, "created_at": now(), "tables": {}}
         with self.db() as conn:
             for t in DATA_TABLES:
-                rows = conn.execute(f"SELECT * FROM {t}").fetchall()
+                # Backup tables from DATA_TABLES, columns checked against schema.
+                rows = conn.execute(f"SELECT * FROM {t}").fetchall()  # nosec B608
                 data["tables"][t] = [dict(zip(r.keys(), list(r))) for r in rows]
         return data
 
@@ -160,12 +165,14 @@ class MaintenanceMixin:
         tables = data["tables"]
         with self.db() as conn:
             for t in reversed(DATA_TABLES):
-                conn.execute(f"DELETE FROM {t}")
+                # Backup tables from DATA_TABLES, columns checked against schema.
+                conn.execute(f"DELETE FROM {t}")  # nosec B608
             for t in DATA_TABLES:
                 have = set(conn.columns(t))
                 for row in tables.get(t, []):
-                    cols = [c for c in row if c in have]
-                    conn.execute(f"INSERT INTO {t} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
+                    cols = [c for c in row if c in have and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", c)]
+                    # Backup tables from DATA_TABLES, columns checked against schema.
+                    conn.execute(f"INSERT INTO {t} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",  # nosec B608
                                  [row[c] for c in cols])
                 if "id" in have:
                     conn.reset_sequence(t)

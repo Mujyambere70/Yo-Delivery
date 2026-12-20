@@ -2,7 +2,6 @@
 rewards_views.py - Yo Rewards pages: points, the daily quiz, rewards and personal coupons.
 """
 
-from datetime import date
 
 from flask import flash, redirect, render_template, request, url_for
 

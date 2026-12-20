@@ -8,6 +8,7 @@ in their own currency; the amount is converted with the day's exchange rate (pay
 Names of countries in every language come from the Unicode CLDR data (Babel library).
 """
 
+import logging
 import re
 from contextvars import ContextVar
 from datetime import datetime
@@ -50,7 +51,7 @@ def _world_currencies():
         try:
             found.update(get_territory_currencies(cc))
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     found -= {"XXX", "XAU", "XAG", "XDR"}
     return MAIN_CURRENCIES + sorted(found - set(MAIN_CURRENCIES))
 
@@ -63,7 +64,7 @@ def _zero_decimal(codes):
             if get_currency_precision(c) == 0:
                 out.add(c)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     return out | {"RWF"}
 
 

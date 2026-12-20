@@ -8,6 +8,20 @@
 <p class="info-box small">Prices are in Indian rupees (₹), the shop's own currency; customers see them converted to their currency. After saving, our team checks the product before it appears in the shop.</p>
 <form method="post" enctype="multipart/form-data" class="pform">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include "_scan_code.html" %}
+    <section class="panel">
+        <label for="sku">SKU</label>
+        <input id="sku" name="sku" maxlength="80" value="{{ form.get('sku', details.get('sku','')) }}" translate="no">
+        <button class="btn btn-outline" id="spell" type="button">Check spelling</button>
+        <output id="corrections" translate="no" aria-live="polite"></output>
+        <div class="form-grid">
+            {% for key, label in [('length_cm','Length in cm'),('width_cm','Width in cm')] %}
+            <label>{{ label }}<input type="number" min="0" max="120" name="{{ key }}" value="{{ form.get(key, details.get(key,'') or '') }}"></label>
+            {% endfor %}
+        </div>
+    </section>
+    {% include "_measure.html" %}
+    <script defer src="{{ url_for('static', filename='photo_studio.js') }}"></script>
     <section class="panel">
         <h2>1. Basic information</h2>
         <div class="form-grid">
@@ -40,6 +54,7 @@
         {% endif %}
         <label for="images">Upload 1 to 3 pictures (JPG, PNG or WEBP){{ ' *' if not p }}</label>
         <input type="file" id="images" name="images" accept=".jpg,.jpeg,.png,.webp" multiple {% if not p %}required{% endif %} onchange="preview(this)">
+        <button class="btn btn-outline" id="fix" type="button">Auto-Fix Photo</button> <output id="photo-status" aria-live="polite"></output>
         <p class="small muted">The first picture is the main photo. If you upload only one, the 2nd and 3rd gallery pictures are made from it automatically. All pictures are saved as 800&times;800 JPG.</p>
         <div class="cur-imgs" id="preview"></div>
     </section>

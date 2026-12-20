@@ -92,7 +92,8 @@ def _draft(store):
 
 def _searches(store):
     """A month of searches, as visitors would type them (the corrections are worked out by the shop itself)."""
-    rng = random.Random(9)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(9)  # nosec B311
     rows = []
     for q, hits in SEARCHES:
         for _ in range(rng.randrange(2, 9)):
@@ -134,7 +135,8 @@ def _first_days(store):
 
 
 def _help_desk(store):
-    rng = random.Random(99)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(99)  # nosec B311
     with store.db() as conn:
         done = conn.execute("SELECT number, user_id FROM support_tickets WHERE status IN ('Answered', 'Solved', 'Closed') "
                             "ORDER BY id").fetchall()
@@ -169,7 +171,8 @@ def _customer(store):
 
 
 def _limits(store):
-    rng = random.Random(19)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(19)  # nosec B311
     rows = []
     for _ in range(5):
         at = datetime.now() - timedelta(days=rng.randrange(0, 6), minutes=rng.randrange(0, 1440))

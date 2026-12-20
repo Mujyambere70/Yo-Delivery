@@ -1,0 +1,1 @@
+digraph G { graph [rankdir=LR,bgcolor="white",nodesep=.2,ranksep=.28];node[shape=box,style="rounded,filled",fillcolor="#E7EEF9",color="#365686",fontname="Liberation Sans",fontsize=13];edge[color="#365686",arrowsize=.7];"Delivered?" -> "Save review" -> "Score" -> "Strongly negative?" -> "Claim review ID" -> "Support ticket"; "Score" -> "No action";}

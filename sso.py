@@ -33,27 +33,33 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 PROVIDERS = {
     "google": {"name": "Google", "kind": "oidc", "pkce": True,
-               "auth": "https://accounts.google.com/o/oauth2/v2/auth", "token": "https://oauth2.googleapis.com/token",
+               # Public OAuth endpoint URL.
+               "auth": "https://accounts.google.com/o/oauth2/v2/auth", "token": "https://oauth2.googleapis.com/token",  # nosec B105
                "jwks": "https://www.googleapis.com/oauth2/v3/certs",
                "issuers": ("https://accounts.google.com", "accounts.google.com"), "scope": "openid email profile"},
     "microsoft": {"name": "Microsoft", "kind": "oidc", "pkce": True,
                   "auth": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
-                  "token": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+                  # Public OAuth endpoint URL.
+                  "token": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",  # nosec B105
                   "jwks": "https://login.microsoftonline.com/{tenant}/discovery/v2.0/keys",
                   "issuers": ("https://login.microsoftonline.com/{tid}/v2.0",), "scope": "openid email profile"},
     "apple": {"name": "Apple", "kind": "oidc", "pkce": False, "form_post": True,
-              "auth": "https://appleid.apple.com/auth/authorize", "token": "https://appleid.apple.com/auth/token",
+              # Public OAuth endpoint URL.
+              "auth": "https://appleid.apple.com/auth/authorize", "token": "https://appleid.apple.com/auth/token",  # nosec B105
               "jwks": "https://appleid.apple.com/auth/keys", "issuers": ("https://appleid.apple.com",),
               "scope": "name email"},
     "facebook": {"name": "Facebook", "kind": "oauth", "pkce": True,
                  "auth": "https://www.facebook.com/v19.0/dialog/oauth",
-                 "token": "https://graph.facebook.com/v19.0/oauth/access_token",
+                 # Public OAuth endpoint URL.
+                 "token": "https://graph.facebook.com/v19.0/oauth/access_token",  # nosec B105
                  "profile": "https://graph.facebook.com/me?fields=id,name,email", "scope": "email public_profile"},
     "yandex": {"name": "Yandex", "kind": "oauth", "pkce": True,
-               "auth": "https://oauth.yandex.ru/authorize", "token": "https://oauth.yandex.ru/token",
+               # Public OAuth endpoint URL.
+               "auth": "https://oauth.yandex.ru/authorize", "token": "https://oauth.yandex.ru/token",  # nosec B105
                "profile": "https://login.yandex.ru/info?format=json", "scope": "login:email login:info"},
     "github": {"name": "GitHub", "kind": "oauth", "pkce": True,
-               "auth": "https://github.com/login/oauth/authorize", "token": "https://github.com/login/oauth/access_token",
+               # Public OAuth endpoint URL.
+               "auth": "https://github.com/login/oauth/authorize", "token": "https://github.com/login/oauth/access_token",  # nosec B105
                "profile": "https://api.github.com/user", "emails": "https://api.github.com/user/emails",
                "scope": "read:user user:email"},
 }

@@ -11,6 +11,8 @@
             <div class="earn" style="font-size:22px;color:var(--green);font-weight:800">+{{ j.earning|rupees }}</div>
         </div>
     </section>
+    {% if mine %}{% include "_scan_code.html" %}{% endif %}
+    {% if mine and j.next in ("pickup","handover","deliver") %}{% include "driver/_guard.html" %}{% endif %}
     <div class="od-grid two">
         <section class="panel">
             <h3>&#127991; Pickup</h3>

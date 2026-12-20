@@ -77,7 +77,7 @@ ONBOARDING = [                     # key, text, checked by the system?
     ("tools", "Knows where his own tool is (the My work button)", False),
     ("rules", "Read the rules about customer data", False), ("buddy", "Met the colleague who helps in the first weeks", False),
 ]
-LIMITS = {"search": (40, 60), "login": (10, 600), "upload": (12, 600)}       # name -> (how many, in seconds)
+LIMITS = {"tools": (90, 60), "search": (40, 60), "login": (10, 600), "upload": (12, 600)}       # name -> (how many, in seconds)
 FILE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "application/pdf": ".pdf"}
 MAX_FILE = 2_000_000
 CSV_COLUMNS = ("name", "brand", "category", "price", "mrp", "stock", "about", "tags")
@@ -732,7 +732,8 @@ class V9Mixin:
                 with copy.db() as conn:
                     bad = []
                     for t, want in data["tables"].items():
-                        have = conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]           # noqa: S608 (our own table names)
+                        # Internal schema list.
+                        have = conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]  # nosec B608
                         tables, rows = tables + 1, rows + have
                         if have != len(want):
                             bad.append(f"{t}: {have} of {len(want)}")

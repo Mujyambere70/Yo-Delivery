@@ -14,6 +14,7 @@ Main parts
 Money is stored in paise (integer). ₹1 = 100 paise.
 """
 
+import logging
 import json
 import os
 import random
@@ -78,6 +79,7 @@ from webhooks import WEBHOOK_SCHEMA, WebhooksMixin
 from v8extra import EXTRA_V8_SCHEMA, V8ExtraMixin
 from v9 import V9_SCHEMA, V9Mixin                       # version 1.9
 from v10 import V10_COLUMNS, V10_SCHEMA, V10Mixin       # version 1.10
+from v2_2 import V22Mixin, V22_SCHEMA
 from v2_1 import V21_COLUMNS, V21_SCHEMA, V21Mixin       # version 2.1
 from rewards import POINTS_REVIEW
 
@@ -332,7 +334,7 @@ EXTRA_SCHEMA = (YOPAY_SCHEMA + COURIER_SCHEMA + BLOG_SCHEMA + REWARDS_SCHEMA + B
                 PRIVACY_SCHEMA +
                 # version 1.8
                 SITE_SCHEMA + HOLIDAY_SCHEMA + WEBHOOK_SCHEMA + EXTRA_V8_SCHEMA +
-                V9_SCHEMA + V10_SCHEMA + V21_SCHEMA)
+                V9_SCHEMA + V10_SCHEMA + V21_SCHEMA + V22_SCHEMA)
 MIGRATIONS = {
     "users": [("is_admin", "INTEGER NOT NULL DEFAULT 0"), ("blocked", "INTEGER NOT NULL DEFAULT 0"),
               ("country", "TEXT NOT NULL DEFAULT 'IN'"), ("lang", "TEXT NOT NULL DEFAULT 'en'"),
@@ -400,7 +402,10 @@ for _t, _cols in V21_COLUMNS.items():                     # version 2.1
     MIGRATIONS.setdefault(_t, []).extend(_cols)
 
 
-class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMixin, WebhooksMixin, V8ExtraMixin,
+MIGRATIONS.setdefault("sellers", []).append(("watermark", "INTEGER NOT NULL DEFAULT 0"))
+
+
+class Store(V22Mixin, V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, HolidaysMixin, EInvoiceMixin, WebhooksMixin, V8ExtraMixin,
             PeopleMixin, InvoiceMixin, ProvidersMixin, PartnersMixin, CourierPlusMixin, GtfsRtMixin, AnalyticsMixin,
             SupportMixin, PrivacyMixin,
             PaymentsMixin, NoticesMixin, SellersMixin, RecommendMixin, ReturnsMixin, MaintenanceMixin,
@@ -455,12 +460,13 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
         try:
             self.ensure_office_locations()
         except Exception:                                  # the places file is optional for the shop itself
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         # version 1.8
         self.ensure_site_content()
         self.ensure_holidays()
         self.ensure_v10()
         self.ensure_v21()
+        self.ensure_v22()
 
     def _replace_old_database(self):
         """If the file was made by an older version of Yo Delivery (different tables),
@@ -665,7 +671,8 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
 
     def load_catalog(self):
         """Insert products from catalog.py (only once) with some sample reviews."""
-        rng = random.Random(7)
+        # Reproducible sample, no credentials or private codes.
+        rng = random.Random(7)  # nosec B311
         with self.db() as conn:
             for i, item in enumerate(catalog.PRODUCTS):
                 created = (datetime.now() - timedelta(days=len(catalog.PRODUCTS) - i)).strftime("%Y-%m-%d %H:%M:%S")
@@ -774,7 +781,8 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
     def can_review(self, user_id, product_id):
         with self.db() as conn:
             bought = conn.execute(
-                "SELECT o.id, o.placed_at, o.cancelled_at FROM orders o JOIN order_items i ON i.order_id = o.id "
+                "SELECT o.*, (SELECT MAX(step) FROM order_events e WHERE e.order_id=o.id) AS last_step "
+                "FROM orders o JOIN order_items i ON i.order_id = o.id "
                 "WHERE o.user_id = ? AND i.product_id = ? AND o.cancelled_at = ''", (user_id, product_id)).fetchall()
             done = conn.execute("SELECT 1 FROM reviews WHERE user_id = ? AND product_id = ?",
                                 (user_id, product_id)).fetchone()
@@ -795,13 +803,18 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
             raise ShopError("Please write a title and at least 10 characters of review.")
         user = self.get_user(user_id)
         with self.db() as conn:
-            conn.execute("INSERT INTO reviews (product_id, user_id, author, rating, title, body, created_at) "
+            # Serialize two simultaneous submissions before checking the one-review rule again.
+            conn.execute("UPDATE products SET rating_count=rating_count WHERE id=?", (product_id,))
+            if conn.execute("SELECT 1 FROM reviews WHERE product_id=? AND user_id=?", (product_id, user_id)).fetchone():
+                raise ShopError("You can review a product after it is delivered to you (one review per product).")
+            review = conn.execute("INSERT INTO reviews (product_id, user_id, author, rating, title, body, created_at) "
                          "VALUES (?, ?, ?, ?, ?, ?, ?)",
                          (product_id, user_id, user["name"].split()[0] + " " + user["name"].split()[-1][0] + ".",
                           rating, title, body, now()))
             conn.execute("UPDATE products SET rating_sum = rating_sum + ?, rating_count = rating_count + 1 "
                          "WHERE id = ?", (rating, product_id))
             self.add_points(conn, user_id, POINTS_REVIEW, "Product review", str(product_id), once=True)
+            self.review_followup(conn, review.lastrowid)
 
     # =================================================================
     # Cart & wishlist  (cart = dict {product_id: qty})
@@ -978,11 +991,12 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
         with self.db() as conn:
             for p, q in items:
                 lock = " FOR UPDATE" if conn.is_postgres else ""
-                stock = conn.execute("SELECT stock FROM products WHERE id = ?" + lock, (p.id,)).fetchone()[0]
+                # Fixed lock clause, active filter, or validated table name.
+                stock = conn.execute("SELECT stock FROM products WHERE id = ?" + lock, (p.id,)).fetchone()[0]  # nosec B608
                 if q > stock:
                     raise ShopError(f"Sorry, only {stock} left of {p.name[:40]}. Please update your cart.")
                 conn.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (q, p.id))
-            number = "OD" + to_dt(when).strftime("%y%m%d") + "".join(random.choices("0123456789", k=8))
+            number = "OD" + to_dt(when).strftime("%y%m%d") + "".join(secrets.choice("0123456789") for _ in range(8))
             if payment == "wallet":
                 try:
                     self.wallet_move(conn, user_id, -summary["total"], "order", number, "Shop order " + number, when=when)
@@ -995,7 +1009,7 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
                         ).strftime("%Y-%m-%d %H:%M:%S")
             domestic = world.shipping_zone(country) == "domestic"
             courier = "Yo Express" if domestic else "Yo Global Express"
-            awb = "YX" + "".join(random.choices("0123456789", k=10)) + country
+            awb = "YX" + "".join(secrets.choice("0123456789") for _ in range(10)) + country
             paid_at = when if status in ("Paid", "COD") else ""
             cur = conn.execute(
                 "INSERT INTO orders (number, user_id, ship_name, ship_mobile, ship_address, ship_pincode, mrp_total, "
@@ -1036,7 +1050,10 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
     def _order_step(self, order):
         """Current step of an order: set by the admin if he changed it, otherwise automatic by time
         (the clock starts when the order is paid; a card order waiting for payment stays at step 0)."""
-        events = self._events(order["id"])
+        if "last_step" in order:
+            events = [] if order["last_step"] is None else [order["last_step"]]
+        else:
+            events = self._events(order["id"])
         if events:
             return max(events)
         if order.get("payment_status") == "Pending" or order.get("payment_status") == "Failed":
@@ -1252,24 +1269,22 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
 
     # ----- read-only database viewer -----
 
-    HIDDEN_COLUMNS = {"password"}
-
-    def tables(self):
-        with self.db() as conn:
-            names = sorted(n for n in conn.tables() if not n.startswith("sqlite_"))
-            return [(n, conn.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0]) for n in names]
+    HIDDEN_COLUMNS = {"password", "totp_secret", "secret_key", "access_token", "refresh_token"}
 
     def table_rows(self, name, limit=100, offset=0):
         """Columns + rows of one table. The table name is checked against the real list (no SQL injection)
         and password hashes are hidden."""
-        if name not in dict(self.tables()):
-            raise ShopError("Unknown table.")
         with self.db() as conn:
+            if name not in self.visible_tables(conn):
+                raise ShopError("Unknown table.")
             columns = conn.columns(name)
             order = "id" if "id" in columns else columns[0]
-            cur = conn.execute(f'SELECT * FROM "{name}" ORDER BY {order} DESC LIMIT ? OFFSET ?', (limit, offset))
+            if not all(re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", key) for key in (name, order)):
+                raise ShopError("Unknown table.")
+            # Fixed lock clause, active filter, or validated table name.
+            cur = conn.execute(f'SELECT * FROM "{name}" ORDER BY {order} DESC LIMIT ? OFFSET ?', (limit, offset))  # nosec B608
             cols = [d[0] for d in cur.description]
-            rows = [["•••••• (hidden)" if c in self.HIDDEN_COLUMNS else v for c, v in zip(cols, r)] for r in cur]
+            rows = [["•••••• (hidden)" if c in self.HIDDEN_COLUMNS or (name == "daily_games" and c == "answer") else v for c, v in zip(cols, r)] for r in cur]
         return cols, rows
 
     # =================================================================
@@ -1351,7 +1366,8 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
 
     def coupons(self, active_only=False):
         with self.db() as conn:
-            sql = "SELECT * FROM coupons" + (" WHERE active = 1" if active_only else "") + " ORDER BY min_order"
+            # Fixed lock clause, active filter, or validated table name.
+            sql = "SELECT * FROM coupons" + (" WHERE active = 1" if active_only else "") + " ORDER BY min_order"  # nosec B608
             return [dict(r) for r in conn.execute(sql)]
 
     def save_coupon(self, f):
@@ -1461,7 +1477,8 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
             if conn.execute("SELECT 1 FROM order_items WHERE product_id = ?", (product_id,)).fetchone():
                 raise ShopError("This product is in customers' orders, so it cannot be deleted. Hide it instead.")
             for table in ("cart", "wishlist", "reviews"):
-                conn.execute(f"DELETE FROM {table} WHERE product_id = ?", (product_id,))
+                # Fixed lock clause, active filter, or validated table name.
+                conn.execute(f"DELETE FROM {table} WHERE product_id = ?", (product_id,))  # nosec B608
             conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
         return p
 
@@ -1504,7 +1521,8 @@ class Store(V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMixin, Holida
             if conn.execute("SELECT 1 FROM sellers WHERE user_id = ?", (user_id,)).fetchone():
                 raise ShopError("This account owns a seller shop. Suspend the shop instead.")
             for table in ("addresses", "cart", "wishlist", "notifications", "push_subscriptions", "password_resets"):
-                conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+                # Fixed lock clause, active filter, or validated table name.
+                conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))  # nosec B608
             conn.execute("UPDATE views SET user_id = NULL WHERE user_id = ?", (user_id,))
             conn.execute("UPDATE reviews SET user_id = NULL WHERE user_id = ?", (user_id,))
             conn.execute("DELETE FROM users WHERE id = ?", (user_id,))

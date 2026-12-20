@@ -13,7 +13,7 @@ yopay.py - Yo Pay, the wallet of the Yo super app (mixin class used by Store).
 Money is in paise (₹1 = 100 paise), like the rest of the shop.
 """
 
-import random
+import secrets
 from datetime import datetime
 
 from werkzeug.security import check_password_hash
@@ -170,7 +170,7 @@ class YoPayMixin:
         if user["wallet"] + amount > MAX_BALANCE:
             raise ShopError(f"A Yo Pay wallet can keep at most {world.price(MAX_BALANCE)}.")
         digits, ok, message = card_check(card, expiry, cvc, name)
-        ref = "TOP" + datetime.now().strftime("%y%m%d") + "".join(random.choices("0123456789", k=8))
+        ref = "TOP" + datetime.now().strftime("%y%m%d") + "".join(secrets.choice("0123456789") for _ in range(8))
         with self.db() as conn:
             conn.execute("INSERT INTO payments (order_number, gateway, payment_ref, currency, amount, status, message, "
                          "created_at) VALUES (?, 'test', ?, 'INR', ?, ?, ?, ?)",
@@ -215,7 +215,7 @@ class YoPayMixin:
             if conn.execute("SELECT wallet FROM users WHERE id = ?", (payee["id"],)).fetchone()[0] + amount > MAX_BALANCE:
                 raise ShopError("The wallet of this person is full. Please send less.")
             note = " ".join(str(note or "").split())[:80]
-            ref = "TRF" + datetime.now().strftime("%y%m%d") + "".join(random.choices("0123456789", k=8))
+            ref = "TRF" + datetime.now().strftime("%y%m%d") + "".join(secrets.choice("0123456789") for _ in range(8))
             self.wallet_move(conn, user_id, -amount, "transfer_out", ref, f"To {payee['name']}" + (f" - {note}" if note else ""))
             self.wallet_move(conn, payee["id"], amount, "transfer_in", ref, f"From {row['name']}" + (f" - {note}" if note else ""))
             self.notify(conn, payee["id"], "You received {0}".replace("{0}", world.format_money(amount, "INR")),
@@ -226,7 +226,8 @@ class YoPayMixin:
     # ===== admin =====
 
     def wallet_report(self, limit=300, kind=""):
-        sql = ("SELECT t.*, u.name, u.email FROM wallet_txns t JOIN users u ON u.id = t.user_id "
+        # Predefined ledger filters use bound values.
+        sql = ("SELECT t.*, u.name, u.email FROM wallet_txns t JOIN users u ON u.id = t.user_id "  # nosec B608
                + ("WHERE t.kind = ? " if kind else "") + "ORDER BY t.id DESC LIMIT ?")
         with self.db() as conn:
             rows = [dict(r) for r in conn.execute(sql, ((kind, limit) if kind else (limit,)))]

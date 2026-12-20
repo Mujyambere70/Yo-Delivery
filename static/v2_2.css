@@ -1,0 +1,13 @@
+/* Keep the new controls inside existing panels, including in the narrow courier view. */
+#guard [hidden], .game [hidden], #measure [hidden], [data-scan] [hidden] {display:none !important;}
+#guard [role=alert], .game output, #measure output, [data-scan] output {
+    display:block; margin-block:.65rem; overflow-wrap:anywhere; white-space:pre-wrap;
+}
+#guard [role=alert] {border:2px solid currentColor; padding:.8rem;}
+#measure summary, [data-scan] summary {cursor:pointer;font-weight:700;padding-block:.4rem;}
+#measure input, [data-scan] input, .game input {max-width:100%; min-width:0;}
+#corrections .chip {margin-inline:.35rem;}
+.meal-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;}
+.meal-grid section {min-width:0;overflow-wrap:anywhere;}
+.meal-grid .btn {white-space:normal;}
+body[data-theme=dark] .meal-grid a, body[data-theme=dark] .games a {color:#a7c7ff;}

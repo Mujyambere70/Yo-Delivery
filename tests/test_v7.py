@@ -27,7 +27,6 @@ import gtfsrt  # noqa: E402
 import idcheck  # noqa: E402
 import invoices  # noqa: E402
 import partners  # noqa: E402
-import people  # noqa: E402
 import providers  # noqa: E402
 import routeplan  # noqa: E402
 from core import ShopError, now  # noqa: E402

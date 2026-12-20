@@ -157,7 +157,8 @@ class ChatMixin:
             mid = conn.execute("INSERT INTO chat_messages (thread_id, sender_id, side, body, status, reason, created_at) "
                                "VALUES (?, ?, ?, ?, ?, ?, ?)", (thread_id, user_id, side, body, status, reason, when)).lastrowid
             seen_col = "customer_seen" if side == "customer" else "seller_seen"
-            conn.execute(f"UPDATE chat_threads SET last_at = ?, {seen_col} = ? WHERE id = ?", (when, when, thread_id))
+            # Participant column chosen from the two chat roles.
+            conn.execute(f"UPDATE chat_threads SET last_at = ?, {seen_col} = ? WHERE id = ?", (when, when, thread_id))  # nosec B608
             if status == VISIBLE:
                 self._chat_notify(conn, t, side, body)
         return {"id": mid, "status": status, "reason": reason, "body": body}
@@ -201,7 +202,8 @@ class ChatMixin:
             rows = [dict(r) for r in conn.execute("SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY id",
                                                   (thread_id,))]
             if mark_seen and side in ("customer", "seller"):
-                conn.execute(f"UPDATE chat_threads SET {side}_seen = ? WHERE id = ?", (now(), thread_id))
+                # Participant column chosen from the two chat roles.
+                conn.execute(f"UPDATE chat_threads SET {side}_seen = ? WHERE id = ?", (now(), thread_id))  # nosec B608
         msgs = [m for m in rows if side == "admin" or m["status"] == VISIBLE or m["sender_id"] == user_id]
         for m in msgs:
             m["mine"] = m["sender_id"] == user_id

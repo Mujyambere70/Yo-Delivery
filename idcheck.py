@@ -211,7 +211,7 @@ def liveness(frames, steps):
             return {"ok": False, "note": "Two live photos are the same picture."}
     notes = []
     for i, step in enumerate(steps):
-        (x0, y0, w0, h0), (x1, y1, w1, h1) = boxes[i], boxes[i + 1]
+        (x0, _, w0, h0), (x1, _, w1, h1) = boxes[i], boxes[i + 1]
         c0, c1 = x0 + w0 / 2, x1 + w1 / 2
         if step == "closer":
             ok = (w1 * h1) >= LIVE_GROW * (w0 * h0)

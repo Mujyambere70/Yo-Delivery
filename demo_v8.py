@@ -126,7 +126,8 @@ def _webhook(store):
 
 def _speed(store):
     """GPS points of 12 demo deliveries a day for 6 days, about every 45 seconds, at the usual speed of the hour."""
-    rng = random.Random(8)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(8)  # nosec B311
     with store.db() as conn:
         ships = [r["id"] for r in conn.execute("SELECT id FROM shipments WHERE to_city = 'Ambala Cantt' ORDER BY id LIMIT 6")]
         if not ships:
@@ -176,7 +177,8 @@ def _travel(store):
 
 
 def _help(store):
-    rng = random.Random(88)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(88)  # nosec B311
     with store.db() as conn:
         for a in conn.execute("SELECT id FROM kb_articles ORDER BY id").fetchall():
             opened = rng.randrange(8, 240)

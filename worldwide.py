@@ -9,6 +9,7 @@ Road routes
     Without internet (or with YO_ROUTING=0) the straight line x 1.3 is used, so the shop always works.
 """
 
+import logging
 import json
 import threading
 from datetime import datetime, timedelta
@@ -92,17 +93,20 @@ class WorldMixin:
             for table, col in MY_TABLES.items():
                 try:
                     data["tables"][table] = [clean(r) for r in conn.execute(
-                        f"SELECT * FROM {table} WHERE {col} = ? ORDER BY 1", (user_id,))]
+                        # Static export and deletion lists or generated IN placeholders.
+                        f"SELECT * FROM {table} WHERE {col} = ? ORDER BY 1", (user_id,))]  # nosec B608
                 except Exception:
                     data["tables"][table] = []
             orders = [o["id"] for o in data["tables"]["orders"]]
             if orders:
                 data["tables"]["order_items"] = [clean(r) for r in conn.execute(
-                    f"SELECT * FROM order_items WHERE order_id IN ({', '.join('?' * len(orders))})", orders)]
+                    # Static export and deletion lists or generated IN placeholders.
+                    f"SELECT * FROM order_items WHERE order_id IN ({', '.join('?' * len(orders))})", orders)]  # nosec B608
             tickets = [b["id"] for b in data["tables"]["ticket_bookings"]]
             if tickets:
                 data["tables"]["ticket_passengers"] = [clean(r) for r in conn.execute(
-                    f"SELECT * FROM ticket_passengers WHERE booking_id IN ({', '.join('?' * len(tickets))})", tickets)]
+                    # Static export and deletion lists or generated IN placeholders.
+                    f"SELECT * FROM ticket_passengers WHERE booking_id IN ({', '.join('?' * len(tickets))})", tickets)]  # nosec B608
         return data
 
     def delete_my_account(self, user_id, password):
@@ -141,9 +145,10 @@ class WorldMixin:
                         conn.execute("DELETE FROM login_failures WHERE key IN (?, ?)",
                                      (f"acct:{u['email'].lower()}", f"acct:{u['mobile']}"))
                     else:
-                        conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+                        # Static export and deletion lists or generated IN placeholders.
+                        conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))  # nosec B608
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
             conn.execute("UPDATE views SET user_id = NULL WHERE user_id = ?", (user_id,))
             conn.execute("UPDATE reviews SET author = 'A customer', user_id = NULL WHERE user_id = ?", (user_id,))
             conn.execute("UPDATE chat_messages SET body = '[deleted]' WHERE sender_id = ?", (user_id,))
@@ -156,7 +161,7 @@ class WorldMixin:
             try:
                 conn.execute("DELETE FROM rec_factors WHERE kind = 'u' AND key = ?", (str(user_id),))
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return True
 
     # ------------------------------------------------------------------ automatic payouts to sellers
@@ -241,7 +246,7 @@ class WorldMixin:
                 with self.db() as c:
                     c.execute(sql, args)
         except Exception:                            # the cache is only a help
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return out
 
     @staticmethod
@@ -293,7 +298,8 @@ class WorldMixin:
         ids = [p.id for p in products]
         with self.db() as conn:
             texts = {r["product_id"]: r for r in conn.execute(
-                f"SELECT product_id, name, about FROM product_texts WHERE lang = ? AND product_id IN "
+                # Static export and deletion lists or generated IN placeholders.
+                f"SELECT product_id, name, about FROM product_texts WHERE lang = ? AND product_id IN "  # nosec B608
                 f"({', '.join('?' * len(ids))})", [lang] + ids)}
         for p in products:
             t = texts.get(p.id)

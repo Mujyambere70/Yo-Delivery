@@ -400,7 +400,8 @@ class HolidaysMixin:
             flag = self.clock_in_at(user_id, lat, lng, accuracy)
             proof = "gps" if flag != "no location" else ""
         with self.db() as conn:
-            conn.execute("UPDATE staff_shifts SET in_proof = ?" + (", in_flag = ''" if proof in ("code", "network") else "")
+            # Only the fixed flag reset is optional.
+            conn.execute("UPDATE staff_shifts SET in_proof = ?" + (", in_flag = ''" if proof in ("code", "network") else "")  # nosec B608
                          + " WHERE staff_id = ? AND end_at = ''", (proof, w["id"]))
         return flag, proof
 

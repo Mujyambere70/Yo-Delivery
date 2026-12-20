@@ -15,11 +15,11 @@ payments.py - money for Yo Delivery (mixin class used by Store):
   * Refunds: to the card through the same gateway, or to the Yo Pay wallet.
 """
 
+import secrets
 import hashlib
 import hmac
 import json
 import os
-import random
 import time
 import urllib.error
 import urllib.parse
@@ -49,7 +49,8 @@ def luhn_ok(number):
 
 def fetch_rates(timeout=15):
     """Units of every supported currency for 1 US dollar, from open.er-api.com."""
-    with urllib.request.urlopen(FX_URL, timeout=timeout) as resp:       # nosec B310 - a fixed https address
+    # a fixed https address
+    with urllib.request.urlopen(FX_URL, timeout=timeout) as resp:  # nosec B310
         data = json.loads(resp.read().decode())
     if data.get("result") != "success":
         raise RuntimeError("exchange-rate service did not answer")
@@ -177,7 +178,7 @@ class PaymentsMixin:
             raise ShopError("Please enter the name on the card.")
         result, message = TEST_CARDS.get(card, ("declined", "Test mode: please use a test card, e.g. "
                                                              "4242 4242 4242 4242."))
-        ref = "tst_" + "".join(random.choices("abcdefghijklmnopqrstuvwxyz0123456789", k=16))
+        ref = "tst_" + "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(16))
         with self.db() as conn:
             conn.execute("INSERT INTO payments (order_number, gateway, payment_ref, currency, amount, status, message, "
                          "created_at) VALUES (?, 'test', ?, ?, ?, ?, ?, ?)",
@@ -262,7 +263,7 @@ class PaymentsMixin:
                                                   "metadata[reason]": reason[:200]})
             refund_ref = r.get("id", "")
         else:
-            refund_ref = "tst_re_" + "".join(random.choices("abcdefghijklmnopqrstuvwxyz0123456789", k=12))
+            refund_ref = "tst_re_" + "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12))
         with self.db() as conn:
             conn.execute("UPDATE orders SET refunded = refunded + ? WHERE number = ?", (amount_inr, order["number"]))
             conn.execute("INSERT INTO payments (order_number, gateway, payment_ref, currency, amount, status, message, "

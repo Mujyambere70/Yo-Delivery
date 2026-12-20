@@ -10,6 +10,7 @@ Database: SQLite file yo_delivery.db on your computer, or PostgreSQL when DATABA
 (needed online - free hosts like Render delete local files at every restart).
 """
 
+import logging
 import csv
 import io
 import os
@@ -37,6 +38,8 @@ import v8_views
 import v9_views
 import v10_views
 import v2_1_views
+import v2_2_views
+from v2_1 import RELEASE
 import v6_views
 import blog_views
 import board_views
@@ -54,7 +57,7 @@ from core import now
 from aftersales import RETURN_REASONS
 from sellers import SELLER_STATUSES
 from store import (ACTIONS, CATEGORY_NAMES, STATES, TRACK_STEPS, ShopError, Store, delivery_date_text,
-                   delivery_days, rupees, to_dt)
+                   delivery_days, rupees)
 
 GST = {"electronics": 18, "fashion": 12, "footwear": 12, "watches": 18, "grocery": 5, "home": 18, "books": 0}
 LANG_CURRENCY = {"en": "INR", "ru": "RUB", "fr": "EUR", "es": "EUR", "ar": "AED", "zh": "CNY", "rw": "RWF"}
@@ -273,6 +276,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
     def health():
         """For Fly.io and uptime services: 200 when the database and the places file answer."""
         h = store.health()
+        h["version"] = RELEASE
         return jsonify(h), (200 if h["ok"] else 503)
 
     @app.before_request
@@ -331,7 +335,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                     store.log_staff_action(u["id"], request.path, sorted(k for k in request.form if k != "csrf_token"),
                                            getattr(resp, "status_code", 200))
                 except Exception:                      # the log must never break the page
-                    pass
+                    logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
             return resp
         return wrapper
 
@@ -1129,20 +1133,22 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                     raise ShopError("Please upload at least one product picture (JPG or PNG).")
                 slug = store.save_seller_product(shop["id"], f, product.id if product else None)
                 try:
-                    images.save_product_images(files, slug, store)
+                    images.save_product_images(files, slug, store, shop)
                 except ShopError:
                     if product is None:
                         store.delete_product(store.get_product(slug=slug).id)
                     raise
                 p = store.get_product(slug=slug)
                 act("Seller", ("Updated " if product else "Added ") + p.name[:60] + " (waits for approval)")
+                if store.listing_details(p.id).get("similarity"):
+                    flash("Similar description found.", "info")
                 flash("Saved. Our team checks the product before it appears in the shop.", "success")
                 return redirect(url_for("seller_products"))
             except ShopError as e:
                 flash(str(e), "error")
         if f is None and product is not None:
             f = product_fields(product)
-        return render_template("seller/product_form.html", shop=shop, p=product, form=f or {"active": "yes"},
+        return render_template("seller/product_form.html", shop=shop, details=store.listing_details(product.id) if product else {}, p=product, form=f or {"active": "yes"},
                                categories=store.categories()), (400 if request.method == "POST" else 200)
 
     @app.route("/seller/products/new", methods=["GET", "POST"])
@@ -1193,6 +1199,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
         if request.method == "POST":
             try:
                 store.update_shop(request.shop["id"], request.form)
+                act("Seller", "Shop settings updated")
                 flash("Shop details saved.", "success")
             except ShopError as e:
                 flash(str(e), "error")
@@ -1500,7 +1507,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
             return redirect(url_for("admin_sellers", status=request.args.get("status", "")))
         status = request.args.get("status", "")
         return admin_page("admin/sellers.html", sellers=store.sellers(status), status=status, STATUSES=SELLER_STATUSES,
-                          waiting=store.products_waiting())
+                          waiting=store.products_waiting(), copied=store.copied_listings())
 
     @app.route("/admin/returns", methods=["GET", "POST"])
     @admin_required
@@ -1710,7 +1717,7 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
                               after_login=after_login, start_session=start_session)
     for module in (courier_views, pay_views, rewards_views, blog_views, board_views, admin_v3, tickets_views,
                    world_views, v5_views, staff_views, v6_views, workforce_views, v6b_views, v7_views, v7b_views, v8_views, v9_views,
-                   v10_views, v2_1_views):
+                   v10_views, v2_1_views, v2_2_views):
         module.register(app, store, helpers)
 
     return app

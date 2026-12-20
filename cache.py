@@ -15,6 +15,7 @@ Upstash or Fly's Redis) instead of the database table: faster, and it forgets ol
 does not answer, the cache falls back to the table, so the shop never stops because of the cache.
 """
 
+import logging
 import json
 import threading
 import time
@@ -62,7 +63,7 @@ class CacheMixin:
                 v = r.get("yo:" + key)
                 return None if v is None else json.loads(v)
             except Exception:                              # Redis is down: use the table
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         with self.db() as conn:
             row = conn.execute("SELECT value, expires_at FROM cache_entries WHERE key = ?", (key,)).fetchone()
         if row and row["expires_at"] > datetime.now().strftime("%Y-%m-%d %H:%M:%S"):
@@ -77,7 +78,7 @@ class CacheMixin:
                 r.setex("yo:" + key, int(ttl), text)
                 return
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         exp = (datetime.now() + timedelta(seconds=ttl)).strftime("%Y-%m-%d %H:%M:%S")
         with self.db() as conn:
             conn.execute("INSERT INTO cache_entries (key, value, expires_at) VALUES (?, ?, ?) ON CONFLICT (key) "

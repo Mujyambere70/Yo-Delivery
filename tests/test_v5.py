@@ -5,7 +5,6 @@ waiting lists and round trips, product texts in several languages, customer-sell
 automatic seller payouts, face detection, quiz in 7 languages, learned recommendations and "my data"."""
 
 import os
-import re
 import sys
 import unittest
 from datetime import datetime, timedelta

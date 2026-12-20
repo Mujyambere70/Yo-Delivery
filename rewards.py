@@ -11,6 +11,7 @@ rewards.py - Yo Rewards (mixin class used by Store): a daily quiz, points and pe
     when the order is cancelled.
 """
 
+import secrets
 import json
 import random
 from datetime import date, datetime, timedelta
@@ -97,7 +98,8 @@ class RewardsMixin:
                                               (lang,))]
         if len(ids) < QUESTIONS_PER_DAY:
             raise ShopError("The quiz is not ready yet. Please come back later.")
-        return random.Random(f"yo-quiz-{lang}-{day}").sample(ids, QUESTIONS_PER_DAY)
+        # Reproducible sample, no credentials or private codes.
+        return random.Random(f"yo-quiz-{lang}-{day}").sample(ids, QUESTIONS_PER_DAY)  # nosec B311
 
     def quiz_today(self, user_id, lang, day=None):
         """The attempt of today (or None) and the questions without their answers."""
@@ -119,7 +121,8 @@ class RewardsMixin:
     def _questions(self, ids, with_answers=False):
         with self.db() as conn:
             rows = {r["id"]: dict(r) for r in conn.execute(
-                f"SELECT * FROM quiz_questions WHERE id IN ({', '.join('?' * len(ids))})", ids)}
+                # Fixed language predicate or generated IN placeholders.
+                f"SELECT * FROM quiz_questions WHERE id IN ({', '.join('?' * len(ids))})", ids)}  # nosec B608
         out = []
         for i in ids:
             q = rows.get(i)
@@ -203,11 +206,11 @@ class RewardsMixin:
             if have < cost:
                 raise ShopError(f"You need {cost} points for this reward (you have {have}).")
             if kind == "wallet":
-                ref = "RWD" + datetime.now().strftime("%y%m%d") + "".join(random.choices("0123456789", k=6))
+                ref = "RWD" + datetime.now().strftime("%y%m%d") + "".join(secrets.choice("0123456789") for _ in range(6))
                 self.add_points(conn, user_id, -cost, "Reward: Yo Pay money", ref, when=when)
                 self.wallet_move(conn, user_id, value, "reward", ref, f"{cost} Yo Rewards points", when=when)
                 return {"kind": "wallet", "amount": value}
-            code = "YO" + "".join(random.choices("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", k=6))
+            code = "YO" + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
             expires = (datetime.strptime(when, "%Y-%m-%d %H:%M:%S") + timedelta(days=COUPON_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
             self.add_points(conn, user_id, -cost, "Reward: coupon", code, when=when)
             conn.execute("INSERT INTO user_coupons (code, user_id, amount, min_order, points, expires_at, created_at) "
@@ -254,7 +257,8 @@ class RewardsMixin:
     def quiz_questions(self, lang=""):
         with self.db() as conn:
             rows = [dict(r) for r in conn.execute(
-                "SELECT * FROM quiz_questions " + ("WHERE lang = ? " if lang else "") + "ORDER BY lang, id",
+                # Fixed language predicate or generated IN placeholders.
+                "SELECT * FROM quiz_questions " + ("WHERE lang = ? " if lang else "") + "ORDER BY lang, id",  # nosec B608
                 ((lang,) if lang else ()))]
         for r in rows:
             r["options"] = json.loads(r["options"])

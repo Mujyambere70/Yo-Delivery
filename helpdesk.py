@@ -76,16 +76,19 @@ class SupportMixin:
                                   (user_id,)).fetchone()[0]
             if open_n >= 5:
                 raise ShopError("You have 5 open questions. Please wait for our answers first.")
-            cur = conn.execute("INSERT INTO support_tickets (number, user_id, topic, about, subject, priority, due_at, "
-                               "created_at, updated_at) VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?)",
-                               (user_id, topic, _clean(about, 40).upper(), subject, priority,
-                                _plus_hours(when, SLA_HOURS[priority]), when, when))
-            number = f"S{cur.lastrowid:06d}"
-            conn.execute("UPDATE support_tickets SET number = ? WHERE id = ?", (number, cur.lastrowid))
-            conn.execute("INSERT INTO support_messages (ticket_id, sender_id, from_staff, body, at) VALUES (?, ?, 0, ?, ?)",
-                         (cur.lastrowid, user_id, body, when))
-            self.notify(conn, user_id, "We got your question: {0}".replace("{0}", number),
-                        f"We answer within {SLA_HOURS[priority]} hours.", url=f"/support/{number}")
+            return self._insert_support(conn, user_id, topic, subject, body, about, priority, when)
+
+    def _insert_support(self, conn, user_id, topic, subject, body, about, priority, when):
+        cur = conn.execute("INSERT INTO support_tickets (number, user_id, topic, about, subject, priority, due_at, "
+                           "created_at, updated_at) VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?)",
+                           (user_id, topic, _clean(about, 40).upper(), subject, priority,
+                            _plus_hours(when, SLA_HOURS[priority]), when, when))
+        number = f"S{cur.lastrowid:06d}"
+        conn.execute("UPDATE support_tickets SET number = ? WHERE id = ?", (number, cur.lastrowid))
+        conn.execute("INSERT INTO support_messages (ticket_id, sender_id, from_staff, body, at) VALUES (?, ?, 0, ?, ?)",
+                     (cur.lastrowid, user_id, body, when))
+        self.notify(conn, user_id, "We got your question: {0}".replace("{0}", number),
+                    f"We answer within {SLA_HOURS[priority]} hours.", url=f"/support/{number}")
         return number
 
     def support_ticket(self, number, user_id=None):
@@ -229,7 +232,8 @@ class SupportMixin:
             args.append(user_id)
         with self.db() as conn:
             return [dict(r) for r in conn.execute(
-                "SELECT c.*, s.number, s.insured, s.declared, s.status AS parcel_status, u.name FROM parcel_claims c "
+                # Fixed claim filters with bound values.
+                "SELECT c.*, s.number, s.insured, s.declared, s.status AS parcel_status, u.name FROM parcel_claims c "  # nosec B608
                 "JOIN shipments s ON s.id = c.shipment_id JOIN users u ON u.id = c.user_id"
                 + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY c.id DESC LIMIT 200", args)]
 

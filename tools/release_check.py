@@ -168,7 +168,7 @@ def browser(app):
 
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
             ctx, pg = page(b)
             pg.goto(base + "/find?q=sheos")
             check("search corrects 'sheos' to 'shoes'", "shoes" in pg.locator(".find-fixed").inner_text())

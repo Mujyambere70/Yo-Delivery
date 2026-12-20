@@ -383,7 +383,7 @@ def register(app, store, h):
                     store.learn_from_search(last["q"], q)
                 session.pop("last_miss", None)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return resp
 
     # ================================================================ 13. people

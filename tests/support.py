@@ -40,9 +40,40 @@ def target(path=None):
     return PG_URL
 
 
+# Optional per-process snapshot of the demo data. Every test still receives a
+# separate empty target first. Never read an existing snapshot from disk.
+_fixture = None
+
+
+def seeded_target(seed):
+    global _fixture
+    path = target()
+    if not seed or os.environ.get("YO_TEST_SNAPSHOT") != "1":
+        return path, seed
+    import shutil
+    import subprocess
+    if _fixture is None:
+        from store import Store
+        import demo_data
+        fixture = Store(path, driver=DRIVER, env=TEST_ENV)
+        demo_data.seed(fixture)
+        fixture.database.close()
+        if PG_URL:
+            _fixture = subprocess.check_output(["pg_dump", "--no-owner", "--no-privileges", "-Fc", PG_URL])
+        else:
+            _fixture = os.path.join(tempfile.mkdtemp(), "seed.db")
+            shutil.copyfile(path, _fixture)
+    elif PG_URL:
+        subprocess.run(["pg_restore", "--exit-on-error", "--no-owner", "-d", PG_URL], input=_fixture, check=True)
+    else:
+        shutil.copyfile(_fixture, path)
+    return path, False
+
+
 def make_app(seed=True, env=None, notifier=None):
     from app import create_app
-    app = create_app(target(), seed=seed, notifier=notifier, driver=DRIVER, env=dict(TEST_ENV, **(env or {})),
+    path, seed = seeded_target(seed)
+    app = create_app(path, seed=seed, notifier=notifier, driver=DRIVER, env=dict(TEST_ENV, **(env or {})),
                      housekeeping=False)
     app.config["TESTING"] = True
     return app
@@ -51,7 +82,8 @@ def make_app(seed=True, env=None, notifier=None):
 def make_store(seed=False, env=None, notifier=None):
     from store import Store
     import demo_data
-    s = Store(target(), driver=DRIVER, notifier=notifier, env=dict(TEST_ENV, **(env or {})))
+    path, seed = seeded_target(seed)
+    s = Store(path, driver=DRIVER, notifier=notifier, env=dict(TEST_ENV, **(env or {})))
     if seed:
         demo_data.seed(s)
     return s

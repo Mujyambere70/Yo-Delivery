@@ -31,10 +31,10 @@ Demo couriers
     a job not picked up in time goes back to the list (10 minutes in the demo, 45 minutes for real).
 """
 
+import logging
 import hashlib
 import json
 import math
-import random
 import secrets
 from datetime import datetime, timedelta
 from functools import lru_cache
@@ -389,7 +389,7 @@ def towns_near(points, limit=14):
                 found.append({"label": p["name"], "lat": p["lat"], "lng": p["lng"]})
                 have.add(p["name"])
     except Exception:
-        pass
+        logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     return found
 
 
@@ -465,7 +465,7 @@ class CourierMixin:
         created = to_dt(when)
         amount, unit = q["transit"], q["transit_unit"]
         expected = created + (timedelta(hours=amount) if unit == "hours" else timedelta(days=amount))
-        number = "YC" + created.strftime("%y%m%d") + "".join(random.choices("0123456789", k=6))
+        number = "YC" + created.strftime("%y%m%d") + "".join(secrets.choice("0123456789") for _ in range(6))
         code = f"{secrets.randbelow(10000):04d}"
         leg = "both" if q["zone"] == "local" else "pickup"
         with self.db() as conn:
@@ -802,7 +802,7 @@ class CourierMixin:
         name = names[n % len(names)]
         for _ in range(20):
             email = f"robot{n}.{secrets.token_hex(3)}@couriers.example"       # a reserved domain: never contacted
-            mobile = "7000" + "".join(random.choices("0123456789", k=6))
+            mobile = "7000" + "".join(secrets.choice("0123456789") for _ in range(6))
             if not conn.execute("SELECT 1 FROM users WHERE email = ? OR mobile = ?", (email, mobile)).fetchone():
                 break
         uid = conn.execute("INSERT INTO users (name, email, mobile, password, wallet, created_at, country, lang, currency) "
@@ -1054,7 +1054,7 @@ class CourierMixin:
                 dest = self._dest(s)
                 conn.execute("UPDATE shipments SET status = ?, moved_at = ? WHERE id = ? AND status = ?",
                              (AT_HUB, when, s["id"], TRANSIT))
-                self._event(conn, s["id"], AT_HUB, f"Arrived at the destination hub", dest, "Yo network", when)
+                self._event(conn, s["id"], AT_HUB, "Arrived at the destination hub", dest, "Yo network", when)
                 self._assign(conn, s["id"], when)
                 return 1
             return 0
@@ -1169,7 +1169,7 @@ class CourierMixin:
                 if None not in a and None not in b:
                     self.road_route(a, b)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
 
     def bot_position(self, s, at=None, conn=None):
         route, seconds = self._bot_route(s, conn)
@@ -1221,7 +1221,7 @@ class CourierMixin:
         try:
             self.courier_tick(at=at, only=s["id"])
         except Exception:                              # the map must still show something
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         with self.db() as conn:
             s = conn.execute("SELECT * FROM shipments WHERE id = ?", (s["id"],)).fetchone()
             owner = user_id is not None and s["user_id"] == user_id

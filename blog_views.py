@@ -4,7 +4,8 @@ blog_views.py - Yo Blog & News pages, seller stories, and the files search engin
 """
 
 from datetime import datetime
-from xml.sax.saxutils import escape
+# XML escaping only, no parser.
+from xml.sax.saxutils import escape  # nosec B406
 
 from flask import Response, abort, flash, redirect, render_template, request, url_for
 from markupsafe import Markup
@@ -16,7 +17,7 @@ from core import ShopError
 
 
 def register(app, store, h):
-    login_required, user_id, act = h.login_required, h.user_id, h.act
+    user_id, act = h.user_id, h.act
 
     def product_card(slug):
         try:
@@ -28,7 +29,8 @@ def register(app, store, h):
         return render_template("blog/_product.html", p=p)
 
     def html_of(post):
-        return Markup(B.render_markdown(post["body"], product_card))   # nosec B704 - render_markdown escapes the text
+        # render_markdown escapes the text
+        return Markup(B.render_markdown(post["body"], product_card))  # nosec B704
 
     @app.route("/blog")
     @app.route("/blog/c/<category>")

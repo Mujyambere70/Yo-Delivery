@@ -3,10 +3,8 @@ tools/security_check.py - version 1.7: the security checks before a release.
 
     python tools/security_check.py
 
-1. bandit (a static checker for Python) over the code, without the tests. Medium and high findings fail the check.
-   B608 ("SQL built from strings") is left out on purpose: every value goes to the database as a parameter (?);
-   only table and column names from constants in the code are put into the text of a query. Each remaining
-   "nosec" in the code says why it is safe (for example "a fixed https address").
+1. Bandit scans application modules at all severity levels. Reviewed exceptions
+   have a local reason and rule ID next to the affected statement.
 2. pip-audit (the Python packaging authority's checker) of the packages in requirements.txt against the
    vulnerability database of PyPI. It needs the internet; without it the check says "skipped".
 
@@ -26,13 +24,17 @@ def run_bandit():
     if not shutil.which("bandit"):
         print("bandit: not installed (pip install bandit)")
         return None
-    r = subprocess.run(["bandit", "-q", "-r", ".", "-x", "./tests,./tools/tr", "-ll", "-s", "B608", "-f", "json"],
+    r = subprocess.run(["bandit", "-q", *sorted(f for f in os.listdir(ROOT) if f.endswith(".py")), "-f", "json"],
                        cwd=ROOT, capture_output=True, text=True)
-    data = json.loads(r.stdout or "{}")
+    if r.returncode not in (0, 1) or not r.stdout:
+        raise RuntimeError("Bandit did not finish")
+    data = json.loads(r.stdout)
+    if data["errors"]:
+        raise RuntimeError(data["errors"])
     found = data.get("results", [])
     for f in found:
         print(f"  {f['issue_severity']:6} {f['test_id']} {f['filename']}:{f['line_number']} {f['issue_text']}")
-    print(f"bandit: {len(found)} medium or high findings")
+    print(f"bandit: {len(found)} application findings")
     return not found
 
 

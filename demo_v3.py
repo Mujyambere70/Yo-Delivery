@@ -8,6 +8,7 @@ settings table and only that process adds the content.
 All people are fictional; every email ends with example.com, so nobody is ever contacted.
 """
 
+import logging
 import json
 import random
 import secrets
@@ -385,7 +386,8 @@ def ensure_v3(store):
                                (_fmt(datetime.now()),)).rowcount
     if not claimed:
         return False
-    rng = random.Random(33)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(33)  # nosec B311
     _quiz_bank(store)
     robots = _couriers(store)
     _shipments(store, rng)
@@ -457,7 +459,7 @@ def _book_and_run(store, uid, f, start, rating=None, feedback=""):
         try:
             store.rate_shipment(uid, number, rating, feedback)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     return number
 
 

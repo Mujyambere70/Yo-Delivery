@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import support  # noqa: E402
 
 import demo_data  # noqa: E402
-from store import ShopError, Store, delivery_days, rupees  # noqa: E402
+from store import ShopError, delivery_days, rupees  # noqa: E402
 
 ADDR = {"name": "Test User", "mobile": "9811111111", "line1": "12 Main Road", "city": "Ambala",
         "state": "Haryana", "pincode": "133001", "kind": "Home"}

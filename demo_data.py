@@ -9,6 +9,7 @@ All customers and shops here are fictional; all emails use example.com, so no me
 ever sent to them.
 """
 
+import logging
 import random
 from datetime import datetime, timedelta
 
@@ -24,15 +25,18 @@ import demo_v2_1
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_MOBILE = "9876543210"
-DEMO_PASSWORD = "Demo@1234"
+# Published sample account in demo fixture.
+DEMO_PASSWORD = "Demo@1234"  # nosec B105
 
 ADMIN_EMAIL = "admin@example.com"
 ADMIN_MOBILE = "9000000001"
-ADMIN_PASSWORD = "Admin@1234"
+# Published sample account in demo fixture.
+ADMIN_PASSWORD = "Admin@1234"  # nosec B105
 ADMIN_NAME = "Jean Michel Mujyambere"          # founder and store administrator (the developer)
 
 SELLER_EMAIL = "seller@example.com"
-SELLER_PASSWORD = "Seller@1234"
+# Published sample account in demo fixture.
+SELLER_PASSWORD = "Seller@1234"  # nosec B105
 
 # name, email, mobile (international form), country, language, address line, city, post code
 WORLD_CUSTOMERS = [
@@ -91,7 +95,8 @@ def seed(store):
         demo_v2_1.ensure_v2_1(store)        # and privacy choices, learned words, audit trail, documents (version 2.1) once
         return
     store.load_catalog()
-    rng = random.Random(11)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(11)  # nosec B311
     ensure_admin(store)
 
     uid = store.register("Ravi Kumar", DEMO_EMAIL, DEMO_MOBILE, DEMO_PASSWORD, wallet=5000 * 100, when=_ago(60))
@@ -153,7 +158,7 @@ def seed(store):
         try:                        # today's real exchange rates, when the internet is reachable
             store.refresh_fx_rates()
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     rates = store.rates()           # without rates the orders simply stay in rupees
 
     # ----- customers in other countries, each with their own language -----
@@ -197,7 +202,7 @@ def seed(store):
         conn.execute("UPDATE sellers SET created_at = ?, decided_at = ? WHERE id = ?", (_ago(44), _ago(43), shop))
         conn.execute("UPDATE products SET seller_id = ?, approved = 1 WHERE slug IN "
                      "('homeease-cooker', 'homeease-kettle', 'homeease-pan', 'glow-led-lamp')", (shop,))
-    seller_addr = store.add_address(sid_user, {"name": "Meera Kapoor", "mobile": "9812000099",
+    store.add_address(sid_user, {"name": "Meera Kapoor", "mobile": "9812000099",
                                                "line1": "Shop 6, Rai Market", "city": "Ambala Cantt",
                                                "state": "Haryana", "pincode": "133001", "kind": "Work"})
     for cid_email, slug_list, days in (("priya.sharma@example.com", [("homeease-cooker", 1)], 9),

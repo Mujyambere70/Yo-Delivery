@@ -1,0 +1,11 @@
+<section class="panel" id="guard">
+    <h2>Driver alertness monitor</h2>
+    <p class="ok-tag">No video is recorded or uploaded.</p>
+    <p>Set up while parked. This may miss signs of fatigue. Stop and rest if tired.</p>
+    <button class="btn btn-outline" type="button">Start camera</button>
+    <button class="btn btn-orange" type="button" hidden>Stop camera</button>
+    <video muted playsinline hidden></video>
+    <strong role="alert" hidden>Stop safely and rest.</strong>
+    <p hidden data-off>Camera or eye tracking unavailable.</p>
+</section>
+<script type="module" src="{{ url_for('static',filename='courier_guard.js') }}"></script>

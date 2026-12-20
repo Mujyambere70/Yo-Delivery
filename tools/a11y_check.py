@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 logging.disable(logging.CRITICAL)
 
-PAGES = [("guest", "/"), ("guest", "/search?q=kettle"), ("guest", "/p/homeease-kettle"), ("guest", "/courier"),
+PAGES = [("guest", "/meals"), ("demo", "/rewards/games"), ("seller", "/seller/products/new"), ("seller", "/seller/settings"), ("guest", "/"), ("guest", "/search?q=kettle"), ("guest", "/p/homeease-kettle"), ("guest", "/courier"),
          ("guest", "/tickets"), ("guest", "/places?q=Mugunga"), ("guest", "/login"), ("guest", "/register"),
          ("demo", "/courier/book"), ("demo", "/account/addresses"), ("demo", "/pay"), ("demo", "/messages"),
          ("demo", "/id-check"), ("staff", "/staff"), ("admin", "/admin/staff"), ("admin", "/admin/staff/rota"),
@@ -65,7 +65,7 @@ def keyboard_check(page, base, url):
     moved = page.evaluate("() => location.hash === '#main' || document.activeElement.id === 'main'")
     ok = "skip-link" in (first["cls"] or "") and first["href"] == "#main" and first["visible"] and first["ring"] and moved
     return ok, {**first, "moved": moved}
-USERS = {"demo": ("demo@example.com", "Demo@1234"), "admin": ("admin@example.com", "Admin@1234"),
+USERS = {"seller": ("seller@example.com", "Seller@1234"), "demo": ("demo@example.com", "Demo@1234"), "admin": ("admin@example.com", "Admin@1234"),
          "staff": ("sunil.kumar@example.com", "Staff@2026")}
 
 
@@ -90,9 +90,9 @@ def main(axe_path, out=None):
     axe = open(axe_path, encoding="utf-8").read()
     report = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         pages = {}
-        for who in ("guest", "demo", "admin", "staff"):
+        for who in ("guest", "demo", "admin", "staff", "seller"):
             ctx = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme=SCHEME,
                                       bypass_csp=True)          # axe is added as an inline script
             if THEME:                                   # version 1.10: check the light and the dark look too
@@ -114,6 +114,7 @@ def main(axe_path, out=None):
             page.wait_for_load_state("networkidle")
             if "/login" in page.url and url != "/login":
                 print(f"{url:32} NOT CHECKED: the page asked to sign in")
+                report[url] = [{"id": "unexpected-login"}]
                 continue
             page.add_script_tag(content=axe)
             res = page.evaluate("""async () => (await axe.run(document, {runOnly: {type: 'tag',
@@ -154,4 +155,11 @@ def main(axe_path, out=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    results = main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else None)
+    for name, result in results.items():
+        if isinstance(result, list) and result:
+            raise SystemExit(1)
+        if name.startswith("menu ") and (result["problems"] or not result["focus_inside"] or not result["escape_closes"]):
+            raise SystemExit(1)
+        if name.startswith("keyboard ") and not all(result.get(k) for k in ("visible", "ring", "moved")):
+            raise SystemExit(1)

@@ -172,7 +172,8 @@ class WorkforceMixin:
             return {}
         marks = ", ".join("?" * len(staff_ids))
         return {(r["staff_id"], r["day"]): dict(r) for r in conn.execute(
-            f"SELECT * FROM staff_rota WHERE staff_id IN ({marks}) AND day >= ? AND day <= ?",
+            # Generated staff ID placeholders or fixed status assignments.
+            f"SELECT * FROM staff_rota WHERE staff_id IN ({marks}) AND day >= ? AND day <= ?",  # nosec B608
             (*staff_ids, first, last))}
 
     def _shifts_by_day(self, conn, workers, first, last):
@@ -186,7 +187,8 @@ class WorkforceMixin:
         lo = (datetime.fromisoformat(first) - timedelta(days=1)).strftime("%Y-%m-%d")
         hi = (datetime.fromisoformat(last) + timedelta(days=2)).strftime("%Y-%m-%d")
         out = {}
-        for r in conn.execute(f"SELECT * FROM staff_shifts WHERE staff_id IN ({marks}) AND start_at >= ? AND start_at < ? "
+        # Generated staff ID placeholders or fixed status assignments.
+        for r in conn.execute(f"SELECT * FROM staff_shifts WHERE staff_id IN ({marks}) AND start_at >= ? AND start_at < ? "  # nosec B608
                               "ORDER BY start_at", (*ids, lo, hi)):
             start = self._to_office_time(r["start_at"], tz[r["staff_id"]])
             end = self._to_office_time(r["end_at"], tz[r["staff_id"]]) if r["end_at"] else None
@@ -200,7 +202,8 @@ class WorkforceMixin:
             return set()
         marks = ", ".join("?" * len(staff_ids))
         out = set()
-        for r in conn.execute(f"SELECT staff_id, from_day, to_day FROM staff_leave WHERE status = 'Approved' AND "
+        # Generated staff ID placeholders or fixed status assignments.
+        for r in conn.execute(f"SELECT staff_id, from_day, to_day FROM staff_leave WHERE status = 'Approved' AND "  # nosec B608
                               f"staff_id IN ({marks}) AND from_day <= ? AND to_day >= ?", (*staff_ids, last, first)):
             d = max(_day(r["from_day"]), _day(first))
             while d <= min(_day(r["to_day"]), _day(last)):
@@ -379,7 +382,8 @@ class WorkforceMixin:
                 extra = ", done_at = '" + now() + "'"
             elif status == "To do":
                 extra = ", started_at = '', done_at = ''"
-            moved = conn.execute(f"UPDATE staff_tasks SET status = ?, note = ?{extra} WHERE id = ? AND status = ?",
+            # Generated staff ID placeholders or fixed status assignments.
+            moved = conn.execute(f"UPDATE staff_tasks SET status = ?, note = ?{extra} WHERE id = ? AND status = ?",  # nosec B608
                                  (status, _clean(note, 300) or t["note"], task_id, t["status"])).rowcount
             if not moved:
                 raise ShopError("Somebody changed this task a moment ago. Please look again.")

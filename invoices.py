@@ -19,7 +19,8 @@ invoices.py - version 1.7 (mixin class used by Store): tax invoices, credit note
 
 import json
 from datetime import date, datetime
-from xml.etree import ElementTree as ET
+# XML output only, no untrusted XML parsing.
+from xml.etree import ElementTree as ET  # nosec B405
 
 import world
 from core import ShopError, now

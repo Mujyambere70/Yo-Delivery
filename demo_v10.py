@@ -119,7 +119,8 @@ def _photos(store):
 
 
 def _scans(store):
-    rng = random.Random(10)
+    # Reproducible sample, no credentials or private codes.
+    rng = random.Random(10)  # nosec B311
     rows = [("help desk", "box-photo.jpg", 184_220, 1, "", "built-in"), ("/seller/import", "winter-stock.csv", 6_410, 1, "", "built-in"),
             ("help desk", "invoice.pdf", 92_118, 1, "", "built-in"),
             ("/seller/import", "eicar-test.csv", 68, 0, "The file contains the EICAR test virus.", "built-in"),

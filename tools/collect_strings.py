@@ -7,6 +7,7 @@ the messages written in the Python code (errors, flash messages, notifications).
 Run:  python tools/collect_strings.py --lang=ru            (default ru)
 """
 
+import ast
 import os
 import re
 import sys
@@ -30,7 +31,7 @@ def record(text, lang=None):
         return _orig(text, lang)
     done = _orig(text, lang or LANG)
     key = " ".join(str(text or "").split())
-    if done == text and key and re.search(r"[A-Za-z]{2}", key) and key not in seen \
+    if done == text and key and key not in i18n.catalog(LANG)[0] and re.search(r"[A-Za-z]{2}", key) and key not in seen \
             and not re.search(r"\b(YC|OD|TOP|TRF|RWD)\d{6}", key):       # filled-in messages: see the {0} patterns
         seen.append(key)
     return done
@@ -243,6 +244,10 @@ for c10 in (hub, neha, eric, boss):
 courier.get(f"/driver/job/{numbers[0]}")
 seller.get("/seller/questions")
 seller.get("/seller/import")
+seller.get("/seller/products/new")
+seller.get("/seller/settings")
+ravi.get("/rewards/games")
+ravi.get("/meals")
 
 # version 2.1: SMS sign-in and a new password by SMS, privacy choices, UPI, the maintenance message, the status page
 for url in ["/login", "/login/phone", "/account/recover-phone", "/forgot", "/status"]:
@@ -260,7 +265,6 @@ guest.get("/cart")
 store.set_module(None, "all", "live", "")
 
 # messages written in the Python code of the new modules
-pattern = re.compile(r'(?:ShopError|WrongCode|flash|notify\([^,]+,[^,]+,)\(?\s*(f?)"((?:[^"\\]|\\.)+)"')
 files = ["courier.py", "courier_views.py", "yopay.py", "pay_views.py", "rewards.py", "rewards_views.py", "blog.py",
          "blog_views.py", "taskboard.py", "board_views.py", "photocheck.py", "store.py", "tickets.py", "tickets_views.py",
          "worldwide.py", "chat.py", "learn.py", "world_views.py", "v5_views.py", "app.py",
@@ -269,19 +273,23 @@ files = ["courier.py", "courier_views.py", "yopay.py", "pay_views.py", "rewards.
          "people.py", "invoices.py", "providers.py", "partners.py", "courierplus.py", "gtfsrt.py", "helpdesk.py",
          "v7_views.py", "v7b_views.py", "routeplan.py",
          "services.py", "sitecontent.py", "holidays.py", "einvoice.py", "webhooks.py", "v8extra.py", "v8_views.py",
-         "v9.py", "v9_views.py", "v10.py", "v10_views.py", "sso.py", "passkeys.py", "filescan.py", "v2_1.py", "v2_1_views.py"]
+         "v9.py", "v9_views.py", "v10.py", "v10_views.py", "sso.py", "passkeys.py", "filescan.py", "v2_1.py", "v2_1_views.py", "v2_2.py", "v2_2_views.py"]
 for name in files if ONLY_V3 else [f for f in os.listdir(ROOT) if f.endswith(".py")]:
     src = open(os.path.join(ROOT, name), encoding="utf-8").read()
-    for f, text in pattern.findall(src):
-        text = text.replace('\\"', '"')
-        if f:
-            n = [0]
-
-            def num(m):
-                n[0] += 1
-                return "{" + str(n[0] - 1) + "}"
-            text = re.sub(r"\{[^}]+\}", num, text)
-        record(text)
+    # Python joins adjacent strings before calling flash or ShopError.
+    calls = (node for node in ast.walk(ast.parse(src)) if isinstance(node, ast.Call))
+    for call in sorted(calls, key=lambda node: (node.lineno, node.col_offset)):
+        func = getattr(call.func, "id", getattr(call.func, "attr", None))
+        pos = {"ShopError": 0, "WrongCode": 0, "flash": 0, "notify": 2}.get(func)
+        if pos is None or len(call.args) <= pos:
+            continue
+        arg = call.args[pos]
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            record(arg.value)
+        elif isinstance(arg, ast.JoinedStr):
+            indexes = iter(range(len(arg.values)))
+            record("".join(part.value if isinstance(part, ast.Constant)
+                           else "{%s}" % next(indexes) for part in arg.values))
 import courier as C  # noqa: E402
 import blog as B  # noqa: E402
 import yopay as Y  # noqa: E402

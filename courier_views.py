@@ -287,6 +287,8 @@ def register(app, store, h):
     def driver_action(number, action):
         c, f = request.courier, request.form
         try:
+            if f.get("scanned") and f["scanned"] != number:
+                raise ShopError("Check the code or enter it manually.")
             if action == "take":
                 store.take_job(c["id"], number)
                 flash("The job is yours. Go to the pickup address.", "success")

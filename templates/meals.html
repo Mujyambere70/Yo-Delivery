@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}What's for dinner?{% endblock %}
+{% block content %}
+<div class="wrap">
+    <h1>What's for dinner?</h1>
+    <form class="panel form-grid" method="get">
+        <label>Diet<select name="diet">
+        {% for key, label in [('', 'All'),('vegan','Vegan'),('vegetarian','Vegetarian')] %}
+        <option value="{{ key }}" {% if request.args.get('diet') == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+        </select></label>
+        <label>Budget (INR)<input type="number" step=".01" min="0" name="budget" value="{{ request.args.get('budget','') }}"></label>
+        <button class="btn btn-orange">Filter</button>
+    </form>
+    <div class="meal-grid">
+    {% for kit in kits %}
+        <section class="panel">
+            <h2>{{ kit.name }}</h2>
+            <p>{{ kit.diet|capitalize }}</p>
+            <ul>{% for item in kit.items_list %}<li><a translate="no" href="{{ url_for('product',slug=item.slug) }}">{{ item.name }}</a></li>{% endfor %}</ul>
+            <p><b>{{ kit.price|rupees }}</b></p>
+            {% if user %}
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-orange" name="kit" value="{{ kit.code }}">Add all ingredients to cart</button>
+            </form>
+            {% else %}<a class="btn btn-outline" href="{{ url_for('login',next=url_for('meals')) }}">Sign in</a>{% endif %}
+        </section>
+    {% else %}<p class="panel">Meal unavailable.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

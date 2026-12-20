@@ -3,6 +3,7 @@
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
 <div class="wrap" style="padding-top:14px">
+    {% if t.hint %}<p class="info-box"><strong>Estimate based on past prices</strong> · <span>{{ t.hint }}</span></p>{% endif %}
     <p class="small"><a href="{{ back }}">&larr; Back to the results</a></p>
     <section class="panel">
         <div class="ship-head">

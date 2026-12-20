@@ -70,7 +70,8 @@ def _service(env, text, target):
             host = "api-free.deepl.com" if env["DEEPL_API_KEY"].endswith(":fx") else "api.deepl.com"
             req = urllib.request.Request(f"https://{host}/v2/translate", data=data,
                                          headers={"Authorization": "DeepL-Auth-Key " + env["DEEPL_API_KEY"]})
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - a fixed https address
+            # a fixed https address
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310
                 return json.loads(r.read())["translations"][0]["text"]
         if env.get("TRANSLATE_URL", "").startswith(("https://", "http://")):    # only web addresses (no file:)
             body = {"q": text, "source": "en", "target": target, "format": "text"}
@@ -78,7 +79,8 @@ def _service(env, text, target):
                 body["api_key"] = env["TRANSLATE_API_KEY"]
             req = urllib.request.Request(env["TRANSLATE_URL"].rstrip("/") + "/translate", data=json.dumps(body).encode(),
                                          headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - http(s) checked above
+            # http(s) checked above
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310
                 return json.loads(r.read())["translatedText"]
     except Exception:                                  # no service, no network, a wrong key: use the memory
         return None

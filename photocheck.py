@@ -197,7 +197,8 @@ class PhotoCheckMixin:
 
     def photo_checks(self, purpose=None, limit=200):
         with self.db() as conn:
-            rows = conn.execute("SELECT * FROM photo_checks " + ("WHERE purpose = ? " if purpose else "") +
+            # Optional fixed purpose predicate.
+            rows = conn.execute("SELECT * FROM photo_checks " + ("WHERE purpose = ? " if purpose else "") +  # nosec B608
                                 "ORDER BY score, created_at DESC LIMIT ?", ((purpose, limit) if purpose else (limit,)))
             out = []
             for r in rows:

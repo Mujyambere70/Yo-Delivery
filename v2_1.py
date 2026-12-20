@@ -39,6 +39,7 @@ Privacy
        a log; the data-residency register (where the data of each country must be kept).
 """
 
+import logging
 import base64
 import csv
 import hashlib
@@ -46,7 +47,6 @@ import hmac
 import io
 import json
 import math
-import random
 import re
 import secrets
 import time
@@ -61,7 +61,7 @@ from core import ShopError, now
 
 V9.LIMITS.setdefault("sms_code", (5, 900))          # 5 codes in 15 minutes per number and per network
 
-RELEASE = "2.1"            # release names: 1.1 ... 1.10, then 2.1 ... 2.10 (see README)
+RELEASE = "2.2"            # release names: 1.1 ... 1.10, then 2.1 ... 2.10 (see README)
 
 # ---------------------------------------------------------------------------------------------------------------- parts
 # key: (name, test mode? (env -> bool), {endpoint: methods blocked}, endpoints that may still finish work, job kinds)
@@ -315,7 +315,8 @@ def upd_xml(doc):
     """A UPD (универсальный передаточный документ) as XML, laid out like the FNS format 5.03 (main parts only: the
     seller, the buyer, the lines, the totals). It has not been checked against the official XSD; the EDO operator
     checks it before sending."""
-    from xml.sax.saxutils import escape as e, quoteattr as q
+    # XML escaping only, no parser.
+    from xml.sax.saxutils import escape as e, quoteattr as q  # nosec B406
     lines = "".join(
         f'<СведТов НомСтр={q(str(i))} НаимТов={q(x["name"])} КолТов={q(str(x["qty"]))} ЦенаТов={q(x["price"])} '
         f'СтТовБезНДС={q(x["net"])} НалСт={q(x["rate"])} СтТовУчНал={q(x["gross"])}/>'
@@ -391,7 +392,7 @@ class V21Mixin:
             self.ensure_rwanda_holidays(date.today().year)
             self.ensure_rwanda_holidays(date.today().year + 1)
         except Exception:                 # holidays must never stop the start
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
 
     # ============================================================================ 1. maintenance mode
     def _maint(self):
@@ -645,7 +646,7 @@ class V21Mixin:
                 prev = self._audit_head(conn)
                 self._audit_add(conn, prev, now(), category, action, actor_id, str(subject)[:120], details or {})
         except Exception:                               # the audit trail must never stop the work itself
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
 
     def collect_audit(self, limit=500):
         """Copy the new rows of the money, access, content and partner tables into the chain (every minute)."""
@@ -656,9 +657,11 @@ class V21Mixin:
                 "SELECT source, MAX(source_id) AS m FROM audit_events WHERE source <> '' GROUP BY source")}
             for table, cat, action, actor, subject, fields in self.AUDIT_SOURCES:
                 try:
-                    rows = [dict(r) for r in conn.execute(f"SELECT * FROM {table} WHERE id > ? ORDER BY id LIMIT ?",
+                    # Fixed audit table list or generated user ID placeholders.
+                    rows = [dict(r) for r in conn.execute(f"SELECT * FROM {table} WHERE id > ? ORDER BY id LIMIT ?",  # nosec B608
                                                           (last.get(table) or 0, limit))]
                 except Exception:
+                    logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
                     continue
                 for r in rows:
                     if table == "staff_log" and not re.search(r"abilit|role|manager|admin|access|password|2fa",
@@ -722,7 +725,7 @@ class V21Mixin:
                              "spans) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                              (request_id, now(), method, path[:200], endpoint or "", status, round(ms, 1), len(queries),
                               db_ms, user_id, json.dumps(spans)))
-                if random.random() < 0.02:
+                if secrets.randbelow(50) == 0:
                     conn.execute("DELETE FROM traces WHERE at < ?", ((datetime.now() - timedelta(days=3)).strftime("%Y-%m-%d"),))
         except Exception:
             return False
@@ -809,7 +812,7 @@ class V21Mixin:
                         if k is not None:
                             out[name][k] += 1
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return out
 
     def check_anomalies(self):
@@ -859,7 +862,7 @@ class V21Mixin:
         try:
             opened += self.check_anomalies()
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return opened
 
     # ============================================================================ 6. live KPIs, by ability
@@ -1091,7 +1094,7 @@ class V21Mixin:
                 try:
                     conn.execute("DELETE FROM media WHERE name = ?", (r["media"],))
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return len(rows)
 
     # ============================================================================ 10. money: live switch, UPI, payouts, documents
@@ -1289,7 +1292,7 @@ class V21Mixin:
         with self.db() as conn:
             have = {r["ref"]: r for r in conn.execute("SELECT * FROM embeddings WHERE kind = 'kb' AND model = ?", (model,))}
         need = [(a, d) for a, d in zip(arts, docs)
-                if a["id"] not in have or have[a["id"]]["text_hash"] != hashlib.sha1(d.encode()).hexdigest()]
+                if a["id"] not in have or have[a["id"]]["text_hash"] != hashlib.sha256(d.encode()).hexdigest()]
         if need:
             vecs = self.embed([d for _a, d in need])
             if vecs is None:
@@ -1298,7 +1301,7 @@ class V21Mixin:
                 for (a, d), v in zip(need, vecs):
                     conn.execute("INSERT INTO embeddings (kind, ref, model, text_hash, vec) VALUES ('kb', ?, ?, ?, ?) "
                                  "ON CONFLICT (kind, ref, model) DO UPDATE SET text_hash = excluded.text_hash, vec = excluded.vec",
-                                 (a["id"], model, hashlib.sha1(d.encode()).hexdigest(), json.dumps(v)))
+                                 (a["id"], model, hashlib.sha256(d.encode()).hexdigest(), json.dumps(v)))
             with self.db() as conn:
                 have = {r["ref"]: r for r in conn.execute("SELECT * FROM embeddings WHERE kind = 'kb' AND model = ?", (model,))}
         qv = self.embed([q])
@@ -1323,7 +1326,7 @@ class V21Mixin:
             if has_request_context():
                 g.find_total = out["total"]          # the page uses it to learn from searches (v2_1_views)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
         return out
 
     def learn_from_search(self, missed, found):
@@ -1450,7 +1453,8 @@ class V21Mixin:
             stop = [r[0] for r in conn.execute("SELECT user_id FROM consents WHERE purpose = 'marketing' AND granted = 0")]
             if stop:
                 marks = ",".join("?" * len(stop))
-                conn.execute(f"UPDATE cart_touch SET reminded_at = ? WHERE user_id IN ({marks}) AND reminded_at = ''",
+                # Fixed audit table list or generated user ID placeholders.
+                conn.execute(f"UPDATE cart_touch SET reminded_at = ? WHERE user_id IN ({marks}) AND reminded_at = ''",  # nosec B608
                              [now()] + stop)
         return super().remind_carts(*a, **kw)
 

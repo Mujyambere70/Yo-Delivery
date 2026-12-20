@@ -11,6 +11,7 @@ an earlier version (the same "claim a settings key" rule as demo_v3.py and demo_
 All people are fictional and use example.com addresses: they are never emailed or texted.
 """
 
+import logging
 from datetime import datetime, timedelta
 
 import tickets as TK
@@ -82,7 +83,7 @@ def ensure_v5(store):
     try:
         store.learn_recommendations(force=True)
     except Exception:
-        pass
+        logging.getLogger(__name__).debug("Optional operation failed at %s", __name__)
     return True
 
 

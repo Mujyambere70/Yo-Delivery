@@ -230,7 +230,7 @@ SELLER_ABILITIES = {
     "seller.board": "Use the shop's task board",
     "seller.payouts": "See payouts",
 }
-SELLER_PATHS = [("/seller/bank", "owner"), ("/seller/tax", "owner"), ("/seller/invoices", "seller.orders"), ("/seller/products", "seller.products"), ("/seller/orders", "seller.orders"),
+SELLER_PATHS = [("/api/v2/spellcheck", "seller.products"), ("/seller/bank", "owner"), ("/seller/tax", "owner"), ("/seller/invoices", "seller.orders"), ("/seller/products", "seller.products"), ("/seller/orders", "seller.orders"),
                 ("/seller/stories", "seller.stories"), ("/seller/payouts", "owner"), ("/seller/settings", "owner"),
                 ("/seller/team", "owner"), ("/board/seller", "seller.board"),
                 ("/seller/insights", "seller.orders"), ("/seller/import", "seller.products")]

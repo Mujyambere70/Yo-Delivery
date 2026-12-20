@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Daily games{% endblock %}
+{% block content %}
+<div class="wrap narrow games">
+    <h1>Daily games</h1>
+    <p><a href="{{ url_for('rewards_home') }}">Yo Rewards</a> · <a href="{{ url_for('rewards_quiz') }}">Daily quiz</a></p>
+    <p>Win 5 points per game, up to 15 per day.</p>
+    {% for kind, title, rule in [('code','Code match','Four digits from 1 to 6. Exact / misplaced. Ten guesses.'),
+        ('word','Word guess','One English letter at a time. Six misses.'),
+        ('typing','Typing race','Type the line within 45 seconds.')] %}
+    <form class="panel game" method="post">
+        <h2>{{ title }}</h2><p>{{ rule }}</p>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="game" value="{{ kind }}">
+        <input type="hidden" name="version" value="">
+        <output aria-live="polite" dir="ltr" translate="no"></output>
+        <p data-timer></p>
+        <label hidden>Answer<input dir="ltr" type="text" name="guess" maxlength="80" autocomplete="off"></label>
+        <button type="submit" class="btn btn-orange">Play now</button>
+        <span hidden data-next>Submit</span><strong hidden data-won>+5 points</strong>
+        <span hidden data-lost>Come back tomorrow!</span><p hidden role="alert">Invalid move.</p>
+    </form>
+    {% endfor %}
+</div>
+<script defer src="{{ url_for('static',filename='games.js') }}"></script>
+{% endblock %}

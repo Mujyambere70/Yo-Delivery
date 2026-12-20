@@ -16,7 +16,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import support  # noqa: E402
 import einvoice  # noqa: E402
-import holidays  # noqa: E402
 import providers  # noqa: E402
 import routeplan  # noqa: E402
 import services  # noqa: E402

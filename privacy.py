@@ -106,7 +106,8 @@ class PrivacyMixin:
                 if col not in conn.columns(table):
                     continue
                 cutoff = (t - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
-                out[table] = conn.execute(f"DELETE FROM {table} WHERE {col} < ?", (cutoff,)).rowcount   # noqa: S608
+                # Static retention policy supplies both identifiers.
+                out[table] = conn.execute(f"DELETE FROM {table} WHERE {col} < ?", (cutoff,)).rowcount  # nosec B608
         return out
 
     def export_my_data(self, user_id, *args, **kwargs):

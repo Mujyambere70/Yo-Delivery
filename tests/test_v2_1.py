@@ -12,6 +12,7 @@ import hmac
 import io
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import tempfile
@@ -761,15 +762,15 @@ class TestPagesV21(AppBase):
             self.assertEqual(c.get(path).status_code, 200, path)
         self.assertEqual(self.app.test_client().get("/login/phone").status_code, 200)
         self.assertEqual(c.get("/login/phone").status_code, 302)                 # already signed in
-        text = open(os.path.join(ROOT, "templates", "driver", "job.html"), encoding="utf-8").read()
+        text = Path(os.path.join(ROOT, "templates", "driver", "job.html")).read_text(encoding="utf-8")
         self.assertIn("data-offline-photos", text)
-        js = open(os.path.join(ROOT, "static", "v10.js"), encoding="utf-8").read()
+        js = Path(os.path.join(ROOT, "static", "v10.js")).read_text(encoding="utf-8")
         self.assertIn('indexedDB.open("yoCourierPhotos"', js)
 
     def test_release(self):
-        self.assertEqual(V.RELEASE, "2.1")
+        self.assertEqual(V.RELEASE, "2.2")
         parts = {p["part"]: p for p in self.s.system_status()}
-        self.assertEqual(parts["Release"]["note"], "Version 2.1")
+        self.assertEqual(parts["Release"]["note"], "Version 2.2")
         self.assertEqual(parts["Maintenance"]["note"], "Every part works")
 
 

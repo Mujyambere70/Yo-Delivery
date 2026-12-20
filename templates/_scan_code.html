@@ -1,0 +1,9 @@
+<details class="panel" data-scan="{{ j.number if j is defined else '' }}">
+    <summary>Scan barcode or QR</summary>
+    <label>Camera or image<input type="file" accept="image/*" capture="environment"></label>
+    <label>Product or parcel code<input type="text" maxlength="80" autocomplete="off" translate="no"></label>
+    <button class="btn btn-outline" type="button">Check code</button>
+    <output aria-live="polite"></output>
+    <span hidden data-ok>Code matched</span><span hidden data-error>Check the code or enter it manually.</span>
+</details>
+<script defer src="{{ url_for('static', filename='scanner.js') }}"></script>

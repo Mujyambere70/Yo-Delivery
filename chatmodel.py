@@ -120,7 +120,8 @@ def evaluate(examples, folds=5, seed=6, threshold=0.5):
     ex = list(examples)
     if len(ex) < 10 or len({lab for _, lab in ex}) < 2:
         return None
-    random.Random(seed).shuffle(ex)
+    # Reproducible sample, no credentials or private codes.
+    random.Random(seed).shuffle(ex)  # nosec B311
     tp = fp = fn = tn = 0
     for k in range(folds):
         test = ex[k::folds]
@@ -185,7 +186,8 @@ class ChatModelMixin:
                                      headers={"Content-Type": "application/json", "User-Agent": "YoDelivery/7",
                                               "Authorization": "Bearer " + self.env.get("MODERATION_KEY", "")})
         try:
-            with urllib.request.urlopen(req, timeout=2) as r:     # nosec B310 - https checked above
+            # https checked above
+            with urllib.request.urlopen(req, timeout=2) as r:  # nosec B310
                 ans = json.loads(r.read(20000) or b"{}")
         except Exception:                                 # the service is down: the shop goes on
             return None
