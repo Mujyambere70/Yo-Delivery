@@ -33,6 +33,25 @@ def words(text):
 
 
 class V22Mixin:
+    def _count_rate_hit(self, name, who, limit, slot, network=False):
+        """One increment per request, including simultaneous first visits."""
+        prefix = name + ("@" if network else ":")
+        bucket = (prefix + str(who))[:120]
+        with self.db() as conn:
+            hits = conn.execute(
+                "INSERT INTO rate_hits (bucket, slot, n) VALUES (?, ?, 1) "
+                "ON CONFLICT (bucket, slot) DO UPDATE SET n = rate_hits.n + 1 RETURNING n",
+                (bucket, slot)).fetchone()[0]
+            if hits == 1 and slot % 7 == 0:
+                # A slot number only has meaning within its own window length.
+                conn.execute("DELETE FROM rate_hits WHERE bucket LIKE ? AND slot < ?",
+                             (prefix + "%", slot - 2))
+            if hits == limit + 1:
+                what = name + " (network)" if network else name
+                conn.execute("INSERT INTO rate_blocks (what, who, at) VALUES (?, ?, ?)",
+                             (what, str(who)[:80], now()))
+            return hits <= limit
+
     @staticmethod
     def visible_tables(conn):
         return sorted(t for t in conn.tables() if not t.startswith("sqlite_")

@@ -80,6 +80,12 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
         demo_data.seed(store)
     app.store = store
     app.config["HOUSEKEEPING"] = housekeeping
+    if housekeeping:
+        # Register a newly woken worker before its first status request.
+        try:
+            store.machine_beat()
+        except Exception as error:
+            app.logger.warning("Startup heartbeat failed (%s), housekeeping will retry", type(error).__name__)
     rate_cache = {"at": 0, "rates": {}}
 
     # ---------------- template helpers ----------------

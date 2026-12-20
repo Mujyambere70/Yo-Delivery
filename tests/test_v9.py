@@ -6,6 +6,8 @@ shipping; seller insights and the CSV import; the live vehicle on the maps; the 
 page; limits per person; the nightly backup with its restore test; the demo content and the pages of version 1.9."""
 
 import io
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import os
 import sys
 import unittest
@@ -435,6 +437,28 @@ class TestQuality(unittest.TestCase):
         self.assertTrue(self.s.rate_ok("login", "198.51.100.8"))                # another address is not stopped
         r = self.s.rate_report()
         self.assertEqual((r["by"], [x["who"] for x in r["rows"]]), ({"login": 1}, ["198.51.100.7"]))   # written once
+
+        # A short-window cleanup must never reset a ten-minute login window.
+        with mock.patch("v10.time.time", return_value=42000):
+            for _ in range(n):
+                self.assertTrue(self.s.rate_ok("login", "user-42"))
+            self.assertTrue(self.s.rate_ok("tools", "user-42"))
+            self.assertFalse(self.s.rate_ok("login", "user-42"))
+
+        barrier = Barrier(8)
+
+        def visit(_):
+            barrier.wait(timeout=15)
+            return self.s.rate_ok("tools", "192.0.2.9")
+
+        with mock.patch.dict(v9.LIMITS, tools=(3, 60)), mock.patch("v10.time.time", return_value=42060):
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                self.assertEqual(sum(pool.map(visit, range(8))), 3)
+        self.assertEqual(self.s.rate_report()["by"]["tools"], 1)
+        with self.s.db() as conn:
+            rows = conn.execute("SELECT bucket, n FROM rate_hits WHERE slot = ?", (701,))
+            self.assertEqual({r[0]: r[1] for r in rows},
+                             {"tools:192.0.2.9": 8, "tools@192.0.2.0/24": 3})
 
     def test_nightly_backup_is_restored_once_a_night(self):
         self.s.load_catalog()

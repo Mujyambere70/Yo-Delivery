@@ -41,3 +41,9 @@ The static copies avoid third-party requests while handling photos. OpenCV.js co
 - https://github.com/zxing-js/browser
 - https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js
 - https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+
+## Follow-up checks for concurrent requests
+
+The first request for a new rate window could race another one. The old code read an empty counter twice and then tried to create the same row twice. I synchronized eight local reads to reproduce it. Seven requests failed. The new code increments the counter in a single database statement. Eight simultaneous visits now count as eight. With a limit of three, exactly three visits pass and the first rejection creates one log entry. The network counter records only requests that passed the individual check.
+
+Cleanup now uses the action and counter type, so one-minute search and tools windows cannot reset ten-minute login or upload limits. A server registers its current release at startup and updates its record on the periodic check. The tests extend the existing person, network and server cases.

@@ -682,24 +682,10 @@ class V9Mixin:
         return parts
 
     # ================================================================ 20. limits per person
-    def rate_ok(self, name, who):
-        """True while this person (or address) is under the limit of this action; a refusal is written down."""
+    def rate_ok(self, name, who, *, at=None):
         limit, per = LIMITS[name]
-        slot = int(time.time() // per)
-        bucket = f"{name}:{who}"[:120]
-        with self.db() as conn:
-            r = conn.execute("SELECT n FROM rate_hits WHERE bucket = ? AND slot = ?", (bucket, slot)).fetchone()
-            if r is None:
-                conn.execute("DELETE FROM rate_hits WHERE slot < ?", (slot - 2,)) if slot % 7 == 0 else None
-                conn.execute("INSERT INTO rate_hits (bucket, slot, n) VALUES (?, ?, 1)", (bucket, slot))
-                return True
-            if r["n"] >= limit:
-                if r["n"] == limit:                       # write the block down once per window
-                    conn.execute("INSERT INTO rate_blocks (what, who, at) VALUES (?, ?, ?)", (name, str(who)[:80], now()))
-                conn.execute("UPDATE rate_hits SET n = n + 1 WHERE bucket = ? AND slot = ?", (bucket, slot))
-                return False
-            conn.execute("UPDATE rate_hits SET n = n + 1 WHERE bucket = ? AND slot = ?", (bucket, slot))
-            return True
+        slot = int((time.time() if at is None else at) // per)
+        return self._count_rate_hit(name, who, limit, slot)
 
     def rate_report(self, days=7):
         since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")

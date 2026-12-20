@@ -555,6 +555,8 @@ class V21Mixin:
     def courier_demo_mode(self):
         return super().courier_demo_mode and self.module_live("demo_couriers")
 
+    release_version = RELEASE
+
     def system_status(self):
         parts = super().system_status()
         for p in parts:

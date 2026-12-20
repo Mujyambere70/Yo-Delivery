@@ -127,7 +127,7 @@ V10_TABLES = ["user_identities", "passkeys", "user_sessions", "saved_cards", "se
               "staff_photos", "file_scans", "courier_offline", "draft_reviews", "product_watches", "cart_touch",
               "product_questions", "referral_codes", "referral_uses"]          # machine_beats: not in backups
 
-VERSION = "10"
+
 V9.LIMITS.update({"question": (5, 86400), "signin": (20, 600), "signup": (5, 3600)})
 NET_TIMES = 4                     # a whole network (/24, or /64 for IPv6) may do 4 times what one address may
 
@@ -1471,10 +1471,11 @@ class V10Mixin:
         machine = self.env.get("FLY_MACHINE_ID") or socket.gethostname()[:40] or "local"
         region = self.env.get("FLY_REGION") or "local"
         with self.db() as conn:
-            if not conn.execute("UPDATE machine_beats SET last_seen = ?, region = ?, version = ? WHERE machine = ?",
-                                (now(), region, VERSION, machine)).rowcount:
-                conn.execute("INSERT INTO machine_beats (machine, region, version, started_at, last_seen) VALUES "
-                             "(?, ?, ?, ?, ?)", (machine, region, VERSION, self._started, now()))
+            conn.execute("INSERT INTO machine_beats (machine, region, version, started_at, last_seen) "
+                         "VALUES (?, ?, ?, ?, ?) ON CONFLICT (machine) DO UPDATE SET "
+                         "last_seen = excluded.last_seen, region = excluded.region, "
+                         "started_at = excluded.started_at, version = excluded.version",
+                         (machine, region, self.release_version, self._started, now()))
             conn.execute("DELETE FROM machine_beats WHERE last_seen < ?",
                          ((datetime.now() - timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S"),))
         return machine
@@ -1504,24 +1505,14 @@ class V10Mixin:
         return parts
 
     def rate_ok(self, name, who):
-        ok = super().rate_ok(name, who)
+        at = time.time()
+        if not super().rate_ok(name, who, at=at):
+            return False
         net = network_of(who)
-        if not ok or not net:
-            return ok
+        if not net:
+            return True
         limit, per = V9.LIMITS[name]
-        slot = int(time.time() // per)
-        bucket = f"{name}@{net}"[:120]
-        with self.db() as conn:
-            r = conn.execute("SELECT n FROM rate_hits WHERE bucket = ? AND slot = ?", (bucket, slot)).fetchone()
-            if r is None:
-                conn.execute("INSERT INTO rate_hits (bucket, slot, n) VALUES (?, ?, 1)", (bucket, slot))
-                return True
-            conn.execute("UPDATE rate_hits SET n = n + 1 WHERE bucket = ? AND slot = ?", (bucket, slot))
-            if r["n"] >= limit * NET_TIMES:
-                if r["n"] == limit * NET_TIMES:
-                    conn.execute("INSERT INTO rate_blocks (what, who, at) VALUES (?, ?, ?)", (name + " (network)", net, now()))
-                return False
-        return True
+        return self._count_rate_hit(name, net, limit * NET_TIMES, int(at // per), network=True)
 
     # ================================================================ 20. price and stock alerts
     def watch_product(self, user_id, product_id, kind):

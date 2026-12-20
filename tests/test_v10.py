@@ -1064,6 +1064,7 @@ class TestQualityV10(unittest.TestCase):
         self.s.machine_beat()
         parts = {p["part"]: p for p in self.s.system_status()}
         self.assertIn("2 answered", parts["Servers"]["note"])
+        self.assertEqual({m["version"] for m in self.s.machines()}, {self.s.release_version})
         self.assertIn("ams, sin", parts["Servers"]["note"])
         self.assertRegex(parts["Release"]["note"], r"^Version \d+\.\d+$")          # the newest release (2.1 now)
         with self.s.db() as conn:
