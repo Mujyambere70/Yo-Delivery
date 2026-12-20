@@ -1119,6 +1119,7 @@ class TestPagesV10(unittest.TestCase):
         self.assertIn("Yo Delivery", gzip.decompress(r.data).decode())
         self.assertIn("Accept-Encoding", r.headers["Vary"])
         r = c.get("/static/images/favicon.png", headers={"Accept-Encoding": "gzip"})
+        self.addCleanup(r.close)
         self.assertIsNone(r.headers.get("Content-Encoding"))                              # pictures as they are
         self.assertIsNone(c.get("/").headers.get("Content-Encoding"))
 
