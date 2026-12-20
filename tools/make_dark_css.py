@@ -167,6 +167,10 @@ def build():
                 prop, val = d.split(":", 1)
                 prop, val = prop.strip(), val.strip()
                 k = kind_of(prop)
+                # The default conversion leaves small purple labels below 4.5:1.
+                if prop == "color" and sel in {".reward .cost", ".quiz-timer", ".st-packed"}:
+                    decls.append("color: #c4a4ff")
+                    continue
                 if k == "text" and keep_text:                 # dark text on a yellow button stays dark
                     continue
                 if k == "text" and VAR.search(val):           # var(--navy), var(--green) ... as text: a light variant

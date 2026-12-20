@@ -15,9 +15,7 @@ analytics.py - version 1.7 (mixin class used by Store): numbers for managers, fo
                   With fewer than 100 views per group the page says "not enough data yet".
 """
 
-import csv
 import hashlib
-import io
 import math
 from datetime import date, timedelta
 
@@ -199,12 +197,9 @@ class AnalyticsMixin:
 
     def analytics_csv(self, user_id, days=90):
         a = self.analytics(user_id, days)
-        out = io.StringIO()
-        w = csv.writer(out)
-        w.writerow(["day"] + list(METRICS))
-        for d in a["days"]:
-            w.writerow([d] + [a["by_day"].get(d, {}).get(m, 0) for m in METRICS])
-        return out.getvalue()
+        return self.csv_text(["day", *METRICS],
+                             ([d, *(a["by_day"].get(d, {}).get(m, 0) for m in METRICS)] for d in a["days"]))
+
 
     # ---------------------------------------------------------------- forecast
     def hub_series(self, place, days=84, today=None):

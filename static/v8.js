@@ -7,6 +7,35 @@
   // ---------------------------------------------------------------- the menu drawer
   var drawer = document.getElementById("menuDrawer"), back = document.getElementById("menuBack");
   var opener = null, loaded = false;
+  function wireGroups(root) {
+    const buttons = root.querySelector('.hub-switch');
+    if (!buttons) return;
+    const columns = root.querySelector('.menu-cols');
+    const input = root.querySelector('.menu-find input');
+    function select(group) {
+      buttons.querySelectorAll('button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.group === group));
+      });
+      columns.classList.toggle('filtered', !!group);
+      columns.querySelectorAll('[data-section]').forEach(section => {
+        section.hidden = !!group && section.dataset.section !== group;
+      });
+    }
+    buttons.hidden = false;
+    buttons.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (root === drawer) {
+        input.value = '';
+        filterMenu('');
+        serverFind('');
+      }
+      select(button.dataset.group);
+    });
+    input.addEventListener('input', () => select(''));
+  }
+  const page = document.querySelector('.menu-page');
+  if (page) wireGroups(page);
 
   function closeMenu() {
     if (!drawer || drawer.hidden) return;
@@ -34,14 +63,15 @@
 
   var findTimer = null;
   function serverFind(q) {
+    clearTimeout(findTimer);
     var box = drawer.querySelector(".menu-sec.found");
     if (!box) return;
     if (q.trim().length < 3) { box.hidden = true; return; }
-    clearTimeout(findTimer);
     findTimer = setTimeout(function () {
       fetch(drawer.getAttribute("data-find") + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
         .then(function (r) { return r.json(); })
         .then(function (data) {
+          if (drawer.querySelector(".menu-find input").value !== q) return;
           var rows = (data.results || []).filter(function (r) { return r.kind !== "Page"; });
           var list = box.querySelector("div");
           list.textContent = "";
@@ -60,6 +90,7 @@
   }
 
   function wireMenu() {
+    wireGroups(drawer);
     var close = drawer.querySelector(".menu-close"), input = drawer.querySelector(".menu-find input");
     if (close) close.addEventListener("click", closeMenu);
     if (input) {

@@ -8,12 +8,6 @@
         <div class="bal">{{ s.balance|rupees }}</div>
         <div class="row"><span>&#8595; In this month: <b>{{ s.in_month|rupees }}</b></span><span>&#8593; Out this month: <b>{{ s.out_month|rupees }}</b></span></div>
     </div>
-    <div class="pay-actions">
-        <a href="{{ url_for('pay_add') }}"><span>&#10133;</span>Add money</a>
-        <a href="{{ url_for('pay_send') }}"><span>&#128228;</span>Send money</a>
-        <a href="{{ url_for('courier_book') }}"><span>&#128666;</span>Send a parcel</a>
-        <a href="{{ url_for('pay_emi') }}"><span>&#129518;</span>EMI calculator</a>
-    </div>
     <section class="panel">
         <div class="row-head"><h2 style="margin:0">Statement</h2><a href="{{ url_for('pay_statement_csv') }}" class="btn btn-outline btn-sm">&#11015; CSV</a></div>
         {% for r in rows %}

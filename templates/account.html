@@ -98,7 +98,6 @@
 
         <form method="post" class="panel" id="password">
             <h2>Change password</h2>
-            <p class="small muted">Other ways to sign in (Google, Microsoft, passkeys) and your devices: <a href="{{ url_for('account_sign_in') }}">Sign-in methods</a> &middot; <a href="{{ url_for('account_devices') }}">Devices</a></p>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="action" value="password">
             <div class="form-grid">

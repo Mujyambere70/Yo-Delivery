@@ -15,9 +15,7 @@ Quality   18 tools/release_check.py (crawler + browser)   19 /status   20 limits
           21 a backup every night that is restored into an empty database to prove that it works
 """
 
-import csv
 import difflib
-import io
 import os
 import re
 import tempfile
@@ -609,38 +607,6 @@ class V9Mixin:
                 "o.placed_at >= ?) ORDER BY p.name LIMIT 10", (seller_id, since))]
         return {"days": days, "best": best, "reasons": reasons, "low": low, "never": never,
                 "sold": sum(b["sold"] for b in best), "money": sum(b["money"] for b in best)}
-
-    def import_products_csv(self, seller_id, text):
-        """Many products from one CSV file (columns: name, brand, category, price, mrp, stock, about, tags).
-        Every good row becomes a product that is switched off until it has a picture and is approved.
-        Returns {"added": n, "errors": [(row number, reason)]}."""
-        try:
-            rows = list(csv.DictReader(io.StringIO(str(text or "").lstrip("﻿"))))
-        except csv.Error:
-            raise ShopError("This file is not a CSV table.")
-        if not rows:
-            raise ShopError("The file has no rows.")
-        if len(rows) > CSV_MAX:
-            raise ShopError(f"A file can have {CSV_MAX} products at most.")
-        head = {str(k or "").strip().lower() for k in rows[0]}
-        need = {"name", "brand", "category", "price", "stock"} - head
-        if need:
-            raise ShopError("The file needs these columns: " + ", ".join(sorted(need)) + ".")
-        added, errors = 0, []
-        for n, row in enumerate(rows, 2):
-            r = {str(k or "").strip().lower(): str(v or "").strip() for k, v in row.items()}
-            if any(v[:1] in ("=", "+", "@") for v in r.values()):          # a formula would run in a spreadsheet
-                errors.append((n, "A value starts with =, + or @."))
-                continue
-            form = {"name": r.get("name", ""), "brand": r.get("brand", ""), "category": r.get("category", "").lower(),
-                    "price": r.get("price", ""), "mrp": r.get("mrp") or r.get("price", ""), "stock": r.get("stock", ""),
-                    "about": (r.get("about") or r.get("name", "")).replace(" | ", "\n"), "tags": r.get("tags", ""), "active": "no"}
-            try:
-                self.save_seller_product(seller_id, form)
-                added += 1
-            except ShopError as e:
-                errors.append((n, str(e)))
-        return {"added": added, "errors": errors}
 
     # ================================================================ 17. webhook signature tool
     @staticmethod

@@ -1,0 +1,8 @@
+{% set tabs = service_tabs(request.endpoint, user, ADMIN_NAV|default([])) %}
+{% if tabs|length > 1 %}
+<nav class="wrap hub-tabs" aria-label="{{ tabs[0][1] }}">
+    {% for target, label in tabs %}
+    <a href="{{ url_for(target) }}"{% if target == request.endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+{% endif %}

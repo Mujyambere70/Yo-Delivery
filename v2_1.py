@@ -41,7 +41,6 @@ Privacy
 
 import logging
 import base64
-import csv
 import hashlib
 import hmac
 import io
@@ -707,13 +706,10 @@ class V21Mixin:
             return [dict(r) for r in conn.execute(sql + " ORDER BY id DESC LIMIT ?", args + [int(limit)])]
 
     def audit_csv(self, **filters):
-        out = io.StringIO()
-        w = csv.writer(out)
-        w.writerow(["id", "at", "category", "action", "actor_id", "subject", "details", "source", "source_id", "hash"])
-        for r in self.audit_rows(limit=100_000, **filters):
-            w.writerow([r["id"], r["at"], r["category"], r["action"], r["actor_id"] or "", r["subject"], r["details"],
-                        r["source"], r["source_id"] or "", r["hash"]])
-        return out.getvalue()
+        keys = ("id", "at", "category", "action", "actor_id", "subject", "details", "source", "source_id", "hash")
+        rows = self.audit_rows(limit=100_000, **filters)
+        return self.csv_text(keys, ([r[k] for k in keys] for r in rows))
+
 
     # ============================================================================ 4. traces and metrics
     def save_trace(self, request_id, method, path, endpoint, status, ms, queries, user_id=None, sample=False):

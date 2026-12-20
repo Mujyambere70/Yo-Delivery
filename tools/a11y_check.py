@@ -26,7 +26,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 logging.disable(logging.CRITICAL)
 
-PAGES = [("guest", "/meals"), ("demo", "/rewards/games"), ("seller", "/seller/products/new"), ("seller", "/seller/settings"), ("guest", "/"), ("guest", "/search?q=kettle"), ("guest", "/p/homeease-kettle"), ("guest", "/courier"),
+PAGES = [("admin", "/admin/monitor"), ("admin", "/admin/database"), ("demo", "/pay/mobile"),
+         ("demo", "/orders"), ("demo", "/rewards"), ("demo", "/rewards/quiz"), ("admin", "/admin/settings"),
+         ("guest", "/meals"), ("demo", "/rewards/games"), ("seller", "/seller/products/new"), ("seller", "/seller/settings"), ("guest", "/"), ("guest", "/search?q=kettle"), ("guest", "/p/homeease-kettle"), ("guest", "/courier"),
          ("guest", "/tickets"), ("guest", "/places?q=Mugunga"), ("guest", "/login"), ("guest", "/register"),
          ("demo", "/courier/book"), ("demo", "/account/addresses"), ("demo", "/pay"), ("demo", "/messages"),
          ("demo", "/id-check"), ("staff", "/staff"), ("admin", "/admin/staff"), ("admin", "/admin/staff/rota"),

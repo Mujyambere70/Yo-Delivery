@@ -4,7 +4,7 @@
 {% block content %}
 <div class="wrap">
     <h1>Search everything</h1>
-    <p><a class="chip" href="/meals">What's for dinner?</a> <a class="chip" href="/rewards/games">Daily games</a></p>
+    <p>{% for target in ('meals', 'daily_games', 'menu_page') %}<a class="chip" href="{{ url_for(target) }}">{{ destinations[target][1] if target in destinations else 'Yo services' }}</a> {% endfor %}</p>
     <form method="get" class="find-form" role="search">
         <input type="search" name="q" value="{{ q }}" maxlength="80" autofocus aria-label="Search products, help and pages" placeholder="Shoes, refund, track my parcel, OD2611...">
         <button class="btn btn-orange">Search</button>

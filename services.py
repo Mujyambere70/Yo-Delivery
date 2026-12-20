@@ -102,16 +102,16 @@ WORKER_PAGES = [
 # services for everybody
 PUBLIC = [
     ("index", "&#128717;", "Shop", "buy products store home"),
+    ("meals", "&#127858;", "What's for dinner?", "food grocery recipe meal cart"),
     ("courier_home", "&#128666;", "Send a parcel (Yo Courier)", "courier pickup delivery book"),
     ("track", "&#128205;", "Track an order or parcel", "tracking where is my"),
     ("tickets_home", "&#127915;", "Bus, train and flight tickets", "travel trip book ticket"),
-    ("pay_home", "&#128179;", "Yo Pay wallet", "money balance add send"),
     ("pay_emi", "&#128290;", "EMI calculator", "instalments monthly"),
-    ("rewards_home", "&#127873;", "Rewards & daily quiz", "points coupons quiz"),
+    ("rewards_home", "&#127873;", "Yo Rewards", "points coupons quiz"),
     ("blog_home", "&#128240;", "Blog & News", "stories articles"),
     ("places_page", "&#127757;", "Places we deliver to", "town village country postal code"),
     ("help_page", "&#10067;", "Help Centre", "faq answers questions"),
-    ("support_home", "&#127911;", "Ask our support team", "question problem contact"),
+    ("status_page", "&#128200;", "System status", "service availability uptime"),
     ("contact_page", "&#9742;", "Contact us", "phone email address office"),
     ("about", "&#8505;", "About Yo Delivery", "company developer"),
     ("sell", "&#127978;", "Sell on Yo Delivery", "seller marketplace"),
@@ -126,6 +126,19 @@ ACCOUNT = [
     ("messages", "&#128172;", "Messages", "chat with sellers"),
     ("wishlist", "&#9825;", "Wishlist", "saved items"),
     ("addresses", "&#128205;", "Saved addresses", "delivery address"),
+    ("account_sign_in", "&#128273;", "Sign-in methods", "security password login"),
+    ("account_devices", "&#128187;", "Devices", "sessions security"),
+    ("account_privacy", "&#9989;", "Privacy choices", "consent"),
+    ("pay_home", "&#128179;", "Yo Pay wallet", "money balance add send"),
+    ("support_home", "&#127911;", "Ask our support team", "question problem contact"),
+    ("pay_add", "&#10133;", "Add money", "wallet deposit"),
+    ("pay_send", "&#128228;", "Send money", "wallet transfer"),
+    ("pay_mobile", "&#128241;", "Mobile money", "wallet phone"),
+    ("my_cards", "&#128179;", "Saved cards", "payment"),
+    ("daily_games", "&#127918;", "Daily games", "points rewards typing word"),
+    ("rewards_quiz", "&#127873;", "Daily quiz", "points rewards"),
+    ("account_invite", "&#127873;", "Invite a friend", "referral"),
+    ("courier_book", "&#128230;", "Send a parcel", "book delivery"),
     ("my_data", "&#128274;", "My data and privacy", "download delete account"),
 ]
 
@@ -226,6 +239,7 @@ class ServicesMixin:
         args, icon, label and search words; the view turns the endpoints into addresses."""
         user = self.get_user(user_id) if user_id else None
         out = []
+        shop = None
         if user:
             w = self.worker_of(user_id)
             abil = self.abilities_of(user_id) if (w or user.get("is_admin")) else set()
@@ -246,14 +260,15 @@ class ServicesMixin:
                 out.append(("My shop", [{"endpoint": "seller_dashboard", "args": {}, "icon": "&#127978;",
                                          "label": "Seller Centre", "words": "shop products orders payouts"}]))
         out.append(("Yo services", [{"endpoint": e, "args": {}, "icon": i, "label": lab, "words": words}
-                                    for e, i, lab, words in PUBLIC]))
+                                    for e, i, lab, words in PUBLIC if not (shop and e == "sell")]))
         out.append(("Shop by category", [{"endpoint": "category", "args": {"category": c["slug"]}, "icon": "&#128722;",
                                           "label": c["name"], "words": "category " + c["slug"]}
                                          for c in self.categories()]))
         if user:
             out.append(("My account", [{"endpoint": e, "args": {}, "icon": i, "label": lab, "words": words}
                                        for e, i, lab, words in ACCOUNT]))
-        return out
+        seen = set()
+        return [(title, list(unique_destinations(items, seen))) for title, items in out]
 
     # ------------------------------------------------------------------ quick find
     def quick_find(self, user_id, q, limit=6):
@@ -323,10 +338,83 @@ class ServicesMixin:
                 if matches(q, it["label"], it["words"]):
                     out.append({"kind": "Page", "label": it["label"], "sub": title, "endpoint": it["endpoint"],
                                 "args": it["args"]})
-        seen, unique = set(), []
-        for r in out:
-            key = (r["endpoint"], tuple(sorted(r["args"].items())))
-            if key not in seen:
-                seen.add(key)
-                unique.append(r)
-        return unique[:30]
+        return list(unique_destinations(out, set()))[:30]
+
+
+# One membership per destination. Page tabs and the service directory share these groups.
+HUBS = {
+    "Shop": ("index", "meals", "orders", "wishlist"),
+    "Courier": ("courier_home", "courier_book", "track", "courier_shipments", "places_page"),
+    "Tickets": ("tickets_home", "tickets_my"),
+    "Yo Pay": ("pay_home", "pay_add", "pay_send", "pay_mobile", "pay_emi", "my_cards"),
+    "Yo Rewards": ("rewards_home", "rewards_quiz", "daily_games", "account_invite"),
+    "My account": ("account", "addresses", "account_sign_in", "account_devices", "my_data", "account_privacy"),
+    "Help Centre": ("help_page", "support_home", "contact_page", "status_page"),
+}
+ADMIN_HUBS = (
+    ("admin_database", "admin_backups"),
+    ("admin_monitor", "admin_traces", "admin_limits", "admin_file_scans"),
+    ("admin_activity", "admin_audit"),
+    ("admin_privacy", "admin_residency"),
+    ("admin_settings", "admin_maintenance", "admin_flags", "admin_sms_outbox"),
+)
+FAMILY = {ep: name for name, members in HUBS.items() for ep in members}
+DESTINATIONS = {ep: (icon, label) for ep, icon, label, _ in PUBLIC + ACCOUNT}
+PRIVATE = {ep for ep, *_ in ACCOUNT}
+
+
+def service_tabs(endpoint, user, admin_nav=()):
+    if admin_nav:
+        group = next((members for members in ADMIN_HUBS if endpoint in members), ())
+        if group:
+            allowed = {it["endpoint"]: it["label"] for _, items in admin_nav for it in items}
+            return [(ep, allowed[ep]) for ep in group if ep in allowed]
+    if endpoint == "index":
+        return []
+    return [(ep, DESTINATIONS[ep][1]) for ep in HUBS.get(FAMILY.get(endpoint), ())
+            if user or ep not in PRIVATE]
+
+
+def directory_sections(sections):
+    grouped = {}
+    for title, items in sections:
+        for item in items:
+            grouped.setdefault(FAMILY.get(item["endpoint"], title), []).append(item)
+    return list(grouped.items())
+
+
+def sidebar_groups(nav):
+    """Collapse related links only after the permission filter, retaining their search terms."""
+    visible = {it["endpoint"]: it for _, items in nav for it in items}
+    for group in ADMIN_HUBS:
+        members = [visible.pop(ep) for ep in group if ep in visible]
+        if members:
+            first = members[0]
+            visible[first["endpoint"]] = dict(
+                first, match=[ep for it in members for ep in it["match"]],
+                words=" ".join(it["label"] + " " + it["words"] for it in members))
+    for title, items in nav:
+        rows = [visible[it["endpoint"]] for it in items if it["endpoint"] in visible]
+        if rows:
+            yield title, rows
+
+
+SERVICE_BAR = ("index", "courier_home", "tickets_home", "pay_home", "rewards_home", "blog_home", "driver_home")
+
+
+def active_service(endpoint):
+    family = FAMILY.get(endpoint)
+    if family:
+        return HUBS[family][0]
+    prefix = (endpoint or "").split("_")[0]
+    if prefix == "conductor":
+        return "tickets_home"
+    return next((ep for ep in SERVICE_BAR if ep.startswith(prefix + "_")), "index")
+
+
+def unique_destinations(items, seen):
+    for item in items:
+        key = item["endpoint"], tuple(sorted(item["args"].items()))
+        if key not in seen:
+            seen.add(key)
+            yield item

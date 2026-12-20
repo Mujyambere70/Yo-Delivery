@@ -11,8 +11,6 @@ Database: SQLite file yo_delivery.db on your computer, or PostgreSQL when DATABA
 """
 
 import logging
-import csv
-import io
 import os
 import secrets
 import time
@@ -1654,12 +1652,9 @@ def create_app(db_path=None, seed=True, notifier=None, driver=None, env=None, ho
             cols, rows = store.table_rows(table, limit=100000)
         except ShopError:
             abort(404)
-        out = io.StringIO()
-        writer = csv.writer(out)
-        writer.writerow(cols)
-        writer.writerows(rows)
+        text = store.csv_text(cols, rows)
         act("Admin update", f"Exported table {table} to CSV")
-        return Response("﻿" + out.getvalue(), mimetype="text/csv",
+        return Response("﻿" + text, mimetype="text/csv",
                         headers={"Content-Disposition": f"attachment; filename=yo_delivery_{table}.csv"})
 
     # ======================================================

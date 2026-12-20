@@ -86,11 +86,10 @@
     }
   }
 
-  // ---- conductor: scan with the camera (BarcodeDetector, or jsQR in the other browsers) or type the PNR
+  // Manual entry and the shared scanner use the same check-in request.
   var scan = document.getElementById("scanForm");
   if (scan) {
     var input = scan.elements["token"], result = document.getElementById("scanResult");
-    var camBtn = document.getElementById("camBtn"), video = document.getElementById("camVideo");
     var busy = false;
     var send = function (token) {
       if (busy) return;
@@ -106,7 +105,7 @@
           result.textContent = d.message;
           if (d.ok && !d.already && scan.getAttribute("data-reload")) setTimeout(function () { location.reload(); }, 1600);
         })
-        .catch(function () { scan.submit(); })
+        .catch(function () { result.hidden = false; result.className = "tk-result bad"; result.textContent = scan.dataset.tr; })
         .then(function () { setTimeout(function () { busy = false; }, 2500); });
     };
     scan.addEventListener("submit", function (e) {
@@ -114,61 +113,5 @@
       e.preventDefault();
       if (input.value.trim()) send(input.value.trim());
     });
-    // version 1.5: browsers without BarcodeDetector (Firefox, Safari, desktop) read the QR code with jsQR
-    // (a small JavaScript library hosted with the shop, Apache 2.0 licence) from the camera picture.
-    var stopCam = null;
-    var showNoCam = function () {
-      result.hidden = false;
-      result.className = "tk-result bad";
-      result.textContent = document.getElementById("noCam").textContent;
-    };
-    var loadJsQR = function (ok, fail) {
-      if (window.jsQR) { ok(); return; }
-      var s = document.createElement("script");
-      s.src = scan.getAttribute("data-jsqr");
-      s.onload = function () { window.jsQR ? ok() : fail(); };
-      s.onerror = fail;
-      document.head.appendChild(s);
-    };
-    if (camBtn && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      camBtn.hidden = false;
-      camBtn.addEventListener("click", function () {
-        if (stopCam) { stopCam(); return; }
-        var native = "BarcodeDetector" in window;
-        var start = function () {
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
-            var on = true;
-            stopCam = function () { on = false; stream.getTracks().forEach(function (t) { t.stop(); }); video.hidden = true; stopCam = null; };
-            video.hidden = false;
-            video.setAttribute("playsinline", "");
-            video.srcObject = stream;
-            video.play();
-            var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
-            var detector = native ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
-            var found = function (text) { input.value = text; send(text); };
-            var look = function () {
-              if (!on) return;
-              if (detector) {
-                detector.detect(video).then(function (codes) {
-                  if (codes.length) found(codes[0].rawValue);
-                  setTimeout(look, 600);
-                }).catch(function () { setTimeout(look, 1200); });
-                return;
-              }
-              if (video.readyState >= 2 && video.videoWidth) {
-                var w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth);
-                canvas.width = w; canvas.height = h;
-                ctx.drawImage(video, 0, 0, w, h);
-                var code = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
-                if (code && code.data) found(code.data);
-              }
-              setTimeout(look, 400);
-            };
-            look();
-          }).catch(showNoCam);
-        };
-        if (native) start(); else loadJsQR(start, showNoCam);
-      });
-    }
   }
 })();

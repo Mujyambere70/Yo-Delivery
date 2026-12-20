@@ -65,10 +65,17 @@ class TestServices(Base):
         self.assertNotIn("My work", dict(self.s.menu_for(customer)))
         anon = dict(self.s.menu_for(None))
         self.assertEqual(list(anon), ["Yo services", "Shop by category"])
+        for uid in (None, hub_uid, customer, self.admin):
+            links = [(i["endpoint"], tuple(sorted(i["args"].items())))
+                     for _, items in self.s.menu_for(uid) for i in items]
+            self.assertEqual(len(links), len(set(links)))
+        self.assertIn(("daily_games", ()), links)
+        self.assertFalse(services.PRIVATE.intersection(i["endpoint"] for i in anon["Yo services"]))
         self.assertEqual(len(anon["Shop by category"]), len(self.s.categories()))
         everything = [i["label"] for i in dict(self.s.menu_for(self.admin))["My work"]]
         self.assertIn("Site content", everything)
         self.assertIn("Public holidays", everything)
+        self.assertEqual(self.s.csv_text(["a", "b"], [["=A1", "-0.50"]]), "a,b\r\n'=A1,-0.50\r\n")
 
     def test_admin_menu_is_grouped(self):
         _, uid = self.worker(self.india, "finance")
@@ -77,6 +84,11 @@ class TestServices(Base):
         self.assertEqual(names, [g for g in services.GROUPS if g in names])        # the fixed order of the groups
         money = dict(groups)["Money"]
         self.assertIn("admin_payroll", [i["endpoint"] for i in money])
+        tabs = services.service_tabs("admin_monitor", True, groups)
+        self.assertTrue(set(ep for ep, _ in tabs) <= {i["endpoint"] for _, items in groups for i in items})
+        self.assertEqual(len(services.FAMILY), sum(map(len, services.HUBS.values())))
+        self.assertEqual(services.active_service("daily_games"), "rewards_home")
+        self.assertEqual(services.active_service("pay_emi"), "pay_home")
         self.assertNotIn("People", names)                                          # finance sees no staff pages
         self.assertEqual(self.s.nav_for(self.s.register("Buyer", "b2@realmail.local", "9811111188", "Secret123")), [])
 
@@ -891,6 +903,11 @@ class TestPages(unittest.TestCase):
         self.assertNotIn("<html", drawer)                                          # a piece of a page for the drawer
         self.assertIn("Sign in", drawer)
         self.assertIn("Shop by category", drawer)
+        self.assertIn('class="hub-switch"', drawer)
+        self.assertEqual(drawer.count('href="/meals"'), 1)
+        self.assertNotIn('href="/pay/send"', drawer)
+        self.assertNotIn('href="/admin/', drawer)
+        self.assertIn('aria-current="page"', self.c.get("/help").get_data(as_text=True))
         self.assertNotIn("My work", drawer)
         self.assertEqual(self.c.get("/work").status_code, 302)                     # sign in first
         r = support.login(self.c, "neha.gill@example.com", "Staff@2026")

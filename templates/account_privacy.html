@@ -14,7 +14,6 @@
                 <small class="muted">{% if r.asked %}<span>Your choice of</span> <span translate="no">{{ r.at[:10] }}</span>{% else %}<span>Not chosen yet: on, until you switch it off.</span>{% endif %}</small>
             </div>{% endfor %}
             <button class="btn">Save my choices</button></form>
-            <p class="small"><a href="{{ url_for('my_data') }}">My data: download it or delete the account</a></p>
         </section>
     </div>
 </div>

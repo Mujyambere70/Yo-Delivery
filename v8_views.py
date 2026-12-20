@@ -41,7 +41,10 @@ from core import ShopError
 def register(app, store, h):
 
     # small pieces of version 1.8 data that existing pages show (invoice, ticket, partners, taxes, timetables)
-    app.jinja_env.globals.update(einvoice=store.einvoice, booking_live=store.booking_live,
+    app.jinja_env.globals.update(service_tabs=SV.service_tabs, destinations=SV.DESTINATIONS,
+                                 families=SV.FAMILY, sidebar_groups=SV.sidebar_groups,
+                                 service_bar=SV.SERVICE_BAR, active_service=SV.active_service,
+                                 einvoice=store.einvoice, booking_live=store.booking_live,
                                  webhook_deliveries=store.webhook_deliveries, rates_review=store.rates_review,
                                  gtfs_alerts=store.gtfs_alerts)
 
@@ -66,7 +69,7 @@ def register(app, store, h):
         q = request.args.get("q", "").strip()[:60]
         uid = h.user_id()
         found = [dict(r, url=link(r)) for r in store.quick_find(uid, q) if r["kind"] != "Page"] if q else []
-        ctx = dict(sections=menu_sections(q), q=q, found=[r for r in found if r["url"]],
+        ctx = dict(sections=SV.directory_sections(menu_sections(q)), q=q, found=[r for r in found if r["url"]],
                    work=store.work_home(uid) if uid else None)
         if request.args.get("drawer"):
             return render_template("_menu_drawer.html", **ctx)

@@ -103,7 +103,7 @@ table.at { width: 100%; border-collapse: collapse; font-size: 14px; }
 .db-tabs a { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; color: var(--text); font-family: Consolas, monospace; font-size: 14px; }
 .db-tabs a em { font-style: normal; background: #f1f5f9; border-radius: 999px; padding: 0 8px; margin-left: 6px; font-size: 12px; color: var(--muted); }
 .db-tabs a.on { background: var(--navy); color: #fff; border-color: var(--navy); }
-.db-tabs a.on em { background: var(--orange); color: #fff; }
+.db-tabs a.on em { background: var(--white); color: var(--text); }
 .tw.db { max-height: 65vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 .tw.db th { position: sticky; top: 0; z-index: 1; }
 .tw.db td { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Consolas, monospace; font-size: 13px; }

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='v8.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='v10.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='dark.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='v2_2.css') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}"><meta name="color-scheme" content="{{ {'light': 'only light', 'dark': 'dark'}.get(theme(), 'light dark') }}">
     <script src="{{ url_for('static', filename='v8.js') }}" defer></script>
     <script src="{{ url_for('static', filename='v10.js') }}" defer></script>
@@ -26,10 +27,10 @@
     <nav aria-label="Admin pages">
         {% set ep = request.endpoint or '' %}
         {% set badge = counts if counts is defined else {} %}
-        {% for group, items in ADMIN_NAV %}
+        {% for group, items in sidebar_groups(ADMIN_NAV) %}
         <h3>{{ group }}</h3>
         {% for it in items %}
-        <a href="{{ url_for(it.endpoint, **it.args) }}" class="{{ 'on' if ep in it.match }}" data-words="{{ it.words }}" {% if ep in it.match %}aria-current="page"{% endif %}><span>{{ it.icon|safe }}</span>{{ it.label }}{% if it.badge and badge.get(it.badge, 0) %}<em class="count">{{ badge.get(it.badge) }}</em>{% endif %}</a>
+        <a href="{{ url_for(it.endpoint, **it.args) }}" class="{{ 'on' if ep in it.match }}" data-words="{{ it.words }}" {% if ep == it.endpoint %}aria-current="page"{% endif %}><span>{{ it.icon|safe }}</span>{{ it.label }}{% if it.badge and badge.get(it.badge, 0) %}<em class="count">{{ badge.get(it.badge) }}</em>{% endif %}</a>
         {% endfor %}
         {% endfor %}
     </nav>
@@ -51,6 +52,7 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
     {% endwith %}
+    {% include '_hub_nav.html' %}
     {% block content %}{% endblock %}
     <p class="small muted adm-note">Yo Delivery admin &middot; demo project by Jean Michel Mujyambere &middot; every change is written to the Activity Log</p>
 </div>

@@ -41,6 +41,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 import filescan
 import passkeys as PK
@@ -1249,9 +1250,6 @@ class V10Mixin:
         if len(rows) > V9.CSV_MAX:
             raise ShopError(f"A file can have {V9.CSV_MAX} products at most.")
         head = {str(k or "").strip().lower() for k in rows[0]}
-        if "slug" not in head and "image_url" not in head:
-            res = super().import_products_csv(seller_id, text)
-            return dict(res, updated=0, pictures=0)
         if "slug" not in head:
             need = {"name", "brand", "category", "price", "stock"} - head
             if need:
@@ -1294,7 +1292,7 @@ class V10Mixin:
         for col in ("price", "mrp"):
             if r.get(col):
                 try:
-                    money[col] = round(float(r[col]) * 100)
+                    money[col] = self.product_paise(r[col])
                 except ValueError:
                     raise ShopError(f"{col} must be a number.")
         if r.get("stock"):
@@ -1311,10 +1309,14 @@ class V10Mixin:
             (r.get("about") and r["about"].replace(" | ", "\n") != "\n".join(p.about))
         if text_change:
             form = {"name": r.get("name") or p.name, "brand": r.get("brand") or p.brand,
-                    "category": (r.get("category") or p.category).lower(), "price": price / 100, "mrp": mrp / 100,
+                    "category": (r.get("category") or p.category).lower(), "price": Decimal(price) / 100, "mrp": Decimal(mrp) / 100,
                     "stock": money.get("stock", p.stock), "about": (r.get("about") or "\n".join(p.about)).replace(" | ", "\n"),
                     "specs": "\n".join(f"{k}: {v}" for k, v in (p.specs or {}).items()), "tags": r.get("tags") or p.tags,
                     "active": "yes" if p.active else "no"}
+            details = self.listing_details(p.id)
+            for key in ("sku", "length_cm", "width_cm"):
+                if key in details:
+                    form[key] = details[key]
             self.save_seller_product(seller_id, form, p.id)
         elif money:
             with self.db() as conn:

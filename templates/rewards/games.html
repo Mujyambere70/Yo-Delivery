@@ -3,7 +3,6 @@
 {% block content %}
 <div class="wrap narrow games">
     <h1>Daily games</h1>
-    <p><a href="{{ url_for('rewards_home') }}">Yo Rewards</a> · <a href="{{ url_for('rewards_quiz') }}">Daily quiz</a></p>
     <p>Win 5 points per game, up to 15 per day.</p>
     {% for kind, title, rule in [('code','Code match','Four digits from 1 to 6. Exact / misplaced. Ten guesses.'),
         ('word','Word guess','One English letter at a time. Six misses.'),

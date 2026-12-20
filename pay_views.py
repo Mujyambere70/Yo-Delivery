@@ -2,8 +2,8 @@
 pay_views.py - Yo Pay pages: wallet, add money, send money, statement, EMI calculator.
 """
 
-import csv
-import io
+
+from decimal import Decimal
 
 from flask import Response, flash, jsonify, redirect, render_template, request, url_for
 
@@ -73,13 +73,12 @@ def register(app, store, h):
     @app.route("/pay/statement.csv")
     @login_required
     def pay_statement_csv():
-        out = io.StringIO()
-        w = csv.writer(out)
-        w.writerow(["Date", "Type", "Reference", "Details", "Amount (INR)", "Balance (INR)"])
-        for r in reversed(store.wallet_statement(user_id(), 5000)):
-            w.writerow([r["created_at"], r["kind_name"], r["ref"], r["note"], f"{r['amount'] / 100:.2f}",
-                        f"{r['balance'] / 100:.2f}"])
-        return Response("﻿" + out.getvalue(), mimetype="text/csv",
+        rows = reversed(store.wallet_statement(user_id(), 5000))
+        text = store.csv_text(
+            ["Date", "Type", "Reference", "Details", "Amount (INR)", "Balance (INR)"],
+            ((r["created_at"], r["kind_name"], r["ref"], r["note"],
+              f"{Decimal(r['amount']) / 100:.2f}", f"{Decimal(r['balance']) / 100:.2f}") for r in rows))
+        return Response("﻿" + text, mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=yo_pay_statement.csv"})
 
     @app.route("/pay/emi")

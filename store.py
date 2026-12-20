@@ -1255,7 +1255,7 @@ class Store(V22Mixin, V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMix
 
     def admin_update_product(self, product_id, price, mrp, stock):
         try:
-            price, mrp, stock = round(float(price) * 100), round(float(mrp) * 100), int(stock)
+            price, mrp, stock = self.product_paise(price), self.product_paise(mrp), int(stock)
         except (TypeError, ValueError):
             raise ShopError("Price, MRP and stock must be numbers.")
         if price <= 0 or mrp < price:
@@ -1426,7 +1426,7 @@ class Store(V22Mixin, V21Mixin, V10Mixin, V9Mixin, ServicesMixin, SiteContentMix
         if category not in CATEGORY_NAMES:
             raise ShopError("Please choose a category.")
         try:
-            price, mrp = round(float(f.get("price")) * 100), round(float(f.get("mrp")) * 100)
+            price, mrp = self.product_paise(f.get("price")), self.product_paise(f.get("mrp"))
             stock = int(f.get("stock"))
         except (TypeError, ValueError):
             raise ShopError("Price, MRP and stock must be numbers.")

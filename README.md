@@ -66,6 +66,24 @@ The parcel and barcode files and alertness video stay in the browser. Seller pho
 
 ![Meal cart](docs/meals.png)
 
+### Find a service
+
+Open [Menu](https://yo-delivery.fly.dev/menu) or use the three lines in the header. Select a group to narrow the list. Select All to return. The full directory still works when JavaScript is off. Sign in to see private tools and the pages for your job.
+
+| Group | What you can do |
+|---|---|
+| Shop | Browse products, plan dinner, check orders and open the wishlist. |
+| Courier | Book a shipment, track it or check delivery coverage. |
+| Tickets | Search trips and view booked tickets. |
+| Yo Pay | Add or send money, use mobile money, compare monthly payments and manage cards. Download a statement from the wallet. |
+| Yo Rewards | See points, take the quiz, play daily games or invite a friend. |
+| My account | Manage the profile, addresses, sign-in methods, sessions, data downloads and privacy choices. |
+| Help Centre | Read answers, open a support request, find contacts or check system status. |
+
+The admin sidebar groups database tools, monitoring, activity, privacy and settings. Each group uses the permissions already checked for the signed-in worker. Old links still open the same pages.
+
+The directory and tabs use the destination lists in `services.py`. Seller, courier and conductor pages share `static/scanner.js`. The conductor can scan a ticket with a live camera. The camera stops after reading a ticket or leaving the page. The product importer reads each CSV once. A name change keeps the SKU and parcel dimensions. Wallet, analytics, audit and database downloads share a CSV writer while each route checks access to its own data.
+
 ### Setup and checks
 
 Use Python 3.12 and install requirements.txt. Start with `flask --app app run`. On startup, the existing migration code creates five tables and adds sellers.watermark. Use an isolated copy before upgrading an existing deployment. Open /healthz and /status to check the version.
@@ -221,7 +239,7 @@ As `seller@example.com`: *Insights* and *My products → add from CSV*. As `admi
 | **Real street map** | The live tracking map shows OpenStreetMap streets and the road the courier drives (the drawn map is kept as a fallback) |
 | **Tickets worldwide** | Buses in every country (and between neighbours: Kigali → Kampala), trains where there are trains (not in Rwanda), flights between all airports with the nearest airport for villages; **connections with one change** (two linked bookings, paid and cancelled together), **round trips** (no convenience fee on the way back), **waiting lists** for full trains (confirmed automatically when a seat comes back; all the money back at chart time) |
 | **Sellers** | Product names and descriptions **in every language** (the seller writes them; the original stays for orders), **chat between customers and sellers** with moderation (contacts and links hidden, rude words and "pay me directly" held, rate limit, report button, admin queue), **automatic daily payouts** to the seller's Yo Pay wallet |
-| **Smarter checks** | **Face detection** on courier photos with OpenCV's trained Haar cascade, QR scanning in **every browser** (jsQR when there is no BarcodeDetector), the daily quiz in **all 7 languages**, **learned recommendations** (matrix factorization / ALS with NumPy, used only when it beats "most popular" in a hit-rate test) |
+| **Smarter checks** | **Face detection** on courier photos with OpenCV's trained Haar cascade, local QR and barcode scanning (ZXing when BarcodeDetector is unavailable), the daily quiz in **all 7 languages**, **learned recommendations** (matrix factorization / ALS with NumPy, used only when it beats "most popular" in a hit-rate test) |
 | **Privacy & safety** | **Download my data** (JSON) and **delete my account**; at most 5 wrong passwords in 15 minutes per account |
 
 ## What is new in version 1.4: Yo Tickets / Что нового в версии 1.4
@@ -488,7 +506,7 @@ yo_delivery_py/
 ├── catalog.py, demo_data.py, demo_v3.py … demo_v7.py   Starting products and demo data (added once)
 ├── templates/        Jinja2 pages (shop, courier/, driver/, tickets/, pay/, rewards/, blog/, board/, seller/, admin/)
 ├── static/           style.css, superapp.css, tickets.css, world.css, admin.css, yo-map.js, places.js, courier.js,
-│                     tickets.js, vendor/jsQR.js, pictures, PWA
+│                     tickets.js, scanner.js, vendor/zxing-browser.min.js, pictures, PWA
 ├── tools/            collect_strings.py (missing translations), build_catalogs.py (+ tools/tr/*.tsv), a11y_check.py (axe + keyboard),
 │                     security_check.py (bandit, pip-audit), make_gtfs_rt.py, add_postcodes.py (postal directory),
 │                     release_check.py (v1.9: crawler of 11 users + browser click test before every release),

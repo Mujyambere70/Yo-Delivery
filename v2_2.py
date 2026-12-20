@@ -1,8 +1,10 @@
 """Yo Delivery 2.2. Shared listing tools, meal kits, fares and daily rewards."""
 from collections import Counter
 from datetime import datetime, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+import csv
 import difflib
+import io
 import json
 import math
 import re
@@ -33,6 +35,33 @@ def words(text):
 
 
 class V22Mixin:
+    @staticmethod
+    def product_paise(value):
+        try:
+            number = Decimal(str(value))
+            if not number.is_finite() or number.copy_abs() > Decimal("21474836.47"):
+                raise ValueError
+            return int((number * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        except InvalidOperation:
+            raise ValueError from None
+
+
+    @staticmethod
+    def csv_text(header, rows):
+        """Share escaping across downloads, keeping signed amounts numeric."""
+        def cell(value):
+            if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+                if not re.fullmatch(r"[+-]?[0-9]+(?:[.][0-9]+)?", value):
+                    return "'" + value
+            return value
+
+        output = io.StringIO(newline="")
+        writer = csv.writer(output)
+        writer.writerow(header)
+        writer.writerows(map(cell, row) for row in rows)
+        return output.getvalue()
+
+
     def _count_rate_hit(self, name, who, limit, slot, network=False):
         """One increment per request, including simultaneous first visits."""
         prefix = name + ("@" if network else ":")

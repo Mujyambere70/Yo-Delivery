@@ -18,8 +18,8 @@
         {% endif %}
     </div>
     <form class="menu-find" action="{{ url_for('menu_page') }}" method="get" role="search">
-        <label for="menuQ">Find a service or a page</label>
-        <div class="row"><input type="search" id="menuQ" name="q" value="{{ q }}" placeholder="e.g. payroll, track, parcel number" autocomplete="off">
+        <label for="{{ 'menuQ' if request.args.get('drawer') else 'menuPageQ' }}">Find a service or a page</label>
+        <div class="row"><input type="search" id="{{ 'menuQ' if request.args.get('drawer') else 'menuPageQ' }}" name="q" value="{{ q }}" placeholder="e.g. payroll, track, parcel number" autocomplete="off">
             <button class="btn btn-orange btn-sm" aria-label="Find">&#128269;</button></div>
     </form>
     <div class="menu-sec found" {% if not found %}hidden{% endif %}>
@@ -27,16 +27,19 @@
         <div>{% for r in found %}<a href="{{ r.url }}"><span aria-hidden="true">&#128270;</span><span translate="no">{{ r.label }}<small>{{ r.sub }}</small></span><em>{{ r.kind }}</em></a>{% endfor %}</div>
     </div>
     <p class="menu-none" {% if sections or found or not q %}hidden{% endif %}>Nothing found. Try another word.</p>
+    {% if sections|length > 1 %}
+    <div class="hub-switch" hidden>
+        <button type="button" aria-pressed="true" data-group="">All</button>
+        {% for title, items in sections %}<button type="button" aria-pressed="false" data-group="{{ loop.index }}">{{ title }}</button>{% endfor %}
+    </div>
+    {% endif %}
     <div class="menu-cols">
     {% for title, items in sections %}
-    <div class="menu-sec">
+    <div class="menu-sec" data-section="{{ loop.index }}">
         <h3>{{ title }}</h3>
         {% for it in items %}<a href="{{ it.url }}" data-words="{{ it.words }}"><span aria-hidden="true">{{ it.icon|safe }}</span><span>{{ it.label }}</span></a>{% endfor %}
     </div>
     {% endfor %}
     </div>
-    <div class="menu-foot">
-        {% if user %}<a href="{{ url_for('account') }}">&#128100; <span>My profile</span></a><a href="{{ url_for('logout') }}">&#10162; <span>Sign out</span></a>{% endif %}
-        <a href="{{ url_for('contact_page') }}">&#9742; <span>Contact us</span></a><a href="{{ url_for('help_page') }}">&#10067; <span>Help</span></a>
-    </div>
+    {% if user %}<div class="menu-foot"><a href="{{ url_for('logout') }}">&#10162; Sign out</a></div>{% endif %}
 </div>

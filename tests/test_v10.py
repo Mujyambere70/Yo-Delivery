@@ -882,11 +882,20 @@ class TestSellersAndContent(unittest.TestCase):
         self.assertEqual((r["updated"], r["added"], r["errors"]), (1, 0, []))
         q = self.s.get_product(slug=p.slug)
         self.assertEqual((q.stock, q.approved, q.price), (17, 1, round(p.price / 100 - 1) * 100))
+        self.assertEqual(self.s.product_paise("1.005"), 101)
+        with self.assertRaises(ValueError):
+            self.s.product_paise("NaN")
+        with self.s.db() as conn:
+            conn.execute("INSERT INTO listing_details(product_id,sku,length_cm,width_cm) VALUES(?,?,?,?) "
+                         "ON CONFLICT(product_id) DO UPDATE SET sku=excluded.sku,length_cm=excluded.length_cm,"
+                         "width_cm=excluded.width_cm", (p.id, "book-42", 31, 22))
         r = self.s.import_products_csv(self.shop["id"], f"slug,name\n{p.slug},A completely new name\nnot-mine-at-all,x\n")
         self.assertEqual(r["updated"], 1)
         self.assertEqual([n for n, _ in r["errors"]], [3])
         q = self.s.get_product(slug=p.slug)
         self.assertEqual((q.name, q.approved), ("A completely new name", 0))              # text change: checked again
+        details = self.s.listing_details(q.id)
+        self.assertEqual((details["sku"], details["length_cm"], details["width_cm"]), ("book-42", 31, 22))
         self.assertEqual(q.specs, p.specs)                                                # nothing else was lost
         self.s.approve_product(q.id)
 

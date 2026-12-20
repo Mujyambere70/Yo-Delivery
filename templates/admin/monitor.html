@@ -28,29 +28,29 @@
 <section class="panel">
     <div class="ph"><h2>Alerts</h2>
         <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline btn-sm" name="action" value="alerts">Check now</button></form></div>
-    <table class="at"><thead><tr><th>Status</th><th>What</th><th>Opened</th><th>Closed</th></tr></thead><tbody>
+    <div class="tw"><table class="at"><thead><tr><th>Status</th><th>What</th><th>Opened</th><th>Closed</th></tr></thead><tbody>
     {% for a in alerts %}<tr><td><span class="pill-status {{ 'warn' if a.status == 'Open' else 'ok' }}">{{ a.status }}</span></td><td>{{ a.message }}</td><td>{{ a.opened_at[:16] }}</td><td>{{ a.closed_at[:16] }}</td></tr>
     {% else %}<tr><td colspan="4" class="muted">No alerts. The administrators get a message when an alert opens.</td></tr>{% endfor %}
-    </tbody></table>
+    </tbody></table></div>
 </section>
 <section class="panel">
     <div class="ph"><h2>Job queue</h2>
         <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline btn-sm" name="action" value="run">Run due jobs now</button></form></div>
     <p class="small muted">Daily seller payouts, the recommendation model and other background work. Any server process can take a job, and only one gets it. A failing job is tried again after 1, 4, 9, 16 minutes.</p>
-    <table class="at small"><thead><tr><th>Kind</th><th>Status</th><th>Jobs</th></tr></thead><tbody>
+    <div class="tw"><table class="at small"><thead><tr><th>Kind</th><th>Status</th><th>Jobs</th></tr></thead><tbody>
     {% for r in jobs.by %}<tr><td>{{ r.kind }}</td><td>{{ r.status }}</td><td>{{ r.n }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No jobs yet.</td></tr>{% endfor %}
-    </tbody></table>
+    </tbody></table></div>
     {% if jobs.failed %}
     <h3>Failed jobs</h3>
-    <table class="at small"><thead><tr><th>#</th><th>Kind</th><th>Tries</th><th>Error</th><th></th></tr></thead><tbody>
+    <div class="tw"><table class="at small"><thead><tr><th>#</th><th>Kind</th><th>Tries</th><th>Error</th><th></th></tr></thead><tbody>
     {% for j in jobs.failed %}<tr><td>{{ j.id }}</td><td>{{ j.kind }}</td><td>{{ j.attempts }}</td><td><code style="white-space:pre-wrap">{{ j.last_error[:300] }}</code></td>
         <td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="job_id" value="{{ j.id }}"><button class="btn btn-outline btn-sm" name="action" value="retry">Try again</button></form></td></tr>{% endfor %}
-    </tbody></table>
+    </tbody></table></div>
     {% endif %}
     <h3>Last jobs</h3>
-    <table class="at small"><thead><tr><th>#</th><th>Kind</th><th>Status</th><th>Tries</th><th>Run at</th><th>Done</th><th>Server process</th></tr></thead><tbody>
+    <div class="tw"><table class="at small"><thead><tr><th>#</th><th>Kind</th><th>Status</th><th>Tries</th><th>Run at</th><th>Done</th><th>Server process</th></tr></thead><tbody>
     {% for j in jobs.recent %}<tr><td>{{ j.id }}</td><td>{{ j.kind }}</td><td>{{ j.status }}</td><td>{{ j.attempts }}</td><td>{{ j.run_at[:16] }}</td><td>{{ j.done_at[:16] }}</td><td><small>{{ j.locked_by }}</small></td></tr>{% endfor %}
-    </tbody></table>
+    </tbody></table></div>
 </section>
 <p class="small muted">Health check for Fly.io and uptime services: <a href="{{ url_for('health') }}">/healthz</a></p>
 {% endblock %}
