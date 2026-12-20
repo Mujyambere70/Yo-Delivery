@@ -2,13 +2,15 @@
     <div class="acc-user"><span class="avatar">{{ user.name[0] }}</span><div><small>Hello,</small><b>{{ user.name }}</b>{% if WORK %}<small translate="no">{{ WORK.position }}</small>{% endif %}</div></div>
     {% if WORK %}<a href="{{ url_for('my_work_go') }}" class="work-nav">&#128188; My work <small class="muted" translate="no">{{ WORK.position }}</small></a>{% endif %}
     {% for target in ('account', 'orders', 'wishlist', 'notifications', 'messages', 'pay_home', 'rewards_home', 'help_page') %}
-    {% if not (target == "account" and families.get(request.endpoint) == "My account") and target != request.endpoint %}
+    {% if target != request.endpoint and not (
+        (target == "account" and families.get(request.endpoint) == "My account") or
+        (request.endpoint == "account" and target in ("orders", "wishlist", "pay_home"))) %}
     {% set icon, label = destinations[target] %}
     <a href="{{ url_for(target) }}"{% if target == 'messages' and request.endpoint in ('messages', 'messages_thread') %} class="on"{% endif %}><span aria-hidden="true">{{ icon|safe }}</span> <span>{{ label }}</span>{% if target == 'notifications' and unseen %} <em class="count">{{ unseen }}</em>{% endif %}</a>
     {% endif %}
     {% endfor %}
     {% if my_staff or my_work or (user and user.id_verified) %}<a href="{{ url_for('id_check') }}" {% if request.endpoint == 'id_check' %}class="on"{% endif %}>&#129706; Check my ID</a>{% endif %}
     {% if my_shop %}<a href="{{ url_for('seller_dashboard') }}">&#127978; Seller Centre</a>{% else %}<a href="{{ url_for('sell') }}">&#127978; Sell on Yo Delivery</a>{% endif %}
-    <div class="wallet"><small>Yo Pay balance</small><b>{{ user.wallet|rupees }}</b></div>
+    {% if request.endpoint != "account" %}<div class="wallet"><small>Yo Pay balance</small><b>{{ user.wallet|rupees }}</b></div>{% endif %}
     <a href="{{ url_for('logout') }}" class="out">&#10162; Sign out</a>
 </aside>

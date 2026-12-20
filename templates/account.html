@@ -36,7 +36,7 @@
             <a href="{{ url_for('orders') }}" class="panel"><span>&#128230;</span><b>Your Orders</b><small>{{ orders_count }} order{{ 's' if orders_count != 1 }} &middot; track, return, buy again</small></a>
             <a href="{{ url_for('addresses') }}" class="panel"><span>&#128205;</span><b>Your Addresses</b><small>Edit addresses for orders</small></a>
             <a href="{{ url_for('wishlist') }}" class="panel"><span>&#10084;</span><b>Your Wishlist</b><small>{{ wish_ids|length }} saved item{{ 's' if wish_ids|length != 1 }}</small></a>
-            <div class="panel"><span>&#128176;</span><b>Yo Pay Wallet</b><small>Balance {{ user.wallet|rupees }} (demo money)</small></div>
+            <a href="{{ url_for('pay_home') }}" class="panel"><span>&#128176;</span><b>Yo Pay Wallet</b><small>Balance {{ user.wallet|rupees }} (demo money)</small></a>
         </div>
         <form method="post" class="panel">
             <h2>Personal information</h2>

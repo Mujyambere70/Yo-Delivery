@@ -55,3 +55,13 @@ body[data-theme] .hmb span { background: #fff; }
     .adm-top .adm-user { min-width: 0; margin-inline-start: auto; }
 }
 .oc-num > a { text-decoration: underline; text-underline-offset: 2px; }
+/* Allow translated labels and refund rules to wrap within the mobile grid. */
+@media (max-width: 760px) {
+    .acc > *, .acc .form-grid > *, .acc-tiles > *, .od-grid.two > .panel {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .tk-rules { table-layout: fixed; width: 100%; }
+    .tk-rules th, .tk-rules td { padding-inline: 5px; }
+    .acc .check { flex-wrap: wrap; }
+}

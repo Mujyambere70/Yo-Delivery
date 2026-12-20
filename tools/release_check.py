@@ -190,6 +190,16 @@ def browser(app):
             ctx, pg = page(b)
             login(pg, "demo@example.com", "Demo@1234")
             check("customer signs in", "/login" not in pg.url)
+            pg.set_viewport_size({"width": 390, "height": 844})
+            for lang, path in (("fr", "/tickets"), ("rw", "/account"), ("ar", "/menu")):
+                pg.goto(base + "/lang/" + lang)
+                pg.goto(base + path)
+                check(f"{lang} {path} fits 390px", pg.locator("html").get_attribute("lang") == lang and
+                      pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            pg.locator(".menu-page [data-group]").nth(1).click()
+            check("service filter shows one group", pg.locator(".menu-page [data-section]:visible").count() == 1)
+            pg.goto(base + "/lang/en")
+            pg.set_viewport_size({"width": 1300, "height": 900})
             pg.goto(base + "/")
             pg.locator(".pcard .pcard-link").first.click()
             pg.wait_for_load_state()
